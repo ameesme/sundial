@@ -79,6 +79,31 @@ schema.
   (optionally per light, with `turn_on` to light up lights that are off).
 - `sundial.set_manual_control` — pause or resume Sundial for given lights.
 
+## Debug logging
+
+When a light doesn't do what you expect, Sundial can log why. It is off by
+default and uses Home Assistant's own switch, so there is nothing to configure
+in the panel:
+
+1. **Settings → Devices & Services → Sundial → ⋮ → Enable debug logging**.
+2. Reproduce the problem (wait for an adaptation pass, or run `sundial.apply`).
+3. Open the same menu and choose **Disable debug logging**. View the log under
+   **Settings → System → Logs**, or download it if offered.
+
+The log shows why lights were skipped, what Sundial sent to Home Assistant,
+when manual control took over and when it is scheduled to reset.
+
+To keep it on across restarts, set it in `configuration.yaml` instead:
+
+```yaml
+logger:
+  logs:
+    custom_components.sundial: debug
+```
+
+**Before sharing a log:** review it for light entity IDs and activity
+timestamps. It may also contain entries from other integrations.
+
 ## Noteworthy files
 
 | File             | Responsibility                                                 |
