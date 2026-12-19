@@ -1,7 +1,11 @@
-import { css } from "lit";
+import { css, unsafeCSS } from "lit";
 
-// Design tokens live on the root panel's :host. CSS custom properties inherit
-// across shadow-DOM boundaries, so child components pick them up automatically.
+import { HOURS } from "./utils";
+
+export const MOBILE_QUERY = "(max-width: 960px)";
+export const mobile = unsafeCSS(MOBILE_QUERY);
+
+// Set on the root panel; custom properties inherit into every shadow root.
 export const tokenStyles = css`
   :host {
     --bg: #fbf3e9;
@@ -12,30 +16,80 @@ export const tokenStyles = css`
     --text-soft: #836a52;
     --accent: #c8743a;
     --accent-strong: #a8521f;
-    /* Between --accent and --accent-soft: bright enough to read as a fill,
-       light enough to sit alongside the Kelvin-tinted timeline cells. */
     --accent-light: #eda874;
     --accent-soft: #f0dcc3;
     --danger: #9c3b2e;
-    /* Text drawn on top of an --accent fill. */
     --on-accent: #fff8ef;
-    --radius: 12px;
+    --scrim: rgba(61, 44, 30, 0.4);
+    --shadow-sm: 0 1px 3px rgba(120, 80, 40, 0.4);
     --shadow: 0 2px 10px rgba(120, 80, 40, 0.12);
+    --shadow-lg: 0 -8px 30px rgba(120, 80, 40, 0.3);
     color-scheme: light;
+
+    --space: 4px;
+    --space-2xs: calc(var(--space) * 0.5);
+    --space-xs: var(--space);
+    --space-sm: calc(var(--space) * 1.5);
+    --space-md: calc(var(--space) * 2);
+    --space-lg: calc(var(--space) * 3);
+    --space-xl: calc(var(--space) * 4);
+    --space-2xl: calc(var(--space) * 5);
+    --space-3xl: calc(var(--space) * 7);
+
+    --font-2xs: 0.6rem;
+    --font-xs: 0.72rem;
+    --font-sm: 0.8rem;
+    --font-md: 0.85rem;
+    --font-lg: 1.05rem;
+    --font-xl: 1.3rem;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --leading: 1.4;
+    --tracking: 0.05em;
+
+    --hairline: 1px;
+    --stroke: 2px;
+    --line: var(--hairline) solid var(--border);
+    --focus-ring: var(--stroke) solid var(--accent);
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-full: 999px;
+
+    --icon-xs: 14px;
+    --icon-sm: 16px;
+    --icon-md: 20px;
+    --control-sm: 28px;
+    --control-md: 36px;
+    --control-lg: 44px;
+    --thumb: 18px;
+    --slider-height: calc(var(--thumb) + 3 * var(--stroke));
+
+    --faded: 0.45;
+    --duration: 150ms;
+    --duration-slow: 300ms;
+    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+    --bar-height: var(--header-height, 56px);
+    --side-width: 340px;
+    --label-width: 230px;
+    --brush-width: 420px;
+    --field-width: 190px;
+    --chart-height: 30px;
+    --gutter: var(--space-2xl);
+    --inset: var(--space-xl);
+    --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+    --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
 
     background: var(--bg);
     color: var(--text);
-    /* Home Assistant's own typography (Roboto), themable via its token. */
     font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif);
   }
 
-  /* Dark theme — the same warm palette rotated, not a neutral grey one, so
-     the panel still reads as Sundial. Set by <sundial-panel> from Home
-     Assistant's own dark mode, falling back to the OS preference.
-     --accent-strong inverts its relationship to --accent: it is the emphasis
-     colour for text, so on a dark ground it has to be the lighter of the two.
-     --accent-soft likewise flips from a pale tint to a dark one, since its
-     job is to be a quiet background behind accent text. */
   :host([dark]) {
     --bg: #17120e;
     --surface: #211a15;
@@ -45,17 +99,29 @@ export const tokenStyles = css`
     --text-soft: #ab947e;
     --accent: #d9834a;
     --accent-strong: #f0a86c;
-    --accent-light: #eda874;
     --accent-soft: #3a2b20;
     --danger: #e2705a;
     --on-accent: #1b1410;
     --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     color-scheme: dark;
   }
+
+  @media ${mobile} {
+    :host {
+      --chart-height: 52px;
+      --inset: var(--space-lg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :host {
+      --duration: 0ms;
+      --duration-slow: 0ms;
+    }
+  }
 `;
 
-// Reusable element/class rules. Each component includes this so the shared
-// classes (.card, .btn, fields, …) apply inside its own shadow root.
+// Shared element/class rules, included in every component's shadow root.
 export const baseStyles = css`
   * {
     box-sizing: border-box;
@@ -63,11 +129,11 @@ export const baseStyles = css`
 
   .card {
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border: var(--line);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow);
-    padding: 18px;
-    margin-bottom: 16px;
+    padding: var(--inset);
+    margin-bottom: var(--space-xl);
   }
 
   .grow {
@@ -77,151 +143,146 @@ export const baseStyles = css`
 
   .muted {
     color: var(--text-soft);
-    font-size: 0.85rem;
+    font-size: var(--font-md);
   }
 
-  /* Sub-heading shown directly under an editor's title (e.g. a light's area). */
-  .subtitle {
-    margin: -6px 0 10px;
-    color: var(--text-soft);
-    font-size: 0.82rem;
-  }
-
-  /* Inline caution note inside an editor. */
   .warn {
-    margin: 10px 0 0;
-    padding: 8px 10px;
-    font-size: 0.8rem;
-    line-height: 1.35;
+    margin: var(--space-xl) 0;
+    padding: var(--space-md) var(--space-lg);
+    font-size: var(--font-sm);
+    line-height: var(--leading);
     color: var(--danger);
     background: var(--accent-soft);
-    border-left: 3px solid var(--danger);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-soft);
-  }
-
-  /* iOS-style single-line field: label left, control right. */
-  label.field.inline {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  label.field.inline select {
-    width: auto;
-    flex: 0 1 auto;
-  }
-
-  /* Small uppercase section heading; as a <details> it reveals its info text.
-     Darker than the field labels so the hierarchy reads: tight to its fields,
-     generous space above. */
-  .section {
-    margin: 28px 0 6px;
-    color: var(--text);
-    font-size: 0.72rem;
-    font-weight: 700;
+  .pill {
+    flex: none;
+    padding: var(--space-2xs) var(--space-md);
+    border-radius: var(--radius-full);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: var(--font-2xs);
+    font-weight: bold;
+    line-height: var(--leading);
+    letter-spacing: var(--tracking);
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+  }
+  .pill.manual {
+    background: var(--danger);
+    color: var(--surface);
+  }
+  .pill.idle {
+    background: transparent;
+    color: var(--text-soft);
+    box-shadow: inset 0 0 0 var(--hairline) var(--border);
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--text);
+    font-size: var(--font-xs);
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking);
+  }
+
+  .with-info {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .section {
+    margin: var(--space-3xl) 0 var(--space-sm);
   }
   .section:first-child {
     margin-top: 0;
   }
-  details.section summary {
+
+  .field,
+  .toggle {
     display: flex;
+    font-size: var(--font-md);
+    font-weight: var(--weight-medium);
+    color: var(--text-soft);
+  }
+  .field {
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .field.inline {
+    flex-direction: row;
     align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    list-style: none;
+    justify-content: space-between;
+    gap: var(--space-lg);
   }
-  details.section summary::-webkit-details-marker {
-    display: none;
-  }
-  details.section summary svg {
-    width: 14px;
-    height: 14px;
-    flex: none;
-    opacity: 0.6;
-  }
-  details.section[open] summary svg {
-    opacity: 1;
-    color: var(--accent-strong);
-  }
-  details.section p {
-    margin: 8px 0 0;
-    font-weight: 400;
-    text-transform: none;
-    letter-spacing: normal;
-    line-height: 1.4;
+  .field.inline select {
+    width: auto;
+    flex: 0 1 auto;
   }
 
-  /* Two-part values (e.g. sunrise + sunset) on one row. minmax(0, 1fr) so
-     wide intrinsic inputs (type=time) can't stretch their column. */
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-md);
   }
-  .pair + .pair {
-    margin-top: 14px;
-  }
-  .pair > button.btn {
-    width: 100%;
-  }
-
-  /* Indication strip above a slider (e.g. the Kelvin spectrum). */
-  .temp-gradient {
-    height: 8px;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-  }
-
-  /* Parsed value shown underneath duration sliders. */
+  .field-head b,
   .duration-preview {
-    margin-top: -4px;
-    text-align: right;
-    font-size: 0.72rem;
-    font-weight: 600;
     color: var(--accent-strong);
     font-variant-numeric: tabular-nums;
   }
+  .duration-preview {
+    text-align: right;
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+  }
 
-  /* Dual-thumb min–max slider: two overlapped native ranges, thumbs only. */
+  .grid,
+  .pair {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(var(--field-width), 1fr));
+  }
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pair + .pair {
+    margin-top: var(--space-xl);
+  }
+
+  .temp-gradient {
+    height: var(--space-md);
+    border-radius: var(--radius-sm);
+    border: var(--line);
+  }
+
   .minmax {
     position: relative;
-    height: 24px;
+    height: var(--slider-height);
   }
   .minmax-track {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 4px;
-    transform: translateY(-50%);
-    border-radius: 2px;
+    inset: calc((100% - var(--space-xs)) / 2) 0;
+    border-radius: var(--radius-full);
     background: var(--accent-soft);
   }
   .minmax-fill {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    border-radius: 2px;
+    inset-block: 0;
+    border-radius: inherit;
     background: var(--accent);
   }
   .minmax input[type="range"] {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 24px;
+    height: 100%;
     margin: 0;
-    background: transparent;
     -webkit-appearance: none;
     appearance: none;
     pointer-events: none;
@@ -237,51 +298,26 @@ export const baseStyles = css`
   .minmax input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     pointer-events: auto;
-    width: 18px;
-    height: 18px;
-    /* 18px + 2×2px border = 22px outer on a 24px-high input. */
-    margin-top: 1px;
-    border-radius: 50%;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc(
+      (var(--slider-height) - var(--thumb) - 2 * var(--stroke)) / 2
+    );
+    border-radius: var(--radius-full);
     background: var(--accent);
-    border: 2px solid var(--surface);
-    box-shadow: 0 1px 3px rgba(120, 80, 40, 0.4);
+    border: var(--stroke) solid var(--surface);
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
   }
   .minmax input[type="range"]::-moz-range-thumb {
     pointer-events: auto;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: var(--radius-full);
     background: var(--accent);
-    border: 2px solid var(--surface);
+    border: var(--stroke) solid var(--surface);
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 14px;
-  }
-
-  @media (max-width: 960px) {
-    /* More breathing room in the drawer forms. */
-    .grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
-    }
-    .section {
-      margin: 34px 0 8px;
-    }
-    /* Flatten cards on mobile so they don't add a second horizontal padding
-       inside the panel's own padding. */
-    .card {
-      padding-left: 0;
-      padding-right: 0;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      background: transparent;
-    }
   }
 
   input[type="text"],
@@ -291,20 +327,17 @@ export const baseStyles = css`
     font: inherit;
     color: var(--text);
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px;
+    border: var(--line);
+    border-radius: var(--radius-md);
+    padding: var(--space-md) var(--space-lg);
     width: 100%;
     min-width: 0;
-    box-sizing: border-box;
   }
-
   input:focus,
   select:focus {
-    outline: 2px solid var(--accent);
+    outline: var(--focus-ring);
     border-color: var(--accent);
   }
-
   input[type="range"] {
     width: 100%;
     accent-color: var(--accent);
@@ -312,184 +345,242 @@ export const baseStyles = css`
     border: none;
     background: transparent;
   }
-
-  .field-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
+  input[type="range"]:focus:not(:focus-visible) {
+    outline: none;
   }
 
-  .field-head b {
-    color: var(--accent-strong);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* iOS-style row: label on the left, switch pinned to the right edge. */
   .toggle {
-    display: flex;
+    --switch-height: calc(
+      var(--thumb) + 2 * var(--stroke) + 2 * var(--hairline)
+    );
     flex-direction: row-reverse;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    gap: 10px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-soft);
+    gap: var(--space-lg);
     cursor: pointer;
   }
-
-  /* Custom switch in the panel's palette instead of the system checkbox. */
   .toggle input[type="checkbox"] {
-    appearance: none;
     -webkit-appearance: none;
-    position: relative;
+    appearance: none;
     flex: none;
-    width: 40px;
-    height: 24px;
+    width: calc(var(--switch-height) + var(--thumb) - var(--stroke));
+    height: var(--switch-height);
     margin: 0;
-    border: 1px solid var(--border);
-    border-radius: 999px;
+    padding: var(--stroke);
+    border: var(--line);
+    border-radius: var(--radius-full);
     background: var(--accent-soft);
     cursor: pointer;
-    transition: background 150ms ease, border-color 150ms ease;
+    transition:
+      background var(--duration) ease,
+      border-color var(--duration) ease;
   }
   .toggle input[type="checkbox"]::before {
     content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
+    display: block;
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: var(--radius-full);
     background: var(--surface);
-    box-shadow: 0 1px 3px rgba(120, 80, 40, 0.4);
-    transition: transform 150ms ease;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--duration) ease;
   }
   .toggle input[type="checkbox"]:checked {
     background: var(--accent);
     border-color: var(--accent);
   }
   .toggle input[type="checkbox"]:checked::before {
-    transform: translateX(16px);
+    transform: translateX(calc(var(--thumb) - var(--stroke)));
   }
   .toggle input[type="checkbox"]:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: var(--focus-ring);
+    outline-offset: var(--stroke);
   }
 
-  button.btn {
+  .btn,
+  .icon-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    font: inherit;
-    font-weight: 600;
+    border-radius: var(--radius-md);
     cursor: pointer;
-    border-radius: 8px;
-    padding: 8px 14px;
-    border: 1px solid var(--accent);
+  }
+  .btn:focus-visible,
+  .icon-btn:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--stroke);
+  }
+  .btn:disabled,
+  .icon-btn:disabled {
+    opacity: var(--faded);
+    cursor: default;
+  }
+
+  .btn {
+    gap: var(--space-sm);
+    font: inherit;
+    font-weight: var(--weight-semibold);
+    padding: var(--space-md) var(--space-lg);
+    border: var(--hairline) solid var(--accent);
     background: var(--accent);
     color: var(--on-accent);
   }
-
-  button.btn svg {
-    width: 16px;
-    height: 16px;
+  .btn svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
     flex: none;
   }
-
-  button.btn.ghost {
+  .btn.ghost,
+  .btn.plain,
+  .btn.danger {
     background: transparent;
     color: var(--accent-strong);
   }
-
-  /* Danger differs by content colour only — the border stays like its
-     neighbours' so the button doesn't shout while idle. */
-  button.btn.danger {
-    background: transparent;
+  .btn.plain {
+    border-color: transparent;
+  }
+  .btn.danger {
     color: var(--danger);
   }
-
-  /* Compact variant for secondary corrective actions. */
-  button.btn.small {
-    padding: 4px 10px;
-    font-size: 0.78rem;
+  .btn.small {
+    padding: var(--space-xs) var(--space-md);
+    font-size: var(--font-sm);
   }
 
-  /* Borderless variant for controls that aren't schema actions (settings). */
-  button.btn.plain {
+  .icon-btn {
+    flex: none;
+    width: var(--control-md);
+    height: var(--control-md);
+    padding: 0;
+    border: var(--line);
+    background: var(--surface);
+    color: var(--accent-strong);
+  }
+  .icon-btn svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+  .icon-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    opacity: 1;
+  }
+  .icon-btn.danger {
+    color: var(--danger);
+  }
+  .icon-btn.plain {
     border-color: transparent;
     background: transparent;
-    color: var(--accent-strong);
-    padding-left: 10px;
-    padding-right: 10px;
   }
-
-  button.btn:disabled {
-    opacity: 0.5;
-    cursor: default;
+  .icon-btn.plain:hover {
+    background: var(--accent-soft);
   }
 
   .actions {
     display: flex;
-    gap: 10px;
+    gap: var(--space-md);
     flex-wrap: wrap;
-    margin-top: 12px;
+    margin-top: var(--space-lg);
   }
-
   .actions:not(:last-child) {
-    margin-bottom: 14px;
+    margin-bottom: var(--space-lg);
   }
 
   .empty {
     text-align: center;
     color: var(--text-soft);
-    padding: 28px;
+    padding: var(--space-3xl);
+  }
+
+  @media ${mobile} {
+    .card {
+      padding-inline: 0;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 `;
 
-// The 24-cell brightness chart, shared by the timeline rows and the row
-// preview strip: dim reference lines at 100% and the baseline, an override
-// marker, and a fill that paints above both lines so 1px values stay visible.
-// Cell height is left to the host — the two differ.
+// The 24-cell brightness chart, shared by the timeline and the row preview.
 export const cellStyles = css`
+  .cells,
+  .hours {
+    display: grid;
+    grid-template-columns: repeat(${HOURS.length}, minmax(0, 1fr));
+    gap: var(--hairline);
+  }
   .cells {
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(24, minmax(0, 1fr));
-    gap: 1px;
-  }
-  .cells::before,
-  .cells::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: var(--border);
-    opacity: 0.5;
-    z-index: 2;
-    pointer-events: none;
-  }
-  .cells::before {
-    top: 0;
-  }
-  .cells::after {
-    bottom: 0;
+    box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border);
   }
   .cell {
-    position: relative;
+    display: flex;
+    align-items: flex-end;
+    border-radius: var(--radius-xs);
     overflow: hidden;
   }
   .cell.explicit {
     background: var(--border);
   }
   .cell .fill {
+    width: 100%;
+    border-radius: var(--radius-xs);
+  }
+`;
+
+// The value editor built by `brushFields`: sliders plus the colour swatch.
+export const brushStyles = css`
+  .brush .minmax input[type="range"] {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .unused .minmax {
+    opacity: var(--faded);
+  }
+  .swatch {
+    display: grid;
+    position: relative;
+    flex: none;
+    width: var(--control-md);
+    height: var(--control-md);
+    border-radius: var(--radius-md);
+  }
+  .swatch.picker {
+    padding: var(--stroke);
+    background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+  }
+  .swatch.picker:focus-within {
+    outline: var(--focus-ring);
+    outline-offset: var(--stroke);
+  }
+  .swatch input[type="color"] {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 3;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .swatch-cell {
+    display: flex;
+    align-items: flex-end;
+    border: var(--stroke) solid var(--surface);
+    border-radius: calc(var(--radius-md) - var(--stroke));
+    overflow: hidden;
+    background: var(--border);
+  }
+  .swatch-cell.unset {
+    background: var(--surface);
+  }
+  .swatch-cell i {
+    width: 100%;
+    border-radius: var(--radius-xs);
   }
 `;

@@ -27,6 +27,10 @@ export type HourCell = {
   rgb_color?: RgbColor | null;
 } | null;
 
+// The value the pencil draws, and the editing tool that is currently active.
+export type Brush = NonNullable<HourCell>;
+export type Tool = "select" | "pick" | "draw" | "erase";
+
 export interface LightConfig {
   min_brightness: number;
   max_brightness: number;

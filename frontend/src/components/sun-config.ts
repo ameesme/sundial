@@ -30,8 +30,8 @@ export class SunConfigEditor extends LitElement {
     return html`
       ${sectionHeading(
         "Brightness",
-        "The sun drives every light's fallback: empty timeline cells follow " +
-          "it, scaled into each light's own range."
+        "Every hour you haven't set yourself follows the sun, and each light " +
+          "stays within its own limits."
       )}
       ${minMaxField("Range", "%", s.min_brightness, s.max_brightness, 0, 100, 1, (lo, hi) =>
         this._patch({ min_brightness: lo, max_brightness: hi })
@@ -56,8 +56,8 @@ export class SunConfigEditor extends LitElement {
       )}
       ${sectionHeading(
         "Sunrise & sunset",
-        "Fixed times override the location-based calculation; offsets shift " +
-          "the calculated moment."
+        "Fill in a time if you don't want to follow the real sun. The offset " +
+          "moves sunrise or sunset earlier or later."
       )}
       <div class="pair">
         ${timeField("Fixed sunrise", s.sunrise_time, (v) =>
@@ -85,8 +85,8 @@ export class SunConfigEditor extends LitElement {
       </div>
       ${sectionHeading(
         "Ramp",
-        "Width of the smooth brightness ramp around sunrise and sunset: the " +
-          "dark side eases in from night, the light side out into full day."
+        "This is how long the light takes to fade around sunrise and sunset. " +
+          "The dark side is the part at night, the light side the part during the day."
       )}
       <div class="pair">
         ${durationField(

@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { SundialApi, errorMessage } from "./api";
-import { baseStyles, tokenStyles } from "./theme";
+import { baseStyles, mobile, tokenStyles } from "./theme";
 import type { ConfigPayload, HomeAssistant } from "./types";
 import { defaultSchema } from "./utils";
 
@@ -25,55 +25,44 @@ export class SundialPanel extends LitElement {
     tokenStyles,
     baseStyles,
     css`
-      /* The panel is exactly as tall as the viewport; everything inside it
-         scrolls in its own column rather than scrolling the page. */
       :host {
-        display: flex;
-        flex-direction: column;
+        display: block;
         height: 100vh;
         height: 100dvh;
         overflow: hidden;
       }
       .wrap {
-        flex: 1;
-        min-height: 0;
         display: flex;
         flex-direction: column;
-        width: 100%;
-        padding: 18px 20px;
-        overflow-x: clip;
+        height: 100%;
+        padding: calc(var(--gutter) + var(--safe-top))
+          calc(var(--gutter) + var(--safe-right))
+          calc(var(--gutter) + var(--safe-bottom))
+          calc(var(--gutter) + var(--safe-left));
       }
       .wrap > .card {
         flex: none;
       }
       sundial-schema-editor {
-        flex: 1 1 auto;
+        flex: 1;
         min-height: 0;
       }
       .error {
         border-color: var(--danger);
         color: var(--danger);
       }
-      @media (max-width: 960px) {
-        /* Additionally pin the host on small screens, so no drag anywhere
-           can rubber-band the page. The explicit height matters: inside Home
-           Assistant an ancestor with transform/contain can become the
-           fixed-position containing block, and inset alone would then size
-           the panel to that (possibly short) ancestor instead of the
-           screen. */
+      @media ${mobile} {
+        /* Keeps its explicit height: in Home Assistant a transformed ancestor can be the containing block. */
         :host {
           position: fixed;
           inset: 0;
           overscroll-behavior: none;
         }
-        /* Edge to edge: the timeline's scroll indicator should sit at the
-           screen edge, so the gutter lives on the inner content instead. */
         .wrap {
-          padding: 0;
-          overscroll-behavior: none;
+          padding: 0 var(--safe-right) 0 var(--safe-left);
         }
         .wrap > .card {
-          margin: 8px 12px 0;
+          margin: calc(var(--space-md) + var(--safe-top)) var(--inset) 0;
         }
       }
     `,

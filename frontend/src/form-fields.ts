@@ -1,36 +1,52 @@
 import { html, nothing, type TemplateResult } from "lit";
 
-import { infoIcon } from "./icons";
-import { formatDuration } from "./utils";
+import "./components/info-tip";
+import type { Brush } from "./types";
+import {
+  BASE_BRUSH,
+  DEFAULT_RGB,
+  KELVIN_MAX,
+  KELVIN_MIN,
+  formatDuration,
+  hexToRgb,
+  kelvinGradientCss,
+  kelvinToCss,
+  rgbToHex,
+} from "./utils";
 
 // Small presentational field builders shared by every editor/tab. They rely on
 // the `.field`/`.toggle`/`.section`/`.minmax` classes from baseStyles being
 // present in the host.
 
-// A small uppercase section heading. With `info`, the heading becomes a native
-// <details>: tapping it (or its ⓘ) reveals the explanatory text underneath.
+// A small uppercase section heading; `info` adds an ⓘ tooltip beside it.
 export function sectionHeading(title: string, info?: string): TemplateResult {
-  if (!info) return html`<div class="section">${title}</div>`;
-  return html`<details class="section">
-    <summary>${title} ${infoIcon}</summary>
-    <p class="muted">${info}</p>
-  </details>`;
+  return html`<div class="section heading">${withInfo(title, info)}</div>`;
+}
+
+function withInfo(label: string, info?: string): TemplateResult {
+  return html`<span class="with-info">
+    ${label}
+    ${info ? html`<sundial-info-tip .text=${info}></sundial-info-tip>` : nothing}
+  </span>`;
 }
 
 // The panel's custom single-value slider (same styling as the min–max
 // control): a soft track with a fill up to the thumb, and the styled native
 // input on top.
-function slider(
+export function slider(
   value: number,
   min: number,
   max: number,
   step: number,
-  onChange: (value: number) => void
+  onChange: (value: number) => void,
+  gradient?: string
 ): TemplateResult {
   const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
   return html`<div class="minmax">
-    <div class="minmax-track">
-      <div class="minmax-fill" style="left:0;width:${pct}%"></div>
+    <div class="minmax-track" style=${gradient ? `background:${gradient}` : nothing}>
+      ${gradient
+        ? nothing
+        : html`<div class="minmax-fill" style="left:0;width:${pct}%"></div>`}
     </div>
     <input
       type="range"
@@ -207,7 +223,8 @@ export function timeField(
 export function checkboxField(
   label: string,
   value: boolean,
-  onChange: (value: boolean) => void
+  onChange: (value: boolean) => void,
+  info?: string
 ): TemplateResult {
   return html`<label class="toggle">
     <input
@@ -215,7 +232,7 @@ export function checkboxField(
       .checked=${value}
       @change=${(e: Event) => onChange((e.target as HTMLInputElement).checked)}
     />
-    ${label}
+    ${withInfo(label, info)}
   </label>`;
 }
 
@@ -224,10 +241,11 @@ export function selectField(
   label: string,
   value: string,
   options: Array<{ value: string; label: string }>,
-  onChange: (value: string) => void
+  onChange: (value: string) => void,
+  info?: string
 ): TemplateResult {
-  return html`<label class="field inline"
-    >${label}
+  return html`<label class="field inline">
+    ${withInfo(label, info)}
     <select
       @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}
     >
@@ -239,4 +257,58 @@ export function selectField(
       )}
     </select>
   </label>`;
+}
+
+// Sliders and swatch for one value; null is unset.
+export function brushFields(
+  brush: Brush | null,
+  supports: { color: boolean; rgb: boolean },
+  onPatch: (patch: Partial<Brush>) => void
+): TemplateResult {
+  const { brightness, color_temp, rgb_color } = brush ?? BASE_BRUSH;
+  const hex = rgb_color ? rgbToHex(rgb_color) : null;
+  const unused = brush ? "" : "unused";
+  const fill = supports.color ? (hex ?? kelvinToCss(color_temp)) : "var(--accent-light)";
+  const head = (label: string, value: string) => html`<span class="field-head">
+    <span>${label}</span><b>${brush ? value : "–"}</b>
+  </span>`;
+  const cell = brush
+    ? html`<div class="swatch-cell">
+        <i style="height:${brightness}%;background:${fill}"></i>
+      </div>`
+    : html`<div class="swatch-cell unset"></div>`;
+  return html`
+    <label class="field ${unused}">
+      ${head("Brightness", `${brightness}%`)}
+      ${slider(brightness, 0, 100, 1, (v) => onPatch({ brightness: v }))}
+    </label>
+    ${supports.color
+      ? html`<label class="field ${hex ? "unused" : unused}">
+          ${head(hex ? "RGB" : "Color temp", hex ?? `${color_temp} K`)}
+          ${slider(
+            color_temp,
+            KELVIN_MIN,
+            KELVIN_MAX,
+            50,
+            (v) => onPatch({ color_temp: v, rgb_color: null }),
+            kelvinGradientCss(KELVIN_MIN, KELVIN_MAX)
+          )}
+        </label>`
+      : nothing}
+    ${supports.rgb
+      ? html`<label class="swatch picker" title="Pick an RGB colour">
+          ${cell}
+          <input
+            type="color"
+            aria-label="RGB colour"
+            .value=${hex ?? rgbToHex(DEFAULT_RGB)}
+            @click=${() => {
+              if (!hex) onPatch({ rgb_color: DEFAULT_RGB });
+            }}
+            @input=${(e: Event) =>
+              onPatch({ rgb_color: hexToRgb((e.target as HTMLInputElement).value) })}
+          />
+        </label>`
+      : html`<div class="swatch">${cell}</div>`}
+  `;
 }

@@ -7,26 +7,29 @@ import {
   type TemplateResult,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
 
 import { errorMessage, type SundialApi } from "../api";
 import {
+  brushFields,
   checkboxField,
   minMaxField,
-  rangeField,
   sectionHeading,
   selectField,
 } from "../form-fields";
 import {
-  bulbIcon,
   checkCircleIcon,
+  closeIcon,
   cogIcon,
   eyeIcon,
   pencilIcon,
   plusIcon,
+  restoreIcon,
   trashIcon,
 } from "../icons";
-import { baseStyles } from "../theme";
+import { MOBILE_QUERY, baseStyles, brushStyles, mobile } from "../theme";
 import type {
+  Brush,
   ConfigPayload,
   HourCell,
   LightConfig,
@@ -34,20 +37,23 @@ import type {
   Schema,
   StatusPayload,
   SunConfig,
+  TimelineCell,
   TimelineData,
+  Tool,
 } from "../types";
 import {
+  BASE_BRUSH,
   KELVIN_MAX,
   KELVIN_MIN,
+  canPaint,
   currentHour,
   defaultLightConfig,
   hasColor,
-  hexToRgb,
   kelvinGradientCss,
-  rgbToHex,
 } from "../utils";
 import type { CellRef } from "./timeline-grid";
 import "./timeline-grid";
+import "./edit-toolbar";
 import "./row-preview";
 import "./sun-config";
 import "./settings-tab";
@@ -60,9 +66,6 @@ type Selection =
   | { kind: "settings" }
   | null;
 
-// Matches the CSS breakpoint used across the panel's media queries.
-const MOBILE_QUERY = "(max-width: 960px)";
-
 // Edits one schema: an inline editable name, the 24-hour timeline on the left,
 // and a right-hand side panel that shows the editor for whatever is selected
 // (the sun, a light, or an hour cell) plus the global settings. On small
@@ -72,332 +75,205 @@ const MOBILE_QUERY = "(max-width: 960px)";
 export class SchemaEditor extends LitElement {
   static override styles = [
     baseStyles,
+    brushStyles,
     css`
       :host {
         display: flex;
         flex-direction: column;
-        height: 100%;
-        min-height: 0;
       }
       .head {
         flex: none;
         display: flex;
         align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-bottom: 14px;
+        gap: var(--space-md);
+        margin-bottom: var(--space-lg);
       }
       .name {
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: var(--text);
         min-width: 0;
-        flex: 0 1 auto;
+        font-size: var(--font-xl);
+        font-weight: bold;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .icon-btn.rename {
-        width: 30px;
-        height: 30px;
+      .rename {
+        width: var(--control-sm);
+        height: var(--control-sm);
       }
-      .icon-btn.rename svg {
-        width: 16px;
-        height: 16px;
+      .rename svg {
+        width: var(--icon-sm);
+        height: var(--icon-sm);
       }
       .switcher {
         position: relative;
         display: inline-flex;
-        align-items: center;
         color: var(--text-soft);
       }
       .switcher .chev {
-        width: 18px;
-        height: 18px;
-        pointer-events: none;
+        width: var(--icon-md);
+        height: var(--icon-md);
       }
       .switcher select {
         position: absolute;
         inset: 0;
-        width: 100%;
+        padding: 0;
         opacity: 0;
         cursor: pointer;
       }
-      input[type="color"] {
-        width: 52px;
-        height: 34px;
-        padding: 2px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: var(--surface);
-        cursor: pointer;
-      }
-      .icon-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 36px;
-        height: 36px;
-        flex: none;
-        padding: 0;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: var(--surface);
-        color: var(--accent-strong);
-        cursor: pointer;
-      }
-      .icon-btn svg {
-        width: 20px;
-        height: 20px;
-      }
-      .icon-btn.active {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: var(--on-accent);
-      }
-      .icon-btn.danger {
-        color: var(--danger);
-      }
-      /* Borderless: visually separate from the schema actions. */
-      .icon-btn.plain {
-        border-color: transparent;
-        background: transparent;
-      }
-      .icon-btn:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-      /* Disabled because it's already applied — state, not a dead control. */
-      .icon-btn.active:disabled {
-        opacity: 0.9;
-      }
+
       .layout {
         flex: 1;
         min-height: 0;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 340px;
-        grid-template-rows: minmax(0, 1fr);
-        gap: 16px;
-        align-items: stretch;
+        display: flex;
       }
-      /* Let both columns shrink below their content so each scrolls
-         internally instead of growing the page. */
-      .main,
-      .side {
+      .main {
+        flex: 1;
         min-width: 0;
-        min-height: 0;
       }
-      /* The side holds global settings flat by default; when something is
-         selected it becomes a temporary editing card. */
       .side {
-        position: relative;
-        align-self: stretch;
+        --motion: var(--duration-slow) var(--ease-sheet);
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        width: 0;
+        opacity: 0;
+        transition:
+          width var(--motion),
+          margin var(--motion),
+          opacity var(--motion);
+      }
+      .side.open {
+        width: var(--side-width);
+        margin-left: var(--space-xl);
+        opacity: 1;
+      }
+      .side .card {
+        display: flex;
+        flex-direction: column;
+        width: var(--side-width);
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        border-color: var(--accent);
         overflow: hidden;
+        animation: fade-in var(--duration-slow) ease-out;
       }
-      .side.editing {
-        background: var(--surface);
-        border: 1px solid var(--accent);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
-        padding: 18px;
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
       }
-      /* The title row stays put; only the form below it scrolls. */
-      .side-body {
+
+      .sheet-head {
+        flex: none;
+        display: flex;
+        align-items: center;
+        padding: var(--space-md) var(--space-md) var(--space-md) var(--space-xl);
+        border-bottom: var(--hairline) solid var(--surface-alt);
+      }
+      .sheet-titles {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-xs);
+      }
+      .sheet-titles h2 {
+        margin: 0;
+        font-size: var(--font-lg);
+        font-weight: var(--weight-semibold);
+        overflow-wrap: anywhere;
+      }
+      .sheet-titles .area {
+        font-size: var(--font-xs);
+        color: var(--text-soft);
+      }
+      .sheet-body {
         flex: 1;
         min-height: 0;
-        overflow-y: auto;
+        overflow: hidden auto;
         overscroll-behavior: contain;
+        padding: var(--space-xl);
       }
-      .side h2 {
-        margin: 0 0 4px;
-        font-size: 1.05rem;
-        font-weight: 650;
-        padding-right: 28px;
+      .sheet-body > .field {
+        margin-bottom: var(--space-xl);
       }
-      /* Empty-selection state, centred across the card's full height. */
-      .side-placeholder {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
+      .sheet-body > :last-child {
+        margin-bottom: 0;
+      }
+      .brush {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
-        justify-content: center;
-        gap: 10px;
-        color: var(--text-soft);
-        text-align: center;
-        font-size: 0.9rem;
+        gap: var(--space-lg) var(--space-xl);
       }
-      .side-placeholder svg {
-        width: 34px;
-        height: 34px;
-        opacity: 0.5;
+      .brush .field {
+        grid-column: 1;
       }
-      .close {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        border: none;
-        background: transparent;
-        color: var(--text-soft);
-        font-size: 1.1rem;
-        line-height: 1;
-        cursor: pointer;
-        padding: 4px;
-        border-radius: 6px;
+      .brush .swatch {
+        grid-area: 1 / 2;
+        align-self: stretch;
+        width: var(--control-lg);
+        height: auto;
       }
-      .close:hover {
-        color: var(--accent-strong);
-        background: var(--accent-soft);
+      .brush .field + .field + .swatch {
+        grid-row-end: span 2;
       }
-      .close:focus-visible {
-        outline: 2px solid var(--accent);
+      .sun-driven {
+        opacity: var(--faded);
       }
-
-      /* "Following the sun" state of the hour-cell editor. */
-      .sun-indicator {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        padding: 18px 0 4px;
-        text-align: center;
-        color: var(--text-soft);
-        font-size: 0.9rem;
-      }
-      .sun-indicator .sun-emoji {
-        font-size: 1.8rem;
-      }
-      .center-cta {
-        display: flex;
-        justify-content: center;
-        margin-top: 14px;
-      }
-
       sundial-row-preview {
-        margin-bottom: 14px;
+        margin-bottom: var(--space-xl);
       }
-      /* The strip provides the top spacing; the first heading after it
-         shouldn't add its own. */
       sundial-row-preview + .section {
         margin-top: 0;
       }
 
-      /* --- bottom drawer (native <dialog>, small screens only) ----------- */
       dialog.drawer {
-        position: fixed;
-        /* Pin to the bottom only — a top of 0 would stretch the box to the
-           full viewport regardless of height: auto. */
-        inset: auto 0 0 0;
-        margin: 0;
+        inset: auto 0 0;
         width: 100%;
-        max-width: 100%;
-        /* Size to the content; the body scrolls once this cap binds. */
-        height: auto;
-        max-height: calc(100vh - 40px);
-        max-height: calc(100dvh - 40px);
+        max-width: none;
+        max-height: calc(100vh - var(--control-lg) - var(--safe-top));
+        max-height: calc(100dvh - var(--control-lg) - var(--safe-top));
+        margin: 0;
+        padding: 0 0 var(--safe-bottom);
         border: none;
-        border-radius: 16px 16px 0 0;
-        padding: 0;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
         background: var(--surface);
         color: var(--text);
-        box-shadow: 0 -8px 30px rgba(120, 80, 40, 0.3);
+        box-shadow: var(--shadow-lg);
       }
-      /* Class-driven transitions: the dialog opens off-screen, .shown slides
-         it in; removing .shown slides it back out (and fades the backdrop)
-         before _closeDrawer actually closes it. */
       dialog.drawer[open] {
         display: flex;
         flex-direction: column;
         transform: translateY(100%);
-        transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+        transition: transform var(--duration-slow) var(--ease-sheet);
       }
       dialog.drawer[open].shown {
-        transform: translateY(0);
+        transform: none;
       }
       dialog.drawer::backdrop {
-        background: rgba(61, 44, 30, 0.4);
+        background: var(--scrim);
         opacity: 0;
-        transition: opacity 240ms ease-out;
+        transition: opacity var(--duration-slow) ease-out;
       }
       dialog.drawer[open].shown::backdrop {
         opacity: 1;
       }
-      .drawer-head {
-        flex: none;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 10px 10px 16px;
-        border-bottom: 1px solid var(--surface-alt);
-      }
-      .drawer-titles {
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-      }
-      .drawer-titles h2 {
-        margin: 0;
-        font-size: 1.05rem;
-        font-weight: 650;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .drawer-titles .area {
-        font-size: 0.75rem;
-        color: var(--text-soft);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .drawer-head .close {
-        position: static;
-        flex: none;
-        width: 44px;
-        height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.3rem;
-      }
-      .drawer-body {
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
-        overscroll-behavior: contain;
-        padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
-      }
-      /* Extra breathing room between stacked fields in the drawer. */
-      .drawer-body .field,
-      .drawer-body label.field {
-        margin-bottom: 16px;
-      }
 
-      @media (max-width: 960px) {
-        /* Fixed-height single-row sticky bar on a soft surface. */
+      @media ${mobile} {
         .head {
-          position: sticky;
-          top: 0;
-          z-index: 20;
+          position: relative;
+          z-index: 1;
+          gap: var(--space-sm);
+          height: calc(var(--bar-height) + var(--safe-top));
+          margin-bottom: var(--space-md);
+          padding: var(--safe-top) var(--inset) 0;
           background: var(--surface);
           box-shadow: var(--shadow);
-          flex-wrap: nowrap;
-          gap: 6px;
-          /* Matches the Home Assistant app header height. */
-          height: 56px;
-          margin: 0 0 8px;
-          padding: 0 12px;
         }
         .name {
-          font-size: 1.05rem;
-        }
-        .layout {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 0;
+          font-size: var(--font-lg);
         }
       }
     `,
@@ -411,12 +287,15 @@ export class SchemaEditor extends LitElement {
   @state() private _draft!: Schema;
   @state() private _timeline?: TimelineData;
   @state() private _sel: Selection = null;
+  @state() private _closing = false;
   @state() private _previewHour = currentHour();
   @state() private _isMobile = false;
   @state() private _status: StatusPayload | null = null;
   // Whether the Status section is expanded — kept on the editor so it stays
   // open while stepping between lights.
   @state() private _statusOpen = false;
+  @state() private _tool: Tool = "select";
+  @state() private _brush: Brush | null = null;
 
   private _previewTimer?: number;
   private _saveTimer?: number;
@@ -436,9 +315,11 @@ export class SchemaEditor extends LitElement {
     this._mql = window.matchMedia(MOBILE_QUERY);
     this._isMobile = this._mql.matches;
     this._mql.addEventListener("change", this._onMqChange);
+    window.addEventListener("keydown", this._onKeyDown);
   }
 
   protected override willUpdate(changed: PropertyValues): void {
+    if (changed.has("_sel")) this._closing = false;
     if (changed.has("schema")) {
       if (this._draft?.id !== this.schema.id) {
         this._flushSave();
@@ -474,6 +355,7 @@ export class SchemaEditor extends LitElement {
     window.clearTimeout(this._timelineTimer);
     this._stopStatusPolling();
     this._mql?.removeEventListener("change", this._onMqChange);
+    window.removeEventListener("keydown", this._onKeyDown);
     super.disconnectedCallback();
   }
 
@@ -510,6 +392,7 @@ export class SchemaEditor extends LitElement {
   private async _loadStatus(): Promise<void> {
     try {
       this._status = await this.api.status();
+      if (!this.preview) this._previewHour = currentHour();
     } catch {
       // A dropped connection shouldn't spam; the next tick tries again.
     }
@@ -530,8 +413,11 @@ export class SchemaEditor extends LitElement {
 
   // Render/preview the *draft* (unsaved) schema so edits are visible live.
   private async _loadTimeline(): Promise<void> {
+    const draft = this._draft;
     try {
-      this._timeline = await this.api.timeline(this._draft);
+      const timeline = await this.api.timeline(draft);
+      // Edited while in flight: a newer load is already scheduled.
+      if (draft === this._draft) this._timeline = timeline;
     } catch {
       this._timeline = undefined;
     }
@@ -621,10 +507,67 @@ export class SchemaEditor extends LitElement {
   }
 
   private _setCell(ref: CellRef, cell: HourCell): void {
-    const cfg = this._lightCfg(ref.entityId);
-    const hours = [...cfg.hours];
-    hours[ref.hour] = cell;
-    this._patchLight(ref.entityId, { hours });
+    this._setCells(ref.entityId, [ref.hour], cell);
+  }
+
+  private _setCells(entityId: string, at: number[], cell: HourCell): void {
+    const rgb = this._lightInfo(entityId)?.supports_rgb ? cell?.rgb_color : null;
+    const value = cell && { ...cell, rgb_color: rgb ?? null };
+    const hours = [...this._lightCfg(entityId).hours];
+    for (const hour of at) hours[hour] = value;
+    this._patchLight(entityId, { hours });
+  }
+
+  // --- timeline tools ------------------------------------------------------
+
+  private _onKeyDown = (e: KeyboardEvent): void => {
+    const inDrawer = this._isMobile && this._sel;
+    if (e.key !== "Escape" || inDrawer) return;
+    this._tool = "select";
+    void this._closeSide();
+  };
+
+  private _onBrushChange(patch: Partial<Brush>): void {
+    this._brush = { ...(this._brush ?? BASE_BRUSH), ...patch };
+  }
+
+  private _onPick({ entityId, hour }: CellRef): void {
+    const light = entityId === "sun" ? undefined : this._lightInfo(entityId);
+    const row = light ? this._timeline?.lights[entityId] : this._timeline?.sun;
+    const cell: Partial<TimelineCell> | undefined = row?.[hour];
+    if (!cell) return;
+    const { brightness = 0, color_temp = 0, rgb_color = null } = cell;
+    // A brightness-only light has no colour to pick, so keep the current one.
+    this._brush = hasColor(light)
+      ? { brightness, color_temp, rgb_color: light?.supports_rgb ? rgb_color : null }
+      : { ...(this._brush ?? BASE_BRUSH), brightness };
+    this._tool = "draw";
+  }
+
+  private _onPaint(entityId: string, hours: number[]): void {
+    const brush = this._tool === "erase" ? null : this._brush;
+    if (this._tool === "draw" && !canPaint(this._lightInfo(entityId), brush)) return;
+    const current = this._lightCfg(entityId).hours;
+    const at = brush ? hours : hours.filter((h) => current[h]);
+    if (!at.length) return;
+    this._setCells(entityId, at, brush);
+    this._paintTimeline(entityId, at, brush);
+  }
+
+  // Show the stroke right away; the debounced timeline load settles the rest.
+  private _paintTimeline(entityId: string, at: number[], brush: Brush | null): void {
+    const row = this._timeline?.lights[entityId];
+    if (!this._timeline || !row) return;
+    const next = row.map((cell, hour) => {
+      if (!at.includes(hour)) return cell;
+      return brush
+        ? { ...brush, rgb_color: brush.rgb_color ?? null, explicit: true }
+        : { ...cell, explicit: false };
+    });
+    this._timeline = {
+      ...this._timeline,
+      lights: { ...this._timeline.lights, [entityId]: next },
+    };
   }
 
   // --- render --------------------------------------------------------------
@@ -683,12 +626,28 @@ export class SchemaEditor extends LitElement {
             .previewHour=${this._previewHour}
             .previewActive=${this.preview}
             .scrollLocked=${this._isMobile && this._sel !== null}
+            .tool=${this._tool}
+            .brush=${this._brush}
             @select-cell=${(e: CustomEvent<CellRef>) => this._onSelectCell(e.detail)}
             @select-light=${(e: CustomEvent<string>) =>
               (this._sel = { kind: "light", entityId: e.detail })}
             @select-sun=${() => (this._sel = { kind: "sun" })}
             @scrub=${(e: CustomEvent<number>) => this._onScrub(e.detail)}
-          ></sundial-timeline-grid>
+            @pick-cell=${(e: CustomEvent<CellRef>) => this._onPick(e.detail)}
+            @paint-cells=${(e: CustomEvent<{ entityId: string; hours: number[] }>) =>
+              this._onPaint(e.detail.entityId, e.detail.hours)}
+          >
+            <sundial-edit-toolbar
+              slot="footer"
+              .tool=${this._tool}
+              .brush=${this._brush}
+              .color=${this.config.lights.some(hasColor)}
+              .rgb=${this.config.lights.some((l) => l.supports_rgb)}
+              @tool-change=${(e: CustomEvent<Tool>) => (this._tool = e.detail)}
+              @brush-change=${(e: CustomEvent<Partial<Brush>>) =>
+                this._onBrushChange(e.detail)}
+            ></sundial-edit-toolbar>
+          </sundial-timeline-grid>
         </div>
 
         ${this._isMobile ? nothing : this._renderSide()}
@@ -713,7 +672,7 @@ export class SchemaEditor extends LitElement {
         <button
           class="btn ghost"
           ?disabled=${this._active}
-          title=${this._active ? "This schema is active" : "Apply this schema"}
+          title=${this._active ? "This schema is active" : "Use this schema"}
           @click=${this._setActive}
         >
           ${checkCircleIcon} ${this._active ? "Active" : "Apply"}
@@ -740,14 +699,14 @@ export class SchemaEditor extends LitElement {
         ?disabled=${!deletable}
         title=${deletable
           ? "Delete schema"
-          : "The default schema cannot be deleted"}
+          : "You can't delete the default schema"}
         @click=${this._delete}
       >
         ${trashIcon}
       </button>
       <button
         class="icon-btn ${this.preview ? "active" : ""}"
-        title="Preview on lights"
+        title="Preview on your lights"
         @click=${() => this._emit("preview-toggle", !this.preview)}
       >
         ${eyeIcon}
@@ -755,7 +714,7 @@ export class SchemaEditor extends LitElement {
       <button
         class="icon-btn ${this._active ? "active" : ""}"
         ?disabled=${this._active}
-        title=${this._active ? "This schema is active" : "Apply this schema"}
+        title=${this._active ? "This schema is active" : "Use this schema"}
         @click=${this._setActive}
       >
         ${checkCircleIcon}
@@ -783,7 +742,7 @@ export class SchemaEditor extends LitElement {
         ?disabled=${!deletable}
         title=${deletable
           ? "Delete schema"
-          : "The default schema cannot be deleted"}
+          : "You can't delete the default schema"}
         @click=${this._delete}
       >
         ${trashIcon} Delete
@@ -792,44 +751,60 @@ export class SchemaEditor extends LitElement {
   }
 
   private _renderSide(): TemplateResult {
-    if (!this._sel) {
-      // Nothing selected: a quiet placeholder (settings live behind the
-      // gear button).
-      return html`<div class="side">
-        <div class="side-placeholder">
-          ${bulbIcon}
-          <span>Select a light to configure it</span>
-        </div>
-      </div>`;
-    }
-    const subtitle = this._contextSubtitle();
-    return html`<div class="side editing">
-      <button class="close" title="Close" @click=${() => (this._sel = null)}>
-        ✕
-      </button>
-      <h2>${this._contextTitle()}</h2>
-      ${subtitle ? html`<p class="subtitle">${subtitle}</p>` : nothing}
-      <div class="side-body">${this._renderContextBody()}</div>
+    return html`<div class="side ${this._sel && !this._closing ? "open" : ""}">
+      ${this._sel &&
+      keyed(
+        this._sel.kind,
+        html`<div class="card">${this._renderSheet(this._closeSide)}</div>`
+      )}
     </div>`;
   }
 
+  private _closeSide = async (): Promise<void> => {
+    if (!this._sel) return;
+    this._closing = true;
+    await this.updateComplete;
+    const motion = this.renderRoot.querySelector(".side")?.getAnimations() ?? [];
+    await Promise.allSettled(motion.map((a) => a.finished));
+    if (this._closing) this._sel = null;
+  };
+
   private _renderDrawer(): TemplateResult {
-    const subtitle = this._contextSubtitle();
     return html`<dialog
       class="drawer"
       @close=${() => (this._sel = null)}
       @cancel=${this._onDrawerCancel}
       @click=${this._onDrawerClick}
     >
-      <div class="drawer-head">
-        <div class="drawer-titles">
-          <h2>${this._contextTitle()}</h2>
-          ${subtitle ? html`<span class="area">${subtitle}</span>` : nothing}
-        </div>
-        <button class="close" title="Close" @click=${this._closeDrawer}>✕</button>
-      </div>
-      <div class="drawer-body">${this._renderContextBody()}</div>
+      ${this._renderSheet(this._closeDrawer)}
     </dialog>`;
+  }
+
+  private _renderSheet(onClose: () => void): TemplateResult {
+    return html`<div class="sheet-head">
+        <div class="sheet-titles">
+          <h2>${this._contextTitle()}</h2>
+          ${this._renderSubtitle()}
+        </div>
+        ${this._renderOverrideToggle()}
+        <button class="icon-btn plain" title="Close" @click=${onClose}>
+          ${closeIcon}
+        </button>
+      </div>
+      <div class="sheet-body">${this._renderContextBody()}</div>`;
+  }
+
+  private _renderOverrideToggle(): TemplateResult | typeof nothing {
+    if (this._sel?.kind !== "cell") return nothing;
+    const { ref } = this._sel;
+    const explicit = this._lightCfg(ref.entityId).hours[ref.hour];
+    return html`<button
+      class="icon-btn plain"
+      title=${explicit ? "Follow the sun again" : "Override this hour"}
+      @click=${() => this._setCell(ref, explicit ? null : this._cellValue(ref))}
+    >
+      ${explicit ? restoreIcon : pencilIcon}
+    </button>`;
   }
 
   // Slide the sheet out (and fade the backdrop) before actually closing.
@@ -888,17 +863,14 @@ export class SchemaEditor extends LitElement {
     return "Global settings";
   }
 
-  /** The room (area) of the selected light, for the header subtitle. */
-  private _contextSubtitle(): string | null {
+  private _renderSubtitle(): TemplateResult | typeof nothing {
     const sel = this._sel;
-    const entityId =
-      sel?.kind === "light"
-        ? sel.entityId
-        : sel?.kind === "cell"
-          ? sel.ref.entityId
-          : null;
-    if (!entityId) return null;
-    return this._lightInfo(entityId)?.area_name ?? null;
+    if (sel?.kind === "cell") {
+      const explicit = this._lightCfg(sel.ref.entityId).hours[sel.ref.hour];
+      return html`<span class="pill">${explicit ? "Overridden" : "Sun-driven"}</span>`;
+    }
+    const area = sel?.kind === "light" && this._lightInfo(sel.entityId)?.area_name;
+    return area ? html`<span class="area">${area}</span>` : nothing;
   }
 
   private _renderContextBody(): TemplateResult {
@@ -929,12 +901,12 @@ export class SchemaEditor extends LitElement {
     ></sundial-settings-tab>`;
   }
 
-  // The edited row's 24 cells, mirrored live above the editor.
+  // Mirrors the edited row in the mobile drawer, which covers the timeline.
   private _renderRowPreview(
     cells: { brightness: number; color_temp: number }[] | undefined,
     entityId?: string
   ): TemplateResult | typeof nothing {
-    if (!cells?.length) return nothing;
+    if (!this._isMobile || !cells?.length) return nothing;
     // No entityId means the sun's row, which always has colour.
     const colorless = entityId !== undefined && !hasColor(this._lightInfo(entityId));
     return html`<sundial-row-preview
@@ -943,85 +915,46 @@ export class SchemaEditor extends LitElement {
     ></sundial-row-preview>`;
   }
 
+  private _cellValue({ entityId, hour }: CellRef): Brush {
+    const explicit = this._lightCfg(entityId).hours[hour];
+    const { brightness, color_temp, rgb_color } =
+      explicit ?? this._timeline?.lights[entityId]?.[hour] ?? BASE_BRUSH;
+    return { brightness, color_temp, rgb_color };
+  }
+
+  // Runs before the swatch's own click, so the first one overrides without opening the picker.
+  private _claimCell(e: Event, ref: CellRef): void {
+    if (this._lightCfg(ref.entityId).hours[ref.hour]) return;
+    this._setCell(ref, this._cellValue(ref));
+    if (!(e.target as Element).matches("input[type=color]")) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
   private _renderCellEditor(ref: CellRef): TemplateResult {
     const light = this._lightInfo(ref.entityId);
     const explicit = this._lightCfg(ref.entityId).hours[ref.hour];
-    const effective = this._timeline?.lights[ref.entityId]?.[ref.hour];
-    const brightness = explicit?.brightness ?? effective?.brightness ?? 50;
-    const colorTemp = explicit?.color_temp ?? effective?.color_temp ?? 3000;
-    const rgb = explicit?.rgb_color ?? null;
-    const setCell = (patch: Partial<NonNullable<HourCell>>) =>
-      this._setCell(ref, {
-        brightness,
-        color_temp: colorTemp,
-        rgb_color: rgb,
-        ...patch,
-      });
-    if (!explicit) {
-      // Following the sun: just say so — the value controls appear only
-      // once the user explicitly overrides this hour.
-      return html`
-        <div class="sun-indicator">
-          <span class="sun-emoji">☀️</span>
-          Following the sun
-        </div>
-        <div class="center-cta">
-          <button class="btn" @click=${() => setCell({})}>Override</button>
-        </div>
-      `;
-    }
+    const value = this._cellValue(ref);
     return html`
-      ${rangeField("Brightness", brightness, 0, 100, 1, "%", (v) =>
-        setCell({ brightness: v })
-      )}
-      ${brightness <= 0
+      <div
+        class="brush ${explicit ? "" : "sun-driven"}"
+        @click=${{
+          handleEvent: (e: Event) => this._claimCell(e, ref),
+          capture: true,
+        }}
+      >
+        ${brushFields(
+          value,
+          { color: hasColor(light), rgb: Boolean(light?.supports_rgb) },
+          (patch) => this._setCell(ref, { ...value, ...patch })
+        )}
+      </div>
+      ${explicit && value.brightness <= 0
         ? html`<p class="warn">
             At 0% this light turns off at this hour, and Sundial won't turn it
             back on automatically.
           </p>`
         : nothing}
-      ${hasColor(light)
-        ? rangeField(
-            "Color temp",
-            colorTemp,
-            KELVIN_MIN,
-            KELVIN_MAX,
-            50,
-            "K",
-            (v) => setCell({ color_temp: v }),
-            kelvinGradientCss(KELVIN_MIN, KELVIN_MAX)
-          )
-        : nothing}
-      ${light?.supports_rgb
-        ? html`<label class="toggle">
-              <input
-                type="checkbox"
-                .checked=${rgb !== null}
-                @change=${(e: Event) =>
-                  setCell({
-                    rgb_color: (e.target as HTMLInputElement).checked
-                      ? rgb ?? [255, 255, 255]
-                      : null,
-                  })}
-              />
-              RGB colour (overrides temp)
-            </label>
-            ${rgb !== null
-              ? html`<input
-                  type="color"
-                  .value=${rgbToHex(rgb)}
-                  @input=${(e: Event) =>
-                    setCell({
-                      rgb_color: hexToRgb((e.target as HTMLInputElement).value),
-                    })}
-                />`
-              : nothing}`
-        : nothing}
-      <div class="center-cta">
-        <button class="btn ghost" @click=${() => this._setCell(ref, null)}>
-          Use sun
-        </button>
-      </div>
     `;
   }
 
@@ -1040,7 +973,7 @@ export class SchemaEditor extends LitElement {
     return html`<div class="actions">
       <button
         class="btn ghost small"
-        title="Set the bounds to ${range[0]}–${range[1]} K"
+        title="The light says it can do ${range[0]}–${range[1]} K"
         @click=${() =>
           this._patchLight(entityId, {
             min_color_temp: range[0],
@@ -1112,29 +1045,27 @@ export class SchemaEditor extends LitElement {
           )}
           ${this._renderBulbRangeReset(entityId, cfg)}`
         : nothing}
-      ${sectionHeading(
-        "Behaviour",
-        "Cap keeps the light tracking the sun, clamped into its range; Scale " +
-          "sweeps the whole range across the day. Sending brightness and " +
-          "colour separately helps lights that drop combined commands " +
-          "(e.g. IKEA)."
-      )}
+      ${sectionHeading("Behaviour")}
       ${selectField(
         "Limits",
         cfg.limit_mode,
         [
-          { value: "cap", label: "Cap (clamp to range)" },
-          { value: "scale", label: "Scale (map onto range)" },
+          { value: "cap", label: "Clamp" },
+          { value: "scale", label: "Scale" },
         ],
         (v) =>
-          this._patchLight(entityId, { limit_mode: v as "cap" | "scale" })
+          this._patchLight(entityId, { limit_mode: v as "cap" | "scale" }),
+        "Clamp follows the sun and stops at your limits. Scale stretches the " +
+          "sun's day to fit exactly between them."
       )}
       ${this._renderRenderModeSelect(entityId, cfg)}
       <div class="actions">
         ${checkboxField(
           "Send brightness and colour separately",
           cfg.separate_turn_on_commands,
-          (v) => this._patchLight(entityId, { separate_turn_on_commands: v })
+          (v) => this._patchLight(entityId, { separate_turn_on_commands: v }),
+          "Some lights, like the ones from IKEA, miss something when brightness " +
+            "and colour arrive together. Turn this on if yours does that."
         )}
       </div>
     `;

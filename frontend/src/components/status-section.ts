@@ -79,36 +79,38 @@ export class StatusSection extends LitElement {
   static override styles = [
     baseStyles,
     css`
-      /* The chevron points down when collapsed, up when expanded. baseStyles
-         already sizes and tints summary svg. */
-      details.section summary svg {
-        transition: transform 0.15s ease;
+      :host {
+        display: block;
+        margin-top: var(--space-3xl);
       }
-      details.section[open] summary svg {
+      summary {
+        cursor: pointer;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary svg {
+        width: var(--icon-xs);
+        height: var(--icon-xs);
+        color: var(--text-soft);
+        transition: transform var(--duration) ease;
+      }
+      [open] summary svg {
+        color: var(--accent-strong);
         transform: rotate(180deg);
       }
-      /* The <details> carries .section's uppercase heading styling; only the
-         summary should keep it, so undo it for the body (same trick as the
-         details.section p rule in baseStyles). */
-      .rows,
-      .actions {
-        font-weight: 400;
-        text-transform: none;
-        letter-spacing: normal;
-      }
-      /* Label left, value right — same rhythm as .field-head, but repeated
-         for a whole list of read-only rows. */
       .rows {
         display: grid;
-        gap: 3px;
-        margin-top: 8px;
+        gap: var(--space-xs);
+        margin-top: var(--space-md);
       }
       .row {
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: 12px;
-        font-size: 0.8rem;
+        gap: var(--space-lg);
+        font-size: var(--font-sm);
       }
       .row > span {
         color: var(--text-soft);
@@ -116,39 +118,22 @@ export class StatusSection extends LitElement {
       }
       .row > b {
         color: var(--accent-strong);
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         font-variant-numeric: tabular-nums;
         text-align: right;
         overflow-wrap: anywhere;
       }
-      .badge {
-        display: inline-block;
-        padding: 1px 8px;
-        border-radius: 999px;
-        background: var(--accent-soft);
-        color: var(--accent-strong);
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-      .badge.manual {
-        background: var(--danger);
-        color: var(--surface);
-      }
-      /* Small colour chip in front of a value. */
       .chip {
         display: inline-block;
-        width: 9px;
-        height: 9px;
-        margin-right: 6px;
-        border: 1px solid var(--border);
-        border-radius: 50%;
-        vertical-align: baseline;
+        width: var(--space-md);
+        height: var(--space-md);
+        margin-right: var(--space-sm);
+        border: var(--line);
+        border-radius: var(--radius-full);
       }
       .sub {
-        margin: 8px 0 0;
-        font-size: 0.78rem;
+        margin: var(--space-md) 0 0;
+        font-size: var(--font-sm);
       }
     `,
   ];
@@ -167,7 +152,7 @@ export class StatusSection extends LitElement {
       ?open=${this.open}
       @toggle=${this._onToggle}
     >
-      <summary>Status ${chevronIcon}</summary>
+      <summary class="heading">Status ${chevronIcon}</summary>
       ${this.status
         ? this.entityId
           ? this._renderLight(this.entityId)
@@ -203,11 +188,14 @@ export class StatusSection extends LitElement {
     }
     const now = new Date(status.now).getTime();
     const on = light.state === "on";
+    const target = light.target?.rgb_color
+      ? { ...light.target, color_temp_kelvin: null }
+      : light.target;
     return html`
       <div class="rows">
         ${this._row(
           "Control",
-          html`<span class="badge ${light.manual_control ? "manual" : ""}"
+          html`<span class="pill ${light.manual_control ? "manual" : ""}"
             >${light.manual_control ? "Manual" : "Automatic"}</span
           >`
         )}
@@ -227,7 +215,7 @@ export class StatusSection extends LitElement {
                 : nothing}
             `
           : nothing}
-        ${this._row("Target", values(light.target))}
+        ${this._row("Target", values(target))}
         ${this._row(
           "Reports",
           on ? values(light.reported) : (light.state ?? "not found")
@@ -275,7 +263,7 @@ export class StatusSection extends LitElement {
       <div class="rows">
         ${this._row(
           "Adaptation",
-          html`<span class="badge ${g.enabled ? "" : "manual"}"
+          html`<span class="pill ${g.enabled ? "" : "manual"}"
             >${g.enabled ? "Enabled" : "Disabled"}</span
           >`
         )}

@@ -22,9 +22,8 @@ export class RowPreview extends LitElement {
       :host {
         display: block;
       }
-      .cells {
-        height: 42px;
-        overflow: hidden;
+      .cell {
+        height: var(--control-lg);
       }
     `,
   ];
