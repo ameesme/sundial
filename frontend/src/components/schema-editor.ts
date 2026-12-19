@@ -912,12 +912,27 @@ export class SchemaEditor extends LitElement {
     return { brightness, color_temp, rgb_color };
   }
 
+  // Runs before the swatch's own click, so the first one overrides without opening the picker.
+  private _claimCell(e: Event, ref: CellRef): void {
+    if (this._lightCfg(ref.entityId).hours[ref.hour]) return;
+    this._setCell(ref, this._cellValue(ref));
+    if (!(e.target as Element).matches("input[type=color]")) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
   private _renderCellEditor(ref: CellRef): TemplateResult {
     const light = this._lightInfo(ref.entityId);
     const explicit = this._lightCfg(ref.entityId).hours[ref.hour];
     const value = this._cellValue(ref);
     return html`
-      <div class="brush ${explicit ? "" : "sun-driven"}">
+      <div
+        class="brush ${explicit ? "" : "sun-driven"}"
+        @click=${{
+          handleEvent: (e: Event) => this._claimCell(e, ref),
+          capture: true,
+        }}
+      >
         ${brushFields(
           value,
           { color: hasColor(light), rgb: Boolean(light?.supports_rgb) },

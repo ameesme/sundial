@@ -536,6 +536,10 @@ export const cellStyles = css`
 
 // The value editor built by `brushFields`: sliders plus the colour swatch.
 export const brushStyles = css`
+  .brush .minmax input[type="range"] {
+    pointer-events: auto;
+    cursor: pointer;
+  }
   .unused .minmax {
     opacity: var(--faded);
   }

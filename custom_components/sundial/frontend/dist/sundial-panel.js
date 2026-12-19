@@ -1259,6 +1259,10 @@ const ge = "(max-width: 960px)", G = ne(ge), Xe = x`
     border-radius: var(--radius-xs);
   }
 `, me = x`
+  .brush .minmax input[type="range"] {
+    pointer-events: auto;
+    cursor: pointer;
+  }
   .unused .minmax {
     opacity: var(--faded);
   }
@@ -2187,10 +2191,6 @@ H.styles = [
         min-width: 0;
         font-size: var(--font-xs);
         line-height: 1;
-      }
-      .brush .minmax input[type="range"] {
-        pointer-events: auto;
-        cursor: pointer;
       }
       .legend {
         display: flex;
@@ -3262,10 +3262,20 @@ let m = class extends $ {
     const s = this._lightCfg(e).hours[t], { brightness: i, color_temp: r, rgb_color: n } = s ?? this._timeline?.lights[e]?.[t] ?? lt;
     return { brightness: i, color_temp: r, rgb_color: n };
   }
+  // Runs before the swatch's own click, so the first one overrides without opening the picker.
+  _claimCell(e, t) {
+    this._lightCfg(t.entityId).hours[t.hour] || (this._setCell(t, this._cellValue(t)), e.target.matches("input[type=color]") && (e.preventDefault(), e.stopPropagation()));
+  }
   _renderCellEditor(e) {
     const t = this._lightInfo(e.entityId), s = this._lightCfg(e.entityId).hours[e.hour], i = this._cellValue(e);
     return o`
-      <div class="brush ${s ? "" : "sun-driven"}">
+      <div
+        class="brush ${s ? "" : "sun-driven"}"
+        @click=${{
+      handleEvent: (r) => this._claimCell(r, e),
+      capture: !0
+    }}
+      >
         ${be(
       i,
       { color: j(t), rgb: !!t?.supports_rgb },

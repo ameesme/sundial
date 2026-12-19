@@ -52,10 +52,6 @@ export class EditToolbar extends LitElement {
         font-size: var(--font-xs);
         line-height: 1;
       }
-      .brush .minmax input[type="range"] {
-        pointer-events: auto;
-        cursor: pointer;
-      }
       .legend {
         display: flex;
         gap: var(--space-xl);
