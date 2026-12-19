@@ -7,6 +7,7 @@ import {
   type TemplateResult,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
 
 import { errorMessage, type SundialApi } from "../api";
 import {
@@ -141,9 +142,31 @@ export class SchemaEditor extends LitElement {
         padding: 0;
         border-color: var(--accent);
         overflow: hidden;
+        animation: card-in var(--duration-slow) var(--ease-sheet);
+      }
+      .side.card.leaving {
+        animation: card-out var(--duration) ease-in forwards;
+      }
+      @keyframes card-in {
+        from {
+          opacity: 0;
+          transform: translateX(var(--space-2xl));
+        }
+      }
+      @keyframes card-out {
+        to {
+          opacity: 0;
+          transform: translateX(var(--space-2xl));
+        }
+      }
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
       }
       .side .hint {
         flex: 1;
+        animation: fade-in var(--duration-slow) ease-out;
       }
       .side .hint svg {
         width: var(--icon-lg);
@@ -352,11 +375,7 @@ export class SchemaEditor extends LitElement {
   // it as a modal (backdrop, Esc, focus trap for free) right after render.
   // The forced reflow between showModal and .shown makes the off-screen
   // start state stick, so the class change transitions instead of snapping.
-  protected override updated(changed: PropertyValues): void {
-    const previous = changed.get("_sel") as Selection | undefined;
-    if (previous && previous.kind !== this._sel?.kind) {
-      this.renderRoot.querySelector(".sheet-body")?.scrollTo(0, 0);
-    }
+  protected override updated(): void {
     const drawer = this.renderRoot.querySelector<HTMLDialogElement>("dialog.drawer");
     if (drawer && !drawer.open) {
       drawer.showModal();
@@ -517,7 +536,7 @@ export class SchemaEditor extends LitElement {
     const inDrawer = this._isMobile && this._sel;
     if (e.key !== "Escape" || inDrawer) return;
     this._tool = "select";
-    this._sel = null;
+    void this._closeSide();
   };
 
   private _onBrushChange(patch: Partial<Brush>): void {
@@ -754,10 +773,20 @@ export class SchemaEditor extends LitElement {
         </div>
       </div>`;
     }
-    return html`<div class="side card">
-      ${this._renderSheet(() => (this._sel = null))}
-    </div>`;
+    return html`${keyed(
+      this._sel.kind,
+      html`<div class="side card">${this._renderSheet(this._closeSide)}</div>`
+    )}`;
   }
+
+  private _closeSide = async (): Promise<void> => {
+    const closing = this._sel;
+    const card = this.renderRoot.querySelector(".side.card");
+    card?.classList.add("leaving");
+    await Promise.allSettled(card?.getAnimations().map((a) => a.finished) ?? []);
+    card?.classList.remove("leaving");
+    if (this._sel === closing) this._sel = null;
+  };
 
   private _renderDrawer(): TemplateResult {
     return html`<dialog

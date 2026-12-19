@@ -113,6 +113,13 @@ export const tokenStyles = css`
       --inset: var(--space-lg);
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    :host {
+      --duration: 0ms;
+      --duration-slow: 0ms;
+    }
+  }
 `;
 
 // Shared element/class rules, included in every component's shadow root.
