@@ -10,22 +10,24 @@ import { customElement, property, state } from "lit/decorators.js";
 
 import { errorMessage, type SundialApi } from "../api";
 import {
+  brushFields,
   checkboxField,
   minMaxField,
-  rangeField,
   sectionHeading,
   selectField,
 } from "../form-fields";
 import {
   bulbIcon,
   checkCircleIcon,
+  closeIcon,
   cogIcon,
   eyeIcon,
   pencilIcon,
   plusIcon,
+  restoreIcon,
   trashIcon,
 } from "../icons";
-import { baseStyles } from "../theme";
+import { MOBILE_QUERY, baseStyles, brushStyles, mobile } from "../theme";
 import type {
   Brush,
   ConfigPayload,
@@ -41,16 +43,13 @@ import type {
 } from "../types";
 import {
   BASE_BRUSH,
-  DEFAULT_RGB,
   KELVIN_MAX,
   KELVIN_MIN,
   canPaint,
   currentHour,
   defaultLightConfig,
   hasColor,
-  hexToRgb,
   kelvinGradientCss,
-  rgbToHex,
 } from "../utils";
 import type { CellRef } from "./timeline-grid";
 import "./timeline-grid";
@@ -67,9 +66,6 @@ type Selection =
   | { kind: "settings" }
   | null;
 
-// Matches the CSS breakpoint used across the panel's media queries.
-const MOBILE_QUERY = "(max-width: 960px)";
-
 // Edits one schema: an inline editable name, the 24-hour timeline on the left,
 // and a right-hand side panel that shows the editor for whatever is selected
 // (the sun, a light, or an hour cell) plus the global settings. On small
@@ -79,6 +75,7 @@ const MOBILE_QUERY = "(max-width: 960px)";
 export class SchemaEditor extends LitElement {
   static override styles = [
     baseStyles,
+    brushStyles,
     css`
       :host {
         display: flex;
@@ -88,252 +85,178 @@ export class SchemaEditor extends LitElement {
         flex: none;
         display: flex;
         align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-bottom: 14px;
+        gap: var(--space-md);
+        margin-bottom: var(--space-lg);
       }
       .name {
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: var(--text);
         min-width: 0;
-        flex: 0 1 auto;
+        font-size: var(--font-xl);
+        font-weight: bold;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .icon-btn.rename {
-        width: 30px;
-        height: 30px;
+      .rename {
+        width: var(--control-sm);
+        height: var(--control-sm);
       }
-      .icon-btn.rename svg {
-        width: 16px;
-        height: 16px;
+      .rename svg {
+        width: var(--icon-sm);
+        height: var(--icon-sm);
       }
       .switcher {
         position: relative;
         display: inline-flex;
-        align-items: center;
         color: var(--text-soft);
       }
       .switcher .chev {
-        width: 18px;
-        height: 18px;
-        pointer-events: none;
+        width: var(--icon-md);
+        height: var(--icon-md);
       }
       .switcher select {
         position: absolute;
         inset: 0;
-        width: 100%;
+        padding: 0;
         opacity: 0;
         cursor: pointer;
       }
-      input[type="color"] {
-        width: 52px;
-        height: 34px;
-        padding: 2px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: var(--surface);
-        cursor: pointer;
-      }
+
       .layout {
         flex: 1;
         min-height: 0;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 340px;
+        grid-template-columns: minmax(0, 1fr) var(--side-width);
         grid-template-rows: minmax(0, 1fr);
-        gap: 16px;
+        gap: var(--space-xl);
       }
-      /* Let both columns shrink below their content so they scroll internally. */
-      .main,
       .side {
-        min-width: 0;
+        display: flex;
+        flex-direction: column;
         min-height: 0;
       }
-      .side {
-        display: flex;
-        flex-direction: column;
-      }
-      .side.editing {
-        background: var(--surface);
-        border: 1px solid var(--accent);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
+      .side.card {
         align-self: start;
         max-height: 100%;
+        margin: 0;
+        padding: 0;
+        border-color: var(--accent);
         overflow: hidden;
       }
-      .side-placeholder {
+      .side .hint {
         flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        color: var(--text-soft);
-        text-align: center;
-        font-size: 0.9rem;
       }
-      .side-placeholder svg {
-        width: 34px;
-        height: 34px;
-        opacity: 0.5;
-      }
-      .close {
-        flex: none;
-        width: 44px;
-        height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: none;
-        background: transparent;
-        color: var(--text-soft);
-        font-size: 1.3rem;
-        line-height: 1;
-        cursor: pointer;
-        border-radius: 6px;
-      }
-      .close:hover {
-        color: var(--accent-strong);
-        background: var(--accent-soft);
-      }
-      .close:focus-visible {
-        outline: 2px solid var(--accent);
+      .side .hint svg {
+        width: var(--icon-lg);
+        height: var(--icon-lg);
+        opacity: var(--faded);
       }
 
-      /* "Following the sun" state of the hour-cell editor. */
-      .sun-indicator {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        padding: 18px 0 4px;
-        text-align: center;
-        color: var(--text-soft);
-        font-size: 0.9rem;
-      }
-      .sun-indicator .sun-emoji {
-        font-size: 1.8rem;
-      }
-      .center-cta {
-        display: flex;
-        justify-content: center;
-        margin-top: 14px;
-      }
-
-      sundial-row-preview {
-        margin-bottom: 14px;
-      }
-      /* The strip provides the top spacing; the first heading after it
-         shouldn't add its own. */
-      sundial-row-preview + .section {
-        margin-top: 0;
-      }
-
-      /* --- bottom drawer (native <dialog>, small screens only) ----------- */
-      dialog.drawer {
-        position: fixed;
-        /* Pin to the bottom only — a top of 0 would stretch the box to the
-           full viewport regardless of height: auto. */
-        inset: auto 0 0 0;
-        margin: 0;
-        width: 100%;
-        max-width: 100%;
-        /* Size to the content; the body scrolls once this cap binds. */
-        height: auto;
-        max-height: calc(100vh - 40px - var(--safe-top));
-        max-height: calc(100dvh - 40px - var(--safe-top));
-        border: none;
-        border-radius: 16px 16px 0 0;
-        padding: 0;
-        background: var(--surface);
-        color: var(--text);
-        box-shadow: 0 -8px 30px rgba(120, 80, 40, 0.3);
-      }
-      /* Class-driven transitions: the dialog opens off-screen, .shown slides
-         it in; removing .shown slides it back out (and fades the backdrop)
-         before _closeDrawer actually closes it. */
-      dialog.drawer[open] {
-        display: flex;
-        flex-direction: column;
-        transform: translateY(100%);
-        transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
-      }
-      dialog.drawer[open].shown {
-        transform: translateY(0);
-      }
-      dialog.drawer::backdrop {
-        background: rgba(61, 44, 30, 0.4);
-        opacity: 0;
-        transition: opacity 240ms ease-out;
-      }
-      dialog.drawer[open].shown::backdrop {
-        opacity: 1;
-      }
-      /* --- title bar + scrolling body, shared by side panel and drawer ---- */
       .sheet-head {
         flex: none;
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 10px 10px 10px 16px;
-        border-bottom: 1px solid var(--surface-alt);
+        padding: var(--space-md) var(--space-md) var(--space-md) var(--space-xl);
+        border-bottom: var(--hairline) solid var(--surface-alt);
       }
       .sheet-titles {
         flex: 1;
         min-width: 0;
-        display: flex;
-        flex-direction: column;
       }
       .sheet-titles h2 {
         margin: 0;
-        font-size: 1.05rem;
-        font-weight: 650;
+        font-size: var(--font-lg);
+        font-weight: var(--weight-semibold);
         overflow-wrap: anywhere;
       }
       .sheet-titles .area {
-        font-size: 0.75rem;
+        font-size: var(--font-xs);
         color: var(--text-soft);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
       .sheet-body {
         flex: 1;
         min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
+        overflow: hidden auto;
         overscroll-behavior: contain;
-        padding: 18px 16px calc(18px + var(--safe-bottom));
+        padding: var(--space-xl);
       }
-      /* Extra breathing room between stacked fields. */
-      .sheet-body .field,
-      .sheet-body label.field {
-        margin-bottom: 16px;
+      .sheet-body > .field {
+        margin-bottom: var(--space-xl);
+      }
+      .sheet-body > :last-child {
+        margin-bottom: 0;
+      }
+      .sun-emoji {
+        font-size: var(--font-2xl);
+      }
+      .brush {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-lg) var(--space-xl);
+      }
+      .brush .field {
+        grid-column: 1;
+      }
+      .brush .swatch {
+        grid-area: 1 / 2 / span 2;
+        width: var(--control-lg);
+        height: var(--control-lg);
+      }
+      sundial-row-preview {
+        margin-bottom: var(--space-xl);
+      }
+      sundial-row-preview + .section {
+        margin-top: 0;
       }
 
-      @media (max-width: 960px) {
-        /* Fixed-height single-row bar on a soft surface. */
+      dialog.drawer {
+        inset: auto 0 0;
+        width: 100%;
+        max-width: none;
+        max-height: calc(100vh - var(--control-lg) - var(--safe-top));
+        max-height: calc(100dvh - var(--control-lg) - var(--safe-top));
+        margin: 0;
+        padding: 0 0 var(--safe-bottom);
+        border: none;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-lg);
+      }
+      dialog.drawer[open] {
+        display: flex;
+        flex-direction: column;
+        transform: translateY(100%);
+        transition: transform var(--duration-slow) var(--ease-sheet);
+      }
+      dialog.drawer[open].shown {
+        transform: none;
+      }
+      dialog.drawer::backdrop {
+        background: var(--scrim);
+        opacity: 0;
+        transition: opacity var(--duration-slow) ease-out;
+      }
+      dialog.drawer[open].shown::backdrop {
+        opacity: 1;
+      }
+
+      @media ${mobile} {
         .head {
-          z-index: 20;
           position: relative;
+          z-index: 1;
+          gap: var(--space-sm);
+          height: calc(var(--bar-height) + var(--safe-top));
+          margin-bottom: var(--space-md);
+          padding: var(--safe-top) var(--inset) 0;
           background: var(--surface);
           box-shadow: var(--shadow);
-          flex-wrap: nowrap;
-          gap: 6px;
-          /* Matches the Home Assistant app header height. */
-          height: calc(56px + var(--safe-top));
-          margin: 0 0 8px;
-          padding: var(--safe-top) 12px 0;
         }
         .name {
-          font-size: 1.05rem;
+          font-size: var(--font-lg);
         }
         .layout {
           grid-template-columns: minmax(0, 1fr);
-          gap: 0;
         }
       }
     `,
@@ -584,7 +507,9 @@ export class SchemaEditor extends LitElement {
 
   private _onKeyDown = (e: KeyboardEvent): void => {
     const inDrawer = this._isMobile && this._sel;
-    if (e.key === "Escape" && !inDrawer) this._tool = "select";
+    if (e.key !== "Escape" || inDrawer) return;
+    this._tool = "select";
+    this._sel = null;
   };
 
   private _onBrushChange(patch: Partial<Brush>): void {
@@ -815,13 +740,13 @@ export class SchemaEditor extends LitElement {
       // Nothing selected: a quiet placeholder (settings live behind the
       // gear button).
       return html`<div class="side">
-        <div class="side-placeholder">
+        <div class="hint">
           ${bulbIcon}
           <span>Select a light to configure it</span>
         </div>
       </div>`;
     }
-    return html`<div class="side editing">
+    return html`<div class="side card">
       ${this._renderSheet(() => (this._sel = null))}
     </div>`;
   }
@@ -844,9 +769,25 @@ export class SchemaEditor extends LitElement {
           <h2>${this._contextTitle()}</h2>
           ${subtitle ? html`<span class="area">${subtitle}</span>` : nothing}
         </div>
-        <button class="close" title="Close" @click=${onClose}>✕</button>
+        ${this._renderRestore()}
+        <button class="icon-btn plain" title="Close" @click=${onClose}>
+          ${closeIcon}
+        </button>
       </div>
       <div class="sheet-body">${this._renderContextBody()}</div>`;
+  }
+
+  private _renderRestore(): TemplateResult | typeof nothing {
+    if (this._sel?.kind !== "cell") return nothing;
+    const { ref } = this._sel;
+    if (!this._lightCfg(ref.entityId).hours[ref.hour]) return nothing;
+    return html`<button
+      class="icon-btn plain"
+      title="Follow the sun again"
+      @click=${() => this._setCell(ref, null)}
+    >
+      ${restoreIcon}
+    </button>`;
   }
 
   // Slide the sheet out (and fade the backdrop) before actually closing.
@@ -978,67 +919,27 @@ export class SchemaEditor extends LitElement {
       // Following the sun: just say so — the value controls appear only
       // once the user explicitly overrides this hour.
       return html`
-        <div class="sun-indicator">
+        <div class="hint">
           <span class="sun-emoji">☀️</span>
           Following the sun
-        </div>
-        <div class="center-cta">
           <button class="btn" @click=${() => setCell({})}>Override</button>
         </div>
       `;
     }
     return html`
-      ${rangeField("Brightness", brightness, 0, 100, 1, "%", (v) =>
-        setCell({ brightness: v })
-      )}
+      <div class="brush">
+        ${brushFields(
+          explicit,
+          { color: hasColor(light), rgb: Boolean(light?.supports_rgb) },
+          setCell
+        )}
+      </div>
       ${brightness <= 0
         ? html`<p class="warn">
             At 0% this light turns off at this hour, and Sundial won't turn it
             back on automatically.
           </p>`
         : nothing}
-      ${hasColor(light) && !rgb
-        ? rangeField(
-            "Color temp",
-            colorTemp,
-            KELVIN_MIN,
-            KELVIN_MAX,
-            50,
-            "K",
-            (v) => setCell({ color_temp: v }),
-            kelvinGradientCss(KELVIN_MIN, KELVIN_MAX)
-          )
-        : nothing}
-      ${light?.supports_rgb
-        ? html`<label class="toggle">
-              <input
-                type="checkbox"
-                .checked=${rgb !== null}
-                @change=${(e: Event) =>
-                  setCell({
-                    rgb_color: (e.target as HTMLInputElement).checked
-                      ? rgb ?? DEFAULT_RGB
-                      : null,
-                  })}
-              />
-              RGB colour (overrides temp)
-            </label>
-            ${rgb !== null
-              ? html`<input
-                  type="color"
-                  .value=${rgbToHex(rgb)}
-                  @input=${(e: Event) =>
-                    setCell({
-                      rgb_color: hexToRgb((e.target as HTMLInputElement).value),
-                    })}
-                />`
-              : nothing}`
-        : nothing}
-      <div class="center-cta">
-        <button class="btn ghost" @click=${() => this._setCell(ref, null)}>
-          Use sun
-        </button>
-      </div>
     `;
   }
 

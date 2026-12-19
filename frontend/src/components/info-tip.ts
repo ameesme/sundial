@@ -15,10 +15,10 @@ export class InfoTip extends LitElement {
     }
     button {
       display: inline-flex;
-      padding: 8px;
-      margin: -8px;
+      padding: var(--space-md);
+      margin: calc(-1 * var(--space-md));
       border: none;
-      border-radius: 50%;
+      border-radius: var(--radius-full);
       background: none;
       color: var(--text-soft);
       cursor: help;
@@ -28,12 +28,12 @@ export class InfoTip extends LitElement {
       color: var(--accent-strong);
     }
     button:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: -4px;
+      outline: var(--focus-ring);
+      outline-offset: calc(-1 * var(--space-xs));
     }
     svg {
-      width: 14px;
-      height: 14px;
+      width: var(--icon-xs);
+      height: var(--icon-xs);
     }
     .tip {
       position: fixed;
@@ -42,15 +42,15 @@ export class InfoTip extends LitElement {
       width: max-content;
       max-width: ${WIDTH}px;
       margin: 0;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      padding: var(--space-md) var(--space-lg);
+      border: var(--line);
+      border-radius: var(--radius-md);
       background: var(--surface-alt);
       color: var(--text);
       box-shadow: var(--shadow);
-      font-size: 0.8rem;
-      font-weight: 400;
-      line-height: 1.4;
+      font-size: var(--font-sm);
+      font-weight: normal;
+      line-height: var(--leading);
       letter-spacing: normal;
       text-transform: none;
       pointer-events: none;
@@ -78,6 +78,7 @@ export class InfoTip extends LitElement {
         @focus=${this._showOnHover}
         @blur=${this._hide}
         @click=${this._onClick}
+        @keydown=${this._onKeyDown}
       >
         ${infoIcon}
       </button>
@@ -109,6 +110,12 @@ export class InfoTip extends LitElement {
     if (!this._canHover) return;
     e.preventDefault();
     this._tip.showPopover();
+  };
+
+  private _onKeyDown = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape" || !this._tip.matches(":popover-open")) return;
+    e.stopPropagation();
+    this._hide();
   };
 
   private _place = (e: ToggleEvent): void => {

@@ -21,11 +21,10 @@ export class SettingsTab extends LitElement {
     baseStyles,
     css`
       .about {
-        margin: 28px 0 2px;
+        margin: var(--space-3xl) 0 0;
         text-align: center;
-        font-size: 0.72rem;
+        font-size: var(--font-xs);
         color: var(--text-soft);
-        opacity: 0.8;
       }
     `,
   ];

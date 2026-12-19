@@ -3,18 +3,18 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const ot = globalThis, kt = ot.ShadowRoot && (ot.ShadyCSS === void 0 || ot.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, At = Symbol(), Pt = /* @__PURE__ */ new WeakMap();
-let ee = class {
-  constructor(t, i, s) {
-    if (this._$cssResult$ = !0, s !== At) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
-    this.cssText = t, this.t = i;
+const ot = globalThis, kt = ot.ShadowRoot && (ot.ShadyCSS === void 0 || ot.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, At = Symbol(), Ot = /* @__PURE__ */ new WeakMap();
+let ie = class {
+  constructor(t, s, i) {
+    if (this._$cssResult$ = !0, i !== At) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    this.cssText = t, this.t = s;
   }
   get styleSheet() {
     let t = this.o;
-    const i = this.t;
+    const s = this.t;
     if (kt && t === void 0) {
-      const s = i !== void 0 && i.length === 1;
-      s && (t = Pt.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && Pt.set(i, t));
+      const i = s !== void 0 && s.length === 1;
+      i && (t = Ot.get(s)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), i && Ot.set(s, t));
     }
     return t;
   }
@@ -22,33 +22,33 @@ let ee = class {
     return this.cssText;
   }
 };
-const me = (e) => new ee(typeof e == "string" ? e : e + "", void 0, At), y = (e, ...t) => {
-  const i = e.length === 1 ? e[0] : t.reduce((s, n, r) => s + ((o) => {
-    if (o._$cssResult$ === !0) return o.cssText;
-    if (typeof o == "number") return o;
-    throw Error("Value passed to 'css' function must be a 'css' function result: " + o + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-  })(n) + e[r + 1], e[0]);
-  return new ee(i, e, At);
-}, fe = (e, t) => {
-  if (kt) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
-  else for (const i of t) {
-    const s = document.createElement("style"), n = ot.litNonce;
-    n !== void 0 && s.setAttribute("nonce", n), s.textContent = i.cssText, e.appendChild(s);
+const re = (e) => new ie(typeof e == "string" ? e : e + "", void 0, At), x = (e, ...t) => {
+  const s = e.length === 1 ? e[0] : t.reduce((i, r, n) => i + ((a) => {
+    if (a._$cssResult$ === !0) return a.cssText;
+    if (typeof a == "number") return a;
+    throw Error("Value passed to 'css' function must be a 'css' function result: " + a + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+  })(r) + e[n + 1], e[0]);
+  return new ie(s, e, At);
+}, we = (e, t) => {
+  if (kt) e.adoptedStyleSheets = t.map((s) => s instanceof CSSStyleSheet ? s : s.styleSheet);
+  else for (const s of t) {
+    const i = document.createElement("style"), r = ot.litNonce;
+    r !== void 0 && i.setAttribute("nonce", r), i.textContent = s.cssText, e.appendChild(i);
   }
-}, Ot = kt ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
-  let i = "";
-  for (const s of t.cssRules) i += s.cssText;
-  return me(i);
+}, Rt = kt ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
+  let s = "";
+  for (const i of t.cssRules) s += i.cssText;
+  return re(s);
 })(e) : e;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: _e, defineProperty: be, getOwnPropertyDescriptor: ve, getOwnPropertyNames: we, getOwnPropertySymbols: $e, getPrototypeOf: xe } = Object, mt = globalThis, Ht = mt.trustedTypes, ye = Ht ? Ht.emptyScript : "", ke = mt.reactiveElementPolyfillSupport, K = (e, t) => e, lt = { toAttribute(e, t) {
+const { is: ye, defineProperty: xe, getOwnPropertyDescriptor: ke, getOwnPropertyNames: Ae, getOwnPropertySymbols: Ce, getPrototypeOf: Se } = Object, vt = globalThis, Ht = vt.trustedTypes, Le = Ht ? Ht.emptyScript : "", Me = vt.reactiveElementPolyfillSupport, J = (e, t) => e, ct = { toAttribute(e, t) {
   switch (t) {
     case Boolean:
-      e = e ? ye : null;
+      e = e ? Le : null;
       break;
     case Object:
     case Array:
@@ -56,86 +56,86 @@ const { is: _e, defineProperty: be, getOwnPropertyDescriptor: ve, getOwnProperty
   }
   return e;
 }, fromAttribute(e, t) {
-  let i = e;
+  let s = e;
   switch (t) {
     case Boolean:
-      i = e !== null;
+      s = e !== null;
       break;
     case Number:
-      i = e === null ? null : Number(e);
+      s = e === null ? null : Number(e);
       break;
     case Object:
     case Array:
       try {
-        i = JSON.parse(e);
+        s = JSON.parse(e);
       } catch {
-        i = null;
+        s = null;
       }
   }
-  return i;
-} }, St = (e, t) => !_e(e, t), Rt = { attribute: !0, type: String, converter: lt, reflect: !1, useDefault: !1, hasChanged: St };
-Symbol.metadata ??= Symbol("metadata"), mt.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-let j = class extends HTMLElement {
+  return s;
+} }, Ct = (e, t) => !ye(e, t), It = { attribute: !0, type: String, converter: ct, reflect: !1, useDefault: !1, hasChanged: Ct };
+Symbol.metadata ??= Symbol("metadata"), vt.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+let N = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ??= []).push(t);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(t, i = Rt) {
-    if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(t, i), !i.noAccessor) {
-      const s = Symbol(), n = this.getPropertyDescriptor(t, s, i);
-      n !== void 0 && be(this.prototype, t, n);
+  static createProperty(t, s = It) {
+    if (s.state && (s.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((s = Object.create(s)).wrapped = !0), this.elementProperties.set(t, s), !s.noAccessor) {
+      const i = Symbol(), r = this.getPropertyDescriptor(t, i, s);
+      r !== void 0 && xe(this.prototype, t, r);
     }
   }
-  static getPropertyDescriptor(t, i, s) {
-    const { get: n, set: r } = ve(this.prototype, t) ?? { get() {
-      return this[i];
-    }, set(o) {
-      this[i] = o;
+  static getPropertyDescriptor(t, s, i) {
+    const { get: r, set: n } = ke(this.prototype, t) ?? { get() {
+      return this[s];
+    }, set(a) {
+      this[s] = a;
     } };
-    return { get: n, set(o) {
-      const h = n?.call(this);
-      r?.call(this, o), this.requestUpdate(t, h, s);
+    return { get: r, set(a) {
+      const c = r?.call(this);
+      n?.call(this, a), this.requestUpdate(t, c, i);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
-    return this.elementProperties.get(t) ?? Rt;
+    return this.elementProperties.get(t) ?? It;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(K("elementProperties"))) return;
-    const t = xe(this);
+    if (this.hasOwnProperty(J("elementProperties"))) return;
+    const t = Se(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(K("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(K("properties"))) {
-      const i = this.properties, s = [...we(i), ...$e(i)];
-      for (const n of s) this.createProperty(n, i[n]);
+    if (this.hasOwnProperty(J("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(J("properties"))) {
+      const s = this.properties, i = [...Ae(s), ...Ce(s)];
+      for (const r of i) this.createProperty(r, s[r]);
     }
     const t = this[Symbol.metadata];
     if (t !== null) {
-      const i = litPropertyMetadata.get(t);
-      if (i !== void 0) for (const [s, n] of i) this.elementProperties.set(s, n);
+      const s = litPropertyMetadata.get(t);
+      if (s !== void 0) for (const [i, r] of s) this.elementProperties.set(i, r);
     }
     this._$Eh = /* @__PURE__ */ new Map();
-    for (const [i, s] of this.elementProperties) {
-      const n = this._$Eu(i, s);
-      n !== void 0 && this._$Eh.set(n, i);
+    for (const [s, i] of this.elementProperties) {
+      const r = this._$Eu(s, i);
+      r !== void 0 && this._$Eh.set(r, s);
     }
     this.elementStyles = this.finalizeStyles(this.styles);
   }
   static finalizeStyles(t) {
-    const i = [];
+    const s = [];
     if (Array.isArray(t)) {
-      const s = new Set(t.flat(1 / 0).reverse());
-      for (const n of s) i.unshift(Ot(n));
-    } else t !== void 0 && i.push(Ot(t));
-    return i;
+      const i = new Set(t.flat(1 / 0).reverse());
+      for (const r of i) s.unshift(Rt(r));
+    } else t !== void 0 && s.push(Rt(t));
+    return s;
   }
-  static _$Eu(t, i) {
-    const s = i.attribute;
-    return s === !1 ? void 0 : typeof s == "string" ? s : typeof t == "string" ? t.toLowerCase() : void 0;
+  static _$Eu(t, s) {
+    const i = s.attribute;
+    return i === !1 ? void 0 : typeof i == "string" ? i : typeof t == "string" ? t.toLowerCase() : void 0;
   }
   constructor() {
     super(), this._$Ep = void 0, this.isUpdatePending = !1, this.hasUpdated = !1, this._$Em = null, this._$Ev();
@@ -150,13 +150,13 @@ let j = class extends HTMLElement {
     this._$EO?.delete(t);
   }
   _$E_() {
-    const t = /* @__PURE__ */ new Map(), i = this.constructor.elementProperties;
-    for (const s of i.keys()) this.hasOwnProperty(s) && (t.set(s, this[s]), delete this[s]);
+    const t = /* @__PURE__ */ new Map(), s = this.constructor.elementProperties;
+    for (const i of s.keys()) this.hasOwnProperty(i) && (t.set(i, this[i]), delete this[i]);
     t.size > 0 && (this._$Ep = t);
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return fe(t, this.constructor.elementStyles), t;
+    return we(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((t) => t.hostConnected?.());
@@ -166,42 +166,42 @@ let j = class extends HTMLElement {
   disconnectedCallback() {
     this._$EO?.forEach((t) => t.hostDisconnected?.());
   }
-  attributeChangedCallback(t, i, s) {
-    this._$AK(t, s);
+  attributeChangedCallback(t, s, i) {
+    this._$AK(t, i);
   }
-  _$ET(t, i) {
-    const s = this.constructor.elementProperties.get(t), n = this.constructor._$Eu(t, s);
-    if (n !== void 0 && s.reflect === !0) {
-      const r = (s.converter?.toAttribute !== void 0 ? s.converter : lt).toAttribute(i, s.type);
-      this._$Em = t, r == null ? this.removeAttribute(n) : this.setAttribute(n, r), this._$Em = null;
+  _$ET(t, s) {
+    const i = this.constructor.elementProperties.get(t), r = this.constructor._$Eu(t, i);
+    if (r !== void 0 && i.reflect === !0) {
+      const n = (i.converter?.toAttribute !== void 0 ? i.converter : ct).toAttribute(s, i.type);
+      this._$Em = t, n == null ? this.removeAttribute(r) : this.setAttribute(r, n), this._$Em = null;
     }
   }
-  _$AK(t, i) {
-    const s = this.constructor, n = s._$Eh.get(t);
-    if (n !== void 0 && this._$Em !== n) {
-      const r = s.getPropertyOptions(n), o = typeof r.converter == "function" ? { fromAttribute: r.converter } : r.converter?.fromAttribute !== void 0 ? r.converter : lt;
-      this._$Em = n;
-      const h = o.fromAttribute(i, r.type);
-      this[n] = h ?? this._$Ej?.get(n) ?? h, this._$Em = null;
+  _$AK(t, s) {
+    const i = this.constructor, r = i._$Eh.get(t);
+    if (r !== void 0 && this._$Em !== r) {
+      const n = i.getPropertyOptions(r), a = typeof n.converter == "function" ? { fromAttribute: n.converter } : n.converter?.fromAttribute !== void 0 ? n.converter : ct;
+      this._$Em = r;
+      const c = a.fromAttribute(s, n.type);
+      this[r] = c ?? this._$Ej?.get(r) ?? c, this._$Em = null;
     }
   }
-  requestUpdate(t, i, s, n = !1, r) {
+  requestUpdate(t, s, i, r = !1, n) {
     if (t !== void 0) {
-      const o = this.constructor;
-      if (n === !1 && (r = this[t]), s ??= o.getPropertyOptions(t), !((s.hasChanged ?? St)(r, i) || s.useDefault && s.reflect && r === this._$Ej?.get(t) && !this.hasAttribute(o._$Eu(t, s)))) return;
-      this.C(t, i, s);
+      const a = this.constructor;
+      if (r === !1 && (n = this[t]), i ??= a.getPropertyOptions(t), !((i.hasChanged ?? Ct)(n, s) || i.useDefault && i.reflect && n === this._$Ej?.get(t) && !this.hasAttribute(a._$Eu(t, i)))) return;
+      this.C(t, s, i);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
   }
-  C(t, i, { useDefault: s, reflect: n, wrapped: r }, o) {
-    s && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(t) && (this._$Ej.set(t, o ?? i ?? this[t]), r !== !0 || o !== void 0) || (this._$AL.has(t) || (this.hasUpdated || s || (i = void 0), this._$AL.set(t, i)), n === !0 && this._$Em !== t && (this._$Eq ??= /* @__PURE__ */ new Set()).add(t));
+  C(t, s, { useDefault: i, reflect: r, wrapped: n }, a) {
+    i && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(t) && (this._$Ej.set(t, a ?? s ?? this[t]), n !== !0 || a !== void 0) || (this._$AL.has(t) || (this.hasUpdated || i || (s = void 0), this._$AL.set(t, s)), r === !0 && this._$Em !== t && (this._$Eq ??= /* @__PURE__ */ new Set()).add(t));
   }
   async _$EP() {
     this.isUpdatePending = !0;
     try {
       await this._$ES;
-    } catch (i) {
-      Promise.reject(i);
+    } catch (s) {
+      Promise.reject(s);
     }
     const t = this.scheduleUpdate();
     return t != null && await t, !this.isUpdatePending;
@@ -213,28 +213,28 @@ let j = class extends HTMLElement {
     if (!this.isUpdatePending) return;
     if (!this.hasUpdated) {
       if (this.renderRoot ??= this.createRenderRoot(), this._$Ep) {
-        for (const [n, r] of this._$Ep) this[n] = r;
+        for (const [r, n] of this._$Ep) this[r] = n;
         this._$Ep = void 0;
       }
-      const s = this.constructor.elementProperties;
-      if (s.size > 0) for (const [n, r] of s) {
-        const { wrapped: o } = r, h = this[n];
-        o !== !0 || this._$AL.has(n) || h === void 0 || this.C(n, void 0, r, h);
+      const i = this.constructor.elementProperties;
+      if (i.size > 0) for (const [r, n] of i) {
+        const { wrapped: a } = n, c = this[r];
+        a !== !0 || this._$AL.has(r) || c === void 0 || this.C(r, void 0, n, c);
       }
     }
     let t = !1;
-    const i = this._$AL;
+    const s = this._$AL;
     try {
-      t = this.shouldUpdate(i), t ? (this.willUpdate(i), this._$EO?.forEach((s) => s.hostUpdate?.()), this.update(i)) : this._$EM();
-    } catch (s) {
-      throw t = !1, this._$EM(), s;
+      t = this.shouldUpdate(s), t ? (this.willUpdate(s), this._$EO?.forEach((i) => i.hostUpdate?.()), this.update(s)) : this._$EM();
+    } catch (i) {
+      throw t = !1, this._$EM(), i;
     }
-    t && this._$AE(i);
+    t && this._$AE(s);
   }
   willUpdate(t) {
   }
   _$AE(t) {
-    this._$EO?.forEach((i) => i.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(t)), this.updated(t);
+    this._$EO?.forEach((s) => s.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(t)), this.updated(t);
   }
   _$EM() {
     this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = !1;
@@ -249,84 +249,84 @@ let j = class extends HTMLElement {
     return !0;
   }
   update(t) {
-    this._$Eq &&= this._$Eq.forEach((i) => this._$ET(i, this[i])), this._$EM();
+    this._$Eq &&= this._$Eq.forEach((s) => this._$ET(s, this[s])), this._$EM();
   }
   updated(t) {
   }
   firstUpdated(t) {
   }
 };
-j.elementStyles = [], j.shadowRootOptions = { mode: "open" }, j[K("elementProperties")] = /* @__PURE__ */ new Map(), j[K("finalized")] = /* @__PURE__ */ new Map(), ke?.({ ReactiveElement: j }), (mt.reactiveElementVersions ??= []).push("2.1.2");
+N.elementStyles = [], N.shadowRootOptions = { mode: "open" }, N[J("elementProperties")] = /* @__PURE__ */ new Map(), N[J("finalized")] = /* @__PURE__ */ new Map(), Me?.({ ReactiveElement: N }), (vt.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Ct = globalThis, It = (e) => e, ct = Ct.trustedTypes, Dt = ct ? ct.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ie = "$lit$", E = `lit$${Math.random().toFixed(9).slice(2)}$`, se = "?" + E, Ae = `<${se}>`, H = document, W = () => H.createComment(""), J = (e) => e === null || typeof e != "object" && typeof e != "function", Lt = Array.isArray, Se = (e) => Lt(e) || typeof e?.[Symbol.iterator] == "function", wt = `[ 	
-\f\r]`, F = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, jt = /-->/g, Nt = />/g, P = RegExp(`>|${wt}(?:([^\\s"'>=/]+)(${wt}*=${wt}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), zt = /'/g, Ut = /"/g, ne = /^(?:script|style|textarea|title)$/i, Ce = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), a = Ce(1), z = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), Bt = /* @__PURE__ */ new WeakMap(), O = H.createTreeWalker(H, 129);
-function re(e, t) {
+const St = globalThis, Dt = (e) => e, ht = St.trustedTypes, Nt = ht ? ht.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ne = "$lit$", L = `lit$${Math.random().toFixed(9).slice(2)}$`, ae = "?" + L, Ee = `<${ae}>`, R = document, X = () => R.createComment(""), Y = (e) => e === null || typeof e != "object" && typeof e != "function", Lt = Array.isArray, Pe = (e) => Lt(e) || typeof e?.[Symbol.iterator] == "function", $t = `[ 	
+\f\r]`, Z = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, jt = /-->/g, Ut = />/g, E = RegExp(`>|${$t}(?:([^\\s"'>=/]+)(${$t}*=${$t}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Bt = /'/g, zt = /"/g, oe = /^(?:script|style|textarea|title)$/i, Te = (e) => (t, ...s) => ({ _$litType$: e, strings: t, values: s }), o = Te(1), z = Symbol.for("lit-noChange"), l = Symbol.for("lit-nothing"), Vt = /* @__PURE__ */ new WeakMap(), P = R.createTreeWalker(R, 129);
+function le(e, t) {
   if (!Lt(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return Dt !== void 0 ? Dt.createHTML(t) : t;
+  return Nt !== void 0 ? Nt.createHTML(t) : t;
 }
-const Le = (e, t) => {
-  const i = e.length - 1, s = [];
-  let n, r = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = F;
-  for (let h = 0; h < i; h++) {
-    const l = e[h];
-    let u, g, d = -1, m = 0;
-    for (; m < l.length && (o.lastIndex = m, g = o.exec(l), g !== null); ) m = o.lastIndex, o === F ? g[1] === "!--" ? o = jt : g[1] !== void 0 ? o = Nt : g[2] !== void 0 ? (ne.test(g[2]) && (n = RegExp("</" + g[2], "g")), o = P) : g[3] !== void 0 && (o = P) : o === P ? g[0] === ">" ? (o = n ?? F, d = -1) : g[1] === void 0 ? d = -2 : (d = o.lastIndex - g[2].length, u = g[1], o = g[3] === void 0 ? P : g[3] === '"' ? Ut : zt) : o === Ut || o === zt ? o = P : o === jt || o === Nt ? o = F : (o = P, n = void 0);
-    const M = o === P && e[h + 1].startsWith("/>") ? " " : "";
-    r += o === F ? l + Ae : d >= 0 ? (s.push(u), l.slice(0, d) + ie + l.slice(d) + E + M) : l + E + (d === -2 ? h : M);
+const Oe = (e, t) => {
+  const s = e.length - 1, i = [];
+  let r, n = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", a = Z;
+  for (let c = 0; c < s; c++) {
+    const h = e[c];
+    let p, g, d = -1, v = 0;
+    for (; v < h.length && (a.lastIndex = v, g = a.exec(h), g !== null); ) v = a.lastIndex, a === Z ? g[1] === "!--" ? a = jt : g[1] !== void 0 ? a = Ut : g[2] !== void 0 ? (oe.test(g[2]) && (r = RegExp("</" + g[2], "g")), a = E) : g[3] !== void 0 && (a = E) : a === E ? g[0] === ">" ? (a = r ?? Z, d = -1) : g[1] === void 0 ? d = -2 : (d = a.lastIndex - g[2].length, p = g[1], a = g[3] === void 0 ? E : g[3] === '"' ? zt : Bt) : a === zt || a === Bt ? a = E : a === jt || a === Ut ? a = Z : (a = E, r = void 0);
+    const S = a === E && e[c + 1].startsWith("/>") ? " " : "";
+    n += a === Z ? h + Ee : d >= 0 ? (i.push(p), h.slice(0, d) + ne + h.slice(d) + L + S) : h + L + (d === -2 ? c : S);
   }
-  return [re(e, r + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
+  return [le(e, n + (e[s] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
 };
-class X {
-  constructor({ strings: t, _$litType$: i }, s) {
-    let n;
+class Q {
+  constructor({ strings: t, _$litType$: s }, i) {
+    let r;
     this.parts = [];
-    let r = 0, o = 0;
-    const h = t.length - 1, l = this.parts, [u, g] = Le(t, i);
-    if (this.el = X.createElement(u, s), O.currentNode = this.el.content, i === 2 || i === 3) {
+    let n = 0, a = 0;
+    const c = t.length - 1, h = this.parts, [p, g] = Oe(t, s);
+    if (this.el = Q.createElement(p, i), P.currentNode = this.el.content, s === 2 || s === 3) {
       const d = this.el.content.firstChild;
       d.replaceWith(...d.childNodes);
     }
-    for (; (n = O.nextNode()) !== null && l.length < h; ) {
-      if (n.nodeType === 1) {
-        if (n.hasAttributes()) for (const d of n.getAttributeNames()) if (d.endsWith(ie)) {
-          const m = g[o++], M = n.getAttribute(d).split(E), it = /([.?@])?(.*)/.exec(m);
-          l.push({ type: 1, index: r, name: it[2], strings: M, ctor: it[1] === "." ? Ee : it[1] === "?" ? Te : it[1] === "@" ? Pe : ft }), n.removeAttribute(d);
-        } else d.startsWith(E) && (l.push({ type: 6, index: r }), n.removeAttribute(d));
-        if (ne.test(n.tagName)) {
-          const d = n.textContent.split(E), m = d.length - 1;
-          if (m > 0) {
-            n.textContent = ct ? ct.emptyScript : "";
-            for (let M = 0; M < m; M++) n.append(d[M], W()), O.nextNode(), l.push({ type: 2, index: ++r });
-            n.append(d[m], W());
+    for (; (r = P.nextNode()) !== null && h.length < c; ) {
+      if (r.nodeType === 1) {
+        if (r.hasAttributes()) for (const d of r.getAttributeNames()) if (d.endsWith(ne)) {
+          const v = g[a++], S = r.getAttribute(d).split(L), rt = /([.?@])?(.*)/.exec(v);
+          h.push({ type: 1, index: n, name: rt[2], strings: S, ctor: rt[1] === "." ? He : rt[1] === "?" ? Ie : rt[1] === "@" ? De : mt }), r.removeAttribute(d);
+        } else d.startsWith(L) && (h.push({ type: 6, index: n }), r.removeAttribute(d));
+        if (oe.test(r.tagName)) {
+          const d = r.textContent.split(L), v = d.length - 1;
+          if (v > 0) {
+            r.textContent = ht ? ht.emptyScript : "";
+            for (let S = 0; S < v; S++) r.append(d[S], X()), P.nextNode(), h.push({ type: 2, index: ++n });
+            r.append(d[v], X());
           }
         }
-      } else if (n.nodeType === 8) if (n.data === se) l.push({ type: 2, index: r });
+      } else if (r.nodeType === 8) if (r.data === ae) h.push({ type: 2, index: n });
       else {
         let d = -1;
-        for (; (d = n.data.indexOf(E, d + 1)) !== -1; ) l.push({ type: 7, index: r }), d += E.length - 1;
+        for (; (d = r.data.indexOf(L, d + 1)) !== -1; ) h.push({ type: 7, index: n }), d += L.length - 1;
       }
-      r++;
+      n++;
     }
   }
-  static createElement(t, i) {
-    const s = H.createElement("template");
-    return s.innerHTML = t, s;
+  static createElement(t, s) {
+    const i = R.createElement("template");
+    return i.innerHTML = t, i;
   }
 }
-function U(e, t, i = e, s) {
+function V(e, t, s = e, i) {
   if (t === z) return t;
-  let n = s !== void 0 ? i._$Co?.[s] : i._$Cl;
-  const r = J(t) ? void 0 : t._$litDirective$;
-  return n?.constructor !== r && (n?._$AO?.(!1), r === void 0 ? n = void 0 : (n = new r(e), n._$AT(e, i, s)), s !== void 0 ? (i._$Co ??= [])[s] = n : i._$Cl = n), n !== void 0 && (t = U(e, n._$AS(e, t.values), n, s)), t;
+  let r = i !== void 0 ? s._$Co?.[i] : s._$Cl;
+  const n = Y(t) ? void 0 : t._$litDirective$;
+  return r?.constructor !== n && (r?._$AO?.(!1), n === void 0 ? r = void 0 : (r = new n(e), r._$AT(e, s, i)), i !== void 0 ? (s._$Co ??= [])[i] = r : s._$Cl = r), r !== void 0 && (t = V(e, r._$AS(e, t.values), r, i)), t;
 }
-class Me {
-  constructor(t, i) {
-    this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = i;
+class Re {
+  constructor(t, s) {
+    this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = s;
   }
   get parentNode() {
     return this._$AM.parentNode;
@@ -335,34 +335,34 @@ class Me {
     return this._$AM._$AU;
   }
   u(t) {
-    const { el: { content: i }, parts: s } = this._$AD, n = (t?.creationScope ?? H).importNode(i, !0);
-    O.currentNode = n;
-    let r = O.nextNode(), o = 0, h = 0, l = s[0];
-    for (; l !== void 0; ) {
-      if (o === l.index) {
-        let u;
-        l.type === 2 ? u = new tt(r, r.nextSibling, this, t) : l.type === 1 ? u = new l.ctor(r, l.name, l.strings, this, t) : l.type === 6 && (u = new Oe(r, this, t)), this._$AV.push(u), l = s[++h];
+    const { el: { content: s }, parts: i } = this._$AD, r = (t?.creationScope ?? R).importNode(s, !0);
+    P.currentNode = r;
+    let n = P.nextNode(), a = 0, c = 0, h = i[0];
+    for (; h !== void 0; ) {
+      if (a === h.index) {
+        let p;
+        h.type === 2 ? p = new st(n, n.nextSibling, this, t) : h.type === 1 ? p = new h.ctor(n, h.name, h.strings, this, t) : h.type === 6 && (p = new Ne(n, this, t)), this._$AV.push(p), h = i[++c];
       }
-      o !== l?.index && (r = O.nextNode(), o++);
+      a !== h?.index && (n = P.nextNode(), a++);
     }
-    return O.currentNode = H, n;
+    return P.currentNode = R, r;
   }
   p(t) {
-    let i = 0;
-    for (const s of this._$AV) s !== void 0 && (s.strings !== void 0 ? (s._$AI(t, s, i), i += s.strings.length - 2) : s._$AI(t[i])), i++;
+    let s = 0;
+    for (const i of this._$AV) i !== void 0 && (i.strings !== void 0 ? (i._$AI(t, i, s), s += i.strings.length - 2) : i._$AI(t[s])), s++;
   }
 }
-class tt {
+class st {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
-  constructor(t, i, s, n) {
-    this.type = 2, this._$AH = c, this._$AN = void 0, this._$AA = t, this._$AB = i, this._$AM = s, this.options = n, this._$Cv = n?.isConnected ?? !0;
+  constructor(t, s, i, r) {
+    this.type = 2, this._$AH = l, this._$AN = void 0, this._$AA = t, this._$AB = s, this._$AM = i, this.options = r, this._$Cv = r?.isConnected ?? !0;
   }
   get parentNode() {
     let t = this._$AA.parentNode;
-    const i = this._$AM;
-    return i !== void 0 && t?.nodeType === 11 && (t = i.parentNode), t;
+    const s = this._$AM;
+    return s !== void 0 && t?.nodeType === 11 && (t = s.parentNode), t;
   }
   get startNode() {
     return this._$AA;
@@ -370,8 +370,8 @@ class tt {
   get endNode() {
     return this._$AB;
   }
-  _$AI(t, i = this) {
-    t = U(this, t, i), J(t) ? t === c || t == null || t === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : t !== this._$AH && t !== z && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Se(t) ? this.k(t) : this._(t);
+  _$AI(t, s = this) {
+    t = V(this, t, s), Y(t) ? t === l || t == null || t === "" ? (this._$AH !== l && this._$AR(), this._$AH = l) : t !== this._$AH && t !== z && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Pe(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -380,112 +380,112 @@ class tt {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== c && J(this._$AH) ? this._$AA.nextSibling.data = t : this.T(H.createTextNode(t)), this._$AH = t;
+    this._$AH !== l && Y(this._$AH) ? this._$AA.nextSibling.data = t : this.T(R.createTextNode(t)), this._$AH = t;
   }
   $(t) {
-    const { values: i, _$litType$: s } = t, n = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = X.createElement(re(s.h, s.h[0]), this.options)), s);
-    if (this._$AH?._$AD === n) this._$AH.p(i);
+    const { values: s, _$litType$: i } = t, r = typeof i == "number" ? this._$AC(t) : (i.el === void 0 && (i.el = Q.createElement(le(i.h, i.h[0]), this.options)), i);
+    if (this._$AH?._$AD === r) this._$AH.p(s);
     else {
-      const r = new Me(n, this), o = r.u(this.options);
-      r.p(i), this.T(o), this._$AH = r;
+      const n = new Re(r, this), a = n.u(this.options);
+      n.p(s), this.T(a), this._$AH = n;
     }
   }
   _$AC(t) {
-    let i = Bt.get(t.strings);
-    return i === void 0 && Bt.set(t.strings, i = new X(t)), i;
+    let s = Vt.get(t.strings);
+    return s === void 0 && Vt.set(t.strings, s = new Q(t)), s;
   }
   k(t) {
     Lt(this._$AH) || (this._$AH = [], this._$AR());
-    const i = this._$AH;
-    let s, n = 0;
-    for (const r of t) n === i.length ? i.push(s = new tt(this.O(W()), this.O(W()), this, this.options)) : s = i[n], s._$AI(r), n++;
-    n < i.length && (this._$AR(s && s._$AB.nextSibling, n), i.length = n);
+    const s = this._$AH;
+    let i, r = 0;
+    for (const n of t) r === s.length ? s.push(i = new st(this.O(X()), this.O(X()), this, this.options)) : i = s[r], i._$AI(n), r++;
+    r < s.length && (this._$AR(i && i._$AB.nextSibling, r), s.length = r);
   }
-  _$AR(t = this._$AA.nextSibling, i) {
-    for (this._$AP?.(!1, !0, i); t !== this._$AB; ) {
-      const s = It(t).nextSibling;
-      It(t).remove(), t = s;
+  _$AR(t = this._$AA.nextSibling, s) {
+    for (this._$AP?.(!1, !0, s); t !== this._$AB; ) {
+      const i = Dt(t).nextSibling;
+      Dt(t).remove(), t = i;
     }
   }
   setConnected(t) {
     this._$AM === void 0 && (this._$Cv = t, this._$AP?.(t));
   }
 }
-class ft {
+class mt {
   get tagName() {
     return this.element.tagName;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
-  constructor(t, i, s, n, r) {
-    this.type = 1, this._$AH = c, this._$AN = void 0, this.element = t, this.name = i, this._$AM = n, this.options = r, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = c;
+  constructor(t, s, i, r, n) {
+    this.type = 1, this._$AH = l, this._$AN = void 0, this.element = t, this.name = s, this._$AM = r, this.options = n, i.length > 2 || i[0] !== "" || i[1] !== "" ? (this._$AH = Array(i.length - 1).fill(new String()), this.strings = i) : this._$AH = l;
   }
-  _$AI(t, i = this, s, n) {
-    const r = this.strings;
-    let o = !1;
-    if (r === void 0) t = U(this, t, i, 0), o = !J(t) || t !== this._$AH && t !== z, o && (this._$AH = t);
+  _$AI(t, s = this, i, r) {
+    const n = this.strings;
+    let a = !1;
+    if (n === void 0) t = V(this, t, s, 0), a = !Y(t) || t !== this._$AH && t !== z, a && (this._$AH = t);
     else {
-      const h = t;
-      let l, u;
-      for (t = r[0], l = 0; l < r.length - 1; l++) u = U(this, h[s + l], i, l), u === z && (u = this._$AH[l]), o ||= !J(u) || u !== this._$AH[l], u === c ? t = c : t !== c && (t += (u ?? "") + r[l + 1]), this._$AH[l] = u;
+      const c = t;
+      let h, p;
+      for (t = n[0], h = 0; h < n.length - 1; h++) p = V(this, c[i + h], s, h), p === z && (p = this._$AH[h]), a ||= !Y(p) || p !== this._$AH[h], p === l ? t = l : t !== l && (t += (p ?? "") + n[h + 1]), this._$AH[h] = p;
     }
-    o && !n && this.j(t);
+    a && !r && this.j(t);
   }
   j(t) {
-    t === c ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+    t === l ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class Ee extends ft {
+class He extends mt {
   constructor() {
     super(...arguments), this.type = 3;
   }
   j(t) {
-    this.element[this.name] = t === c ? void 0 : t;
+    this.element[this.name] = t === l ? void 0 : t;
   }
 }
-class Te extends ft {
+class Ie extends mt {
   constructor() {
     super(...arguments), this.type = 4;
   }
   j(t) {
-    this.element.toggleAttribute(this.name, !!t && t !== c);
+    this.element.toggleAttribute(this.name, !!t && t !== l);
   }
 }
-class Pe extends ft {
-  constructor(t, i, s, n, r) {
-    super(t, i, s, n, r), this.type = 5;
+class De extends mt {
+  constructor(t, s, i, r, n) {
+    super(t, s, i, r, n), this.type = 5;
   }
-  _$AI(t, i = this) {
-    if ((t = U(this, t, i, 0) ?? c) === z) return;
-    const s = this._$AH, n = t === c && s !== c || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, r = t !== c && (s === c || n);
-    n && this.element.removeEventListener(this.name, this, s), r && this.element.addEventListener(this.name, this, t), this._$AH = t;
+  _$AI(t, s = this) {
+    if ((t = V(this, t, s, 0) ?? l) === z) return;
+    const i = this._$AH, r = t === l && i !== l || t.capture !== i.capture || t.once !== i.once || t.passive !== i.passive, n = t !== l && (i === l || r);
+    r && this.element.removeEventListener(this.name, this, i), n && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
   handleEvent(t) {
     typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, t) : this._$AH.handleEvent(t);
   }
 }
-class Oe {
-  constructor(t, i, s) {
-    this.element = t, this.type = 6, this._$AN = void 0, this._$AM = i, this.options = s;
+class Ne {
+  constructor(t, s, i) {
+    this.element = t, this.type = 6, this._$AN = void 0, this._$AM = s, this.options = i;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    U(this, t);
+    V(this, t);
   }
 }
-const He = Ct.litHtmlPolyfillSupport;
-He?.(X, tt), (Ct.litHtmlVersions ??= []).push("3.3.3");
-const Re = (e, t, i) => {
-  const s = i?.renderBefore ?? t;
-  let n = s._$litPart$;
-  if (n === void 0) {
-    const r = i?.renderBefore ?? null;
-    s._$litPart$ = n = new tt(t.insertBefore(W(), r), r, void 0, i ?? {});
+const je = St.litHtmlPolyfillSupport;
+je?.(Q, st), (St.litHtmlVersions ??= []).push("3.3.3");
+const Ue = (e, t, s) => {
+  const i = s?.renderBefore ?? t;
+  let r = i._$litPart$;
+  if (r === void 0) {
+    const n = s?.renderBefore ?? null;
+    i._$litPart$ = r = new st(t.insertBefore(X(), n), n, void 0, s ?? {});
   }
-  return n._$AI(e), n;
+  return r._$AI(e), r;
 };
 /**
  * @license
@@ -493,7 +493,7 @@ const Re = (e, t, i) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const Mt = globalThis;
-class v extends j {
+class $ extends N {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -502,8 +502,8 @@ class v extends j {
     return this.renderOptions.renderBefore ??= t.firstChild, t;
   }
   update(t) {
-    const i = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Re(i, this.renderRoot, this.renderOptions);
+    const s = this.render();
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Ue(s, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -515,17 +515,17 @@ class v extends j {
     return z;
   }
 }
-v._$litElement$ = !0, v.finalized = !0, Mt.litElementHydrateSupport?.({ LitElement: v });
-const Ie = Mt.litElementPolyfillSupport;
-Ie?.({ LitElement: v });
+$._$litElement$ = !0, $.finalized = !0, Mt.litElementHydrateSupport?.({ LitElement: $ });
+const Be = Mt.litElementPolyfillSupport;
+Be?.({ LitElement: $ });
 (Mt.litElementVersions ??= []).push("4.2.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const L = (e) => (t, i) => {
-  i !== void 0 ? i.addInitializer(() => {
+const C = (e) => (t, s) => {
+  s !== void 0 ? s.addInitializer(() => {
     customElements.define(e, t);
   }) : customElements.define(e, t);
 };
@@ -534,70 +534,70 @@ const L = (e) => (t, i) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const De = { attribute: !0, type: String, converter: lt, reflect: !1, hasChanged: St }, je = (e = De, t, i) => {
-  const { kind: s, metadata: n } = i;
-  let r = globalThis.litPropertyMetadata.get(n);
-  if (r === void 0 && globalThis.litPropertyMetadata.set(n, r = /* @__PURE__ */ new Map()), s === "setter" && ((e = Object.create(e)).wrapped = !0), r.set(i.name, e), s === "accessor") {
-    const { name: o } = i;
-    return { set(h) {
-      const l = t.get.call(this);
-      t.set.call(this, h), this.requestUpdate(o, l, e, !0, h);
-    }, init(h) {
-      return h !== void 0 && this.C(o, void 0, e, h), h;
+const ze = { attribute: !0, type: String, converter: ct, reflect: !1, hasChanged: Ct }, Ve = (e = ze, t, s) => {
+  const { kind: i, metadata: r } = s;
+  let n = globalThis.litPropertyMetadata.get(r);
+  if (n === void 0 && globalThis.litPropertyMetadata.set(r, n = /* @__PURE__ */ new Map()), i === "setter" && ((e = Object.create(e)).wrapped = !0), n.set(s.name, e), i === "accessor") {
+    const { name: a } = s;
+    return { set(c) {
+      const h = t.get.call(this);
+      t.set.call(this, c), this.requestUpdate(a, h, e, !0, c);
+    }, init(c) {
+      return c !== void 0 && this.C(a, void 0, e, c), c;
     } };
   }
-  if (s === "setter") {
-    const { name: o } = i;
-    return function(h) {
-      const l = this[o];
-      t.call(this, h), this.requestUpdate(o, l, e, !0, h);
+  if (i === "setter") {
+    const { name: a } = s;
+    return function(c) {
+      const h = this[a];
+      t.call(this, c), this.requestUpdate(a, h, e, !0, c);
     };
   }
-  throw Error("Unsupported decorator location: " + s);
+  throw Error("Unsupported decorator location: " + i);
 };
-function p(e) {
-  return (t, i) => typeof i == "object" ? je(e, t, i) : ((s, n, r) => {
-    const o = n.hasOwnProperty(r);
-    return n.constructor.createProperty(r, s), o ? Object.getOwnPropertyDescriptor(n, r) : void 0;
-  })(e, t, i);
+function u(e) {
+  return (t, s) => typeof s == "object" ? Ve(e, t, s) : ((i, r, n) => {
+    const a = r.hasOwnProperty(n);
+    return r.constructor.createProperty(n, i), a ? Object.getOwnPropertyDescriptor(r, n) : void 0;
+  })(e, t, s);
 }
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-function _(e) {
-  return p({ ...e, state: !0, attribute: !1 });
+function f(e) {
+  return u({ ...e, state: !0, attribute: !1 });
 }
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Ne = (e, t, i) => (i.configurable = !0, i.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, i), i);
+const Fe = (e, t, s) => (s.configurable = !0, s.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, s), s);
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
 function Et(e, t) {
-  return (i, s, n) => {
-    const r = (o) => o.renderRoot?.querySelector(e) ?? null;
-    return Ne(i, s, { get() {
-      return r(this);
+  return (s, i, r) => {
+    const n = (a) => a.renderRoot?.querySelector(e) ?? null;
+    return Fe(s, i, { get() {
+      return n(this);
     } });
   };
 }
-function ht(e) {
+function dt(e) {
   if (e instanceof Error) return e.message;
   if (typeof e == "object" && e !== null) {
-    const { message: t, code: i } = e;
+    const { message: t, code: s } = e;
     if (typeof t == "string" && t) return t;
-    if (typeof i == "string" && i) return i;
+    if (typeof s == "string" && s) return s;
   }
   return String(e);
 }
-class ze {
+class qe {
   constructor(t) {
     this.hass = t;
   }
@@ -624,8 +624,8 @@ class ze {
   timeline(t) {
     return this.send("sundial/timeline", { schema: t });
   }
-  preview(t, i, s) {
-    return this.send("sundial/preview", { schema: t, hour: i, apply: s });
+  preview(t, s, i) {
+    return this.send("sundial/preview", { schema: t, hour: s, apply: i });
   }
   apply(t) {
     return this.send("sundial/apply", t ? { entity_id: t } : {});
@@ -636,10 +636,10 @@ class ze {
   }
   // Hand a light back to the schedule (or take it away) from the Status
   // section. Resolves with the refreshed status.
-  setManualControl(t, i) {
+  setManualControl(t, s) {
     return this.send("sundial/set_manual_control", {
       entity_id: t,
-      manual: i
+      manual: s
     });
   }
   // Full-configuration backup: the raw store document (all schemas + settings).
@@ -649,531 +649,12 @@ class ze {
   importConfig(t) {
     return this.send("sundial/import", { data: t });
   }
-  send(t, i = {}) {
-    return this.hass.connection.sendMessagePromise({ type: t, ...i });
+  send(t, s = {}) {
+    return this.hass.connection.sendMessagePromise({ type: t, ...s });
   }
 }
-const Ue = y`
-  :host {
-    --bg: #fbf3e9;
-    --surface: #fffaf2;
-    --surface-alt: #f9f0e4;
-    --border: #dec4a1;
-    --text: #3d2c1e;
-    --text-soft: #836a52;
-    --accent: #c8743a;
-    --accent-strong: #a8521f;
-    /* Between --accent and --accent-soft: bright enough to read as a fill,
-       light enough to sit alongside the Kelvin-tinted timeline cells. */
-    --accent-light: #eda874;
-    --accent-soft: #f0dcc3;
-    --danger: #9c3b2e;
-    /* Text drawn on top of an --accent fill. */
-    --on-accent: #fff8ef;
-    --radius: 12px;
-    --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
-    --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
-    --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
-    --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
-    --shadow: 0 2px 10px rgba(120, 80, 40, 0.12);
-    color-scheme: light;
-
-    background: var(--bg);
-    color: var(--text);
-    /* Home Assistant's own typography (Roboto), themable via its token. */
-    font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif);
-  }
-
-  /* Dark theme — the same warm palette rotated, not a neutral grey one, so
-     the panel still reads as Sundial. Set by <sundial-panel> from Home
-     Assistant's own dark mode, falling back to the OS preference.
-     --accent-strong inverts its relationship to --accent: it is the emphasis
-     colour for text, so on a dark ground it has to be the lighter of the two.
-     --accent-soft likewise flips from a pale tint to a dark one, since its
-     job is to be a quiet background behind accent text. */
-  :host([dark]) {
-    --bg: #17120e;
-    --surface: #211a15;
-    --surface-alt: #2a211a;
-    --border: #45362a;
-    --text: #f3e8db;
-    --text-soft: #ab947e;
-    --accent: #d9834a;
-    --accent-strong: #f0a86c;
-    --accent-light: #eda874;
-    --accent-soft: #3a2b20;
-    --danger: #e2705a;
-    --on-accent: #1b1410;
-    --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-    color-scheme: dark;
-  }
-`, I = y`
-  * {
-    box-sizing: border-box;
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 18px;
-    margin-bottom: 16px;
-  }
-
-  .grow {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .muted {
-    color: var(--text-soft);
-    font-size: 0.85rem;
-  }
-
-  /* Inline caution note inside an editor. */
-  .warn {
-    margin: 10px 0 0;
-    padding: 8px 10px;
-    font-size: 0.8rem;
-    line-height: 1.35;
-    color: var(--danger);
-    background: var(--accent-soft);
-    border-radius: 6px;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-soft);
-  }
-
-  /* iOS-style single-line field: label left, control right. */
-  label.field.inline {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  label.field.inline select {
-    width: auto;
-    flex: 0 1 auto;
-  }
-
-  /* Small uppercase section heading; as a <details> it is collapsible.
-     Darker than the field labels so the hierarchy reads: tight to its fields,
-     generous space above. */
-  .section {
-    margin: 28px 0 6px;
-    color: var(--text);
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .section:first-child {
-    margin-top: 0;
-  }
-  .section.with-info {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  details.section summary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    list-style: none;
-  }
-  details.section summary::-webkit-details-marker {
-    display: none;
-  }
-  details.section summary svg {
-    width: 14px;
-    height: 14px;
-    flex: none;
-    opacity: 0.6;
-  }
-  details.section[open] summary svg {
-    opacity: 1;
-    color: var(--accent-strong);
-  }
-  details.section p {
-    margin: 8px 0 0;
-    font-weight: 400;
-    text-transform: none;
-    letter-spacing: normal;
-    line-height: 1.4;
-  }
-
-  /* Two-part values (e.g. sunrise + sunset) on one row. minmax(0, 1fr) so
-     wide intrinsic inputs (type=time) can't stretch their column. */
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .pair + .pair {
-    margin-top: 14px;
-  }
-  .pair > button.btn {
-    width: 100%;
-  }
-
-  /* Indication strip above a slider (e.g. the Kelvin spectrum). */
-  .temp-gradient {
-    height: 8px;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-  }
-
-  /* Parsed value shown underneath duration sliders. */
-  .duration-preview {
-    margin-top: -4px;
-    text-align: right;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--accent-strong);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Dual-thumb min–max slider: two overlapped native ranges, thumbs only. */
-  .minmax {
-    position: relative;
-    height: 24px;
-  }
-  .minmax-track {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 4px;
-    transform: translateY(-50%);
-    border-radius: 2px;
-    background: var(--accent-soft);
-  }
-  .minmax-fill {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    border-radius: 2px;
-    background: var(--accent);
-  }
-  .minmax input[type="range"] {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 24px;
-    margin: 0;
-    background: transparent;
-    -webkit-appearance: none;
-    appearance: none;
-    pointer-events: none;
-  }
-  .minmax input[type="range"]::-webkit-slider-runnable-track {
-    background: transparent;
-    border: none;
-  }
-  .minmax input[type="range"]::-moz-range-track {
-    background: transparent;
-    border: none;
-  }
-  .minmax input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    pointer-events: auto;
-    width: 18px;
-    height: 18px;
-    /* 18px + 2×2px border = 22px outer on a 24px-high input. */
-    margin-top: 1px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--surface);
-    box-shadow: 0 1px 3px rgba(120, 80, 40, 0.4);
-    cursor: pointer;
-  }
-  .minmax input[type="range"]::-moz-range-thumb {
-    pointer-events: auto;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--surface);
-    cursor: pointer;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 14px;
-  }
-
-  @media (max-width: 960px) {
-    /* More breathing room in the drawer forms. */
-    .grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
-    }
-    .section {
-      margin: 34px 0 8px;
-    }
-    /* Flatten cards on mobile so they don't add a second horizontal padding
-       inside the panel's own padding. */
-    .card {
-      padding-left: 0;
-      padding-right: 0;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      background: transparent;
-    }
-  }
-
-  input[type="text"],
-  input[type="number"],
-  input[type="time"],
-  select {
-    font: inherit;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px;
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-  }
-
-  input:focus,
-  select:focus {
-    outline: 2px solid var(--accent);
-    border-color: var(--accent);
-  }
-
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--accent);
-    padding: 0;
-    border: none;
-    background: transparent;
-  }
-
-  input[type="range"]:focus:not(:focus-visible) {
-    outline: none;
-  }
-
-  .field-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-  }
-
-  .field-head b {
-    color: var(--accent-strong);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* iOS-style row: label on the left, switch pinned to the right edge. */
-  .toggle {
-    display: flex;
-    flex-direction: row-reverse;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    gap: 10px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-soft);
-    cursor: pointer;
-  }
-
-  /* Custom switch in the panel's palette instead of the system checkbox. */
-  .toggle input[type="checkbox"] {
-    appearance: none;
-    -webkit-appearance: none;
-    position: relative;
-    flex: none;
-    width: 40px;
-    height: 24px;
-    margin: 0;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--accent-soft);
-    cursor: pointer;
-    transition: background 150ms ease, border-color 150ms ease;
-  }
-  .toggle input[type="checkbox"]::before {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--surface);
-    box-shadow: 0 1px 3px rgba(120, 80, 40, 0.4);
-    transition: transform 150ms ease;
-  }
-  .toggle input[type="checkbox"]:checked {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  .toggle input[type="checkbox"]:checked::before {
-    transform: translateX(16px);
-  }
-  .toggle input[type="checkbox"]:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  button.btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    border-radius: 8px;
-    padding: 8px 14px;
-    border: 1px solid var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-
-  button.btn svg {
-    width: 16px;
-    height: 16px;
-    flex: none;
-  }
-
-  button.btn.ghost {
-    background: transparent;
-    color: var(--accent-strong);
-  }
-
-  /* Danger differs by content colour only — the border stays like its
-     neighbours' so the button doesn't shout while idle. */
-  button.btn.danger {
-    background: transparent;
-    color: var(--danger);
-  }
-
-  /* Compact variant for secondary corrective actions. */
-  button.btn.small {
-    padding: 4px 10px;
-    font-size: 0.78rem;
-  }
-
-  /* Borderless variant for controls that aren't schema actions (settings). */
-  button.btn.plain {
-    border-color: transparent;
-    background: transparent;
-    color: var(--accent-strong);
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-
-  button.btn:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  .icon-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    flex: none;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--accent-strong);
-    cursor: pointer;
-  }
-  .icon-btn svg {
-    width: 20px;
-    height: 20px;
-  }
-  .icon-btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-  }
-  .icon-btn.danger {
-    color: var(--danger);
-  }
-  /* Borderless: visually separate from the schema actions. */
-  .icon-btn.plain {
-    border-color: transparent;
-    background: transparent;
-  }
-  .icon-btn:disabled {
-    opacity: 0.45;
-    cursor: default;
-  }
-  /* Disabled because it's already applied — state, not a dead control. */
-  .icon-btn.active:disabled {
-    opacity: 0.9;
-  }
-
-  .actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 12px;
-  }
-
-  .actions:not(:last-child) {
-    margin-bottom: 14px;
-  }
-
-  .empty {
-    text-align: center;
-    color: var(--text-soft);
-    padding: 28px;
-  }
-`, oe = y`
-  .cells {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(24, minmax(0, 1fr));
-    gap: 1px;
-  }
-  .cells::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background: var(--border);
-    opacity: 0.5;
-    z-index: 2;
-    pointer-events: none;
-  }
-  .cell {
-    position: relative;
-    overflow: hidden;
-  }
-  .cell.explicit {
-    background: var(--border);
-  }
-  .cell .fill {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 3;
-  }
-`, st = Array.from({ length: 24 }, (e, t) => t), A = 1500, S = 6500;
-function Be() {
+const U = Array.from({ length: 24 }, (e, t) => t), B = 5, ce = U.length * 60 - B, T = 1500, O = 6500;
+function Ge() {
   return {
     min_brightness: 5,
     max_brightness: 100,
@@ -1191,7 +672,7 @@ function Be() {
     max_sunset_time: null
   };
 }
-function Ve() {
+function Ke() {
   return {
     min_brightness: 1,
     max_brightness: 100,
@@ -1203,49 +684,49 @@ function Ve() {
     hours: Array.from({ length: 24 }, () => null)
   };
 }
-function qe(e, t) {
-  return { id: e, name: t, sun: Be(), lights: {} };
+function Ze(e, t) {
+  return { id: e, name: t, sun: Ge(), lights: {} };
 }
-function N(e) {
+function j(e) {
   return e ? e.supports_color_temp || e.supports_rgb : !0;
 }
 const xt = {
   brightness: 50,
   color_temp: 2700,
   rgb_color: null
-}, yt = [255, 90, 30];
-function ae(e, t) {
+}, Ft = [255, 90, 30];
+function he(e, t) {
   return t !== null && (!t.rgb_color || !!e?.supports_rgb);
 }
 function _t(e) {
   const t = Math.max(1e3, Math.min(12e3, e)) / 100;
-  let i, s, n;
-  t <= 66 ? (i = 255, s = 99.47 * Math.log(t) - 161.12) : (i = 329.7 * Math.pow(t - 60, -0.1332), s = 288.12 * Math.pow(t - 60, -0.0755)), t >= 66 ? n = 255 : t <= 19 ? n = 0 : n = 138.52 * Math.log(t - 10) - 305.04;
-  const r = (o) => Math.max(0, Math.min(255, Math.round(o)));
-  return `rgb(${r(i)}, ${r(s)}, ${r(n)})`;
+  let s, i, r;
+  t <= 66 ? (s = 255, i = 99.47 * Math.log(t) - 161.12) : (s = 329.7 * Math.pow(t - 60, -0.1332), i = 288.12 * Math.pow(t - 60, -0.0755)), t >= 66 ? r = 255 : t <= 19 ? r = 0 : r = 138.52 * Math.log(t - 10) - 305.04;
+  const n = (a) => Math.max(0, Math.min(255, Math.round(a)));
+  return `rgb(${n(s)}, ${n(i)}, ${n(r)})`;
 }
-function le(e, t) {
+function de(e, t) {
   if (t) return "var(--accent-light)";
-  const i = e.rgb_color;
-  return i ? `rgb(${i[0]}, ${i[1]}, ${i[2]})` : _t(e.color_temp);
+  const s = e.rgb_color;
+  return s ? `rgb(${s[0]}, ${s[1]}, ${s[2]})` : _t(e.color_temp);
 }
-function dt(e, t) {
-  const s = [];
-  for (let n = 0; n <= 10; n++)
-    s.push(_t(e + (t - e) * n / 10));
-  return `linear-gradient(90deg, ${s.join(", ")})`;
+function Pt(e, t) {
+  const i = [];
+  for (let r = 0; r <= 10; r++)
+    i.push(_t(e + (t - e) * r / 10));
+  return `linear-gradient(90deg, ${i.join(", ")})`;
 }
-function ce(e) {
-  const t = e < 0 ? "−" : "", i = Math.round(Math.abs(e) / 60), s = Math.floor(i / 60), n = i % 60;
-  return s === 0 ? `${t}${n} min` : n === 0 ? `${t}${s} h` : `${t}${s} h ${n} min`;
+function ue(e) {
+  const t = e < 0 ? "−" : "", s = Math.round(Math.abs(e) / 60), i = Math.floor(s / 60), r = s % 60;
+  return i === 0 ? `${t}${r} min` : r === 0 ? `${t}${i} h` : `${t}${i} h ${r} min`;
 }
-function Fe(e) {
+function We(e) {
   return String(e).padStart(2, "0");
 }
-function Y(e) {
+function ut(e) {
   return "#" + e.map((t) => Math.max(0, Math.min(255, Math.round(t))).toString(16).padStart(2, "0")).join("");
 }
-function he(e) {
+function Je(e) {
   const t = e.replace("#", "");
   return [
     parseInt(t.slice(0, 2), 16) || 0,
@@ -1253,42 +734,606 @@ function he(e) {
     parseInt(t.slice(4, 6), 16) || 0
   ];
 }
-function at() {
-  const e = /* @__PURE__ */ new Date(), t = e.getHours() * 60 + e.getMinutes();
-  return Math.min(1435, Math.round(t / 5) * 5) / 60;
+function lt() {
+  const e = /* @__PURE__ */ new Date(), t = e.getHours() * 60 + e.getMinutes(), s = Math.round(t / B) * B;
+  return Math.min(ce, s) / 60;
 }
-const $ = (e) => a`<svg viewBox="0 0 24 24" aria-hidden="true">
+const pe = "(max-width: 960px)", G = re(pe), Xe = x`
+  :host {
+    --bg: #fbf3e9;
+    --surface: #fffaf2;
+    --surface-alt: #f9f0e4;
+    --border: #dec4a1;
+    --text: #3d2c1e;
+    --text-soft: #836a52;
+    --accent: #c8743a;
+    --accent-strong: #a8521f;
+    --accent-light: #eda874;
+    --accent-soft: #f0dcc3;
+    --danger: #9c3b2e;
+    --on-accent: #fff8ef;
+    --scrim: rgba(61, 44, 30, 0.4);
+    --shadow-sm: 0 1px 3px rgba(120, 80, 40, 0.4);
+    --shadow: 0 2px 10px rgba(120, 80, 40, 0.12);
+    --shadow-lg: 0 -8px 30px rgba(120, 80, 40, 0.3);
+    color-scheme: light;
+
+    --space: 4px;
+    --space-2xs: calc(var(--space) * 0.5);
+    --space-xs: var(--space);
+    --space-sm: calc(var(--space) * 1.5);
+    --space-md: calc(var(--space) * 2);
+    --space-lg: calc(var(--space) * 3);
+    --space-xl: calc(var(--space) * 4);
+    --space-2xl: calc(var(--space) * 5);
+    --space-3xl: calc(var(--space) * 7);
+
+    --font-2xs: 0.6rem;
+    --font-xs: 0.72rem;
+    --font-sm: 0.8rem;
+    --font-md: 0.85rem;
+    --font-lg: 1.05rem;
+    --font-xl: 1.3rem;
+    --font-2xl: 1.8rem;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --leading: 1.4;
+    --tracking: 0.05em;
+
+    --hairline: 1px;
+    --stroke: 2px;
+    --line: var(--hairline) solid var(--border);
+    --focus-ring: var(--stroke) solid var(--accent);
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-full: 999px;
+
+    --icon-xs: 14px;
+    --icon-sm: 16px;
+    --icon-md: 20px;
+    --icon-lg: 32px;
+    --control-sm: 28px;
+    --control-md: 36px;
+    --control-lg: 44px;
+    --thumb: 18px;
+    --slider-height: calc(var(--thumb) + 3 * var(--stroke));
+
+    --faded: 0.45;
+    --duration: 150ms;
+    --duration-slow: 300ms;
+    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+    --bar-height: var(--header-height, 56px);
+    --side-width: 340px;
+    --label-width: 230px;
+    --brush-width: 420px;
+    --field-width: 190px;
+    --chart-height: 30px;
+    --gutter: var(--space-2xl);
+    --inset: var(--space-xl);
+    --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+    --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif);
+  }
+
+  :host([dark]) {
+    --bg: #17120e;
+    --surface: #211a15;
+    --surface-alt: #2a211a;
+    --border: #45362a;
+    --text: #f3e8db;
+    --text-soft: #ab947e;
+    --accent: #d9834a;
+    --accent-strong: #f0a86c;
+    --accent-soft: #3a2b20;
+    --danger: #e2705a;
+    --on-accent: #1b1410;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+
+  @media ${G} {
+    :host {
+      --chart-height: 52px;
+      --inset: var(--space-lg);
+    }
+  }
+`, I = x`
+  * {
+    box-sizing: border-box;
+  }
+
+  .card {
+    background: var(--surface);
+    border: var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: var(--inset);
+    margin-bottom: var(--space-xl);
+  }
+
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .muted {
+    color: var(--text-soft);
+    font-size: var(--font-md);
+  }
+
+  .hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    color: var(--text-soft);
+    font-size: var(--font-md);
+    text-align: center;
+  }
+
+  .warn {
+    margin: var(--space-xl) 0;
+    padding: var(--space-md) var(--space-lg);
+    font-size: var(--font-sm);
+    line-height: var(--leading);
+    color: var(--danger);
+    background: var(--accent-soft);
+    border-radius: var(--radius-md);
+  }
+
+  .pill {
+    flex: none;
+    padding: 0 var(--space-md);
+    border-radius: var(--radius-full);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: var(--font-2xs);
+    font-weight: bold;
+    line-height: var(--leading);
+    letter-spacing: var(--tracking);
+    text-transform: uppercase;
+  }
+  .pill.manual {
+    background: var(--danger);
+    color: var(--surface);
+  }
+  .pill.idle {
+    background: transparent;
+    color: var(--text-soft);
+    box-shadow: inset 0 0 0 var(--hairline) var(--border);
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--text);
+    font-size: var(--font-xs);
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking);
+  }
+
+  .section {
+    margin: var(--space-3xl) 0 var(--space-sm);
+  }
+  .section:first-child {
+    margin-top: 0;
+  }
+
+  .field,
+  .toggle {
+    display: flex;
+    font-size: var(--font-md);
+    font-weight: var(--weight-medium);
+    color: var(--text-soft);
+  }
+  .field {
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .field.inline {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+  }
+  .field.inline select {
+    width: auto;
+    flex: 0 1 auto;
+  }
+
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-md);
+  }
+  .field-head b,
+  .duration-preview {
+    color: var(--accent-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .duration-preview {
+    text-align: right;
+    font-size: var(--font-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  .grid,
+  .pair {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(var(--field-width), 1fr));
+  }
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pair + .pair {
+    margin-top: var(--space-xl);
+  }
+
+  .temp-gradient {
+    height: var(--space-md);
+    border-radius: var(--radius-sm);
+    border: var(--line);
+  }
+
+  .minmax {
+    position: relative;
+    height: var(--slider-height);
+  }
+  .minmax-track {
+    position: absolute;
+    inset: calc((100% - var(--space-xs)) / 2) 0;
+    border-radius: var(--radius-full);
+    background: var(--accent-soft);
+  }
+  .minmax-fill {
+    position: absolute;
+    inset-block: 0;
+    border-radius: inherit;
+    background: var(--accent);
+  }
+  .minmax input[type="range"] {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    pointer-events: none;
+  }
+  .minmax input[type="range"]::-webkit-slider-runnable-track {
+    background: transparent;
+    border: none;
+  }
+  .minmax input[type="range"]::-moz-range-track {
+    background: transparent;
+    border: none;
+  }
+  .minmax input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    pointer-events: auto;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc(
+      (var(--slider-height) - var(--thumb) - 2 * var(--stroke)) / 2
+    );
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    border: var(--stroke) solid var(--surface);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+  }
+  .minmax input[type="range"]::-moz-range-thumb {
+    pointer-events: auto;
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    border: var(--stroke) solid var(--surface);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="time"],
+  select {
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: var(--line);
+    border-radius: var(--radius-md);
+    padding: var(--space-md) var(--space-lg);
+    width: 100%;
+    min-width: 0;
+  }
+  input:focus,
+  select:focus {
+    outline: var(--focus-ring);
+    border-color: var(--accent);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  input[type="range"]:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .toggle {
+    --switch-height: calc(
+      var(--thumb) + 2 * var(--stroke) + 2 * var(--hairline)
+    );
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: var(--space-lg);
+    cursor: pointer;
+  }
+  .toggle input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: none;
+    width: calc(var(--switch-height) + var(--thumb) - var(--stroke));
+    height: var(--switch-height);
+    margin: 0;
+    padding: var(--stroke);
+    border: var(--line);
+    border-radius: var(--radius-full);
+    background: var(--accent-soft);
+    cursor: pointer;
+    transition:
+      background var(--duration) ease,
+      border-color var(--duration) ease;
+  }
+  .toggle input[type="checkbox"]::before {
+    content: "";
+    display: block;
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--duration) ease;
+  }
+  .toggle input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .toggle input[type="checkbox"]:checked::before {
+    transform: translateX(calc(var(--thumb) - var(--stroke)));
+  }
+  .toggle input[type="checkbox"]:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--stroke);
+  }
+
+  .btn,
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .btn:focus-visible,
+  .icon-btn:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--stroke);
+  }
+  .btn:disabled,
+  .icon-btn:disabled {
+    opacity: var(--faded);
+    cursor: default;
+  }
+
+  .btn {
+    gap: var(--space-sm);
+    font: inherit;
+    font-weight: var(--weight-semibold);
+    padding: var(--space-md) var(--space-lg);
+    border: var(--hairline) solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    flex: none;
+  }
+  .btn.ghost,
+  .btn.plain,
+  .btn.danger {
+    background: transparent;
+    color: var(--accent-strong);
+  }
+  .btn.plain {
+    border-color: transparent;
+  }
+  .btn.danger {
+    color: var(--danger);
+  }
+  .btn.small {
+    padding: var(--space-xs) var(--space-md);
+    font-size: var(--font-sm);
+  }
+
+  .icon-btn {
+    flex: none;
+    width: var(--control-md);
+    height: var(--control-md);
+    padding: 0;
+    border: var(--line);
+    background: var(--surface);
+    color: var(--accent-strong);
+  }
+  .icon-btn svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+  .icon-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    opacity: 1;
+  }
+  .icon-btn.danger {
+    color: var(--danger);
+  }
+  .icon-btn.plain {
+    border-color: transparent;
+    background: transparent;
+  }
+  .icon-btn.plain:hover {
+    background: var(--accent-soft);
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    margin-top: var(--space-lg);
+  }
+  .actions:not(:last-child) {
+    margin-bottom: var(--space-lg);
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--text-soft);
+    padding: var(--space-3xl);
+  }
+
+  @media ${G} {
+    .card {
+      padding-inline: 0;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+`, ge = x`
+  .cells,
+  .hours {
+    display: grid;
+    grid-template-columns: repeat(${U.length}, minmax(0, 1fr));
+    gap: var(--hairline);
+  }
+  .cells {
+    position: relative;
+    box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border);
+  }
+  .cell {
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .cell.explicit {
+    background: var(--border);
+  }
+  .cell .fill {
+    width: 100%;
+  }
+`, ve = x`
+  .unused .minmax {
+    opacity: var(--faded);
+  }
+  .swatch {
+    position: relative;
+    flex: none;
+    width: var(--control-md);
+    height: var(--control-md);
+    border-radius: var(--radius-md);
+  }
+  .swatch.picker {
+    padding: var(--stroke);
+    background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+  }
+  .swatch.picker:focus-within {
+    outline: var(--focus-ring);
+    outline-offset: var(--stroke);
+  }
+  .swatch input[type="color"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .swatch-cell {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    border: var(--stroke) solid var(--surface);
+    border-radius: calc(var(--radius-md) - var(--stroke));
+    overflow: hidden;
+    background: var(--border);
+  }
+  .swatch-cell.unset {
+    background: var(--surface);
+  }
+  .swatch-cell i {
+    width: 100%;
+  }
+`, _ = (e) => o`<svg viewBox="0 0 24 24" aria-hidden="true">
     <path fill="currentColor" d=${e} />
-  </svg>`, Vt = $("M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"), qt = $(
+  </svg>`, qt = _("M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"), Gt = _(
   "M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M12,4.5C17,4.5 21.27,7.61 23,12C21.27,16.39 17,19.5 12,19.5C7,19.5 2.73,16.39 1,12C2.73,7.61 7,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C15.76,17.5 19.17,15.36 20.82,12C19.17,8.64 15.76,6.5 12,6.5C8.24,6.5 4.83,8.64 3.18,12Z"
-), Ft = $(
+), Kt = _(
   "M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M11,16.5L6.5,12L7.91,10.59L11,13.67L16.59,8.09L18,9.5L11,16.5Z"
-), Gt = $(
+), Zt = _(
   "M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"
-), Ge = $(
+), Ye = _(
   "M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21M12,4A5,5 0 0,1 17,9C17,10.82 15.98,12.41 14.5,13.28L14,13.58V16H10V13.58L9.5,13.28C8.02,12.41 7,10.82 7,9A5,5 0 0,1 12,4Z"
-), de = $(
+), me = _(
   "M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"
-), Ke = $(
+), Qe = _(
   "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"
-), Ze = $(
+), ts = _(
+  "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
+), es = _(
+  "M13,3A9,9 0 0,0 4,12H1L4.89,15.89L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3Z"
+), ss = _(
   "M10.07,14.27C10.57,14.03 11.16,14.25 11.4,14.75L13.7,19.74L15.5,18.89L13.19,13.91C12.95,13.41 13.17,12.81 13.67,12.58L13.95,12.5L16.25,12.05L8,5.12V15.9L9.82,14.43L10.07,14.27M13.64,21.97C13.14,22.21 12.54,22 12.31,21.5L10.13,16.76L7.62,18.78C7.45,18.92 7.24,19 7,19A1,1 0 0,1 6,18V3A1,1 0 0,1 7,2C7.24,2 7.47,2.09 7.64,2.23L7.65,2.22L19.14,11.86C19.57,12.22 19.62,12.85 19.27,13.27C19.12,13.45 18.91,13.57 18.7,13.61L15.54,14.23L17.74,18.96C18,19.46 17.76,20.05 17.26,20.28L13.64,21.97Z"
-), We = $(
+), is = _(
   "M19.35,11.72L17.22,13.85L15.81,12.43L8.1,20.14L3.5,22L2,20.5L3.86,15.9L11.57,8.19L10.15,6.78L12.28,4.65L19.35,11.72M16.76,3C17.93,1.83 19.83,1.83 21,3C22.17,4.17 22.17,6.07 21,7.24L19.08,9.16L14.84,4.92L16.76,3M5.56,17.03L4.5,19.5L6.97,18.44L14.4,11L13,9.6L5.56,17.03Z"
-), Je = $(
+), rs = _(
   "M16.24,3.56L21.19,8.5C21.97,9.29 21.97,10.55 21.19,11.34L12,20.53C10.44,22.09 7.91,22.09 6.34,20.53L2.81,17C2.03,16.21 2.03,14.95 2.81,14.16L13.41,3.56C14.2,2.78 15.46,2.78 16.24,3.56M4.22,15.58L7.76,19.11C8.54,19.9 9.8,19.9 10.59,19.11L14.12,15.58L9.17,10.63L4.22,15.58Z"
-), Xe = $("M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"), Kt = $(
+), ns = _("M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"), Wt = _(
   "M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7 7 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.31 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96a7 7 0 0 0 1.62.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7 7 0 0 0 1.62-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"
-), Zt = $(
+), Jt = _(
   "M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10M11.25,4L10.88,6.61C9.68,6.86 8.62,7.5 7.85,8.39L5.44,7.35L4.69,8.65L6.8,10.2C6.4,11.37 6.4,12.64 6.8,13.8L4.68,15.36L5.43,16.66L7.86,15.62C8.63,16.5 9.68,17.14 10.87,17.38L11.24,20H12.76L13.13,17.39C14.32,17.14 15.37,16.5 16.14,15.62L18.57,16.66L19.32,15.36L17.2,13.81C17.6,12.64 17.6,11.37 17.2,10.2L19.31,8.65L18.56,7.35L16.15,8.39C15.38,7.5 14.32,6.86 13.12,6.62L12.75,4H11.25Z"
 );
-var Ye = Object.defineProperty, Qe = Object.getOwnPropertyDescriptor, bt = (e, t, i, s) => {
-  for (var n = s > 1 ? void 0 : s ? Qe(t, i) : t, r = e.length - 1, o; r >= 0; r--)
-    (o = e[r]) && (n = (s ? o(t, i, n) : o(n)) || n);
-  return s && n && Ye(t, i, n), n;
+var as = Object.defineProperty, os = Object.getOwnPropertyDescriptor, ft = (e, t, s, i) => {
+  for (var r = i > 1 ? void 0 : i ? os(t, s) : t, n = e.length - 1, a; n >= 0; n--)
+    (a = e[n]) && (r = (i ? a(t, s, r) : a(r)) || r);
+  return i && r && as(t, s, r), r;
 };
-const pe = 260, Wt = 8;
-let B = class extends v {
+const _e = 260, Xt = 8;
+let F = class extends $ {
   constructor() {
     super(...arguments), this.text = "", this._showOnHover = () => {
       this._canHover && this._tip.showPopover();
@@ -1296,21 +1341,23 @@ let B = class extends v {
       this._tip.hidePopover();
     }, this._onClick = (e) => {
       this._canHover && (e.preventDefault(), this._tip.showPopover());
+    }, this._onKeyDown = (e) => {
+      e.key !== "Escape" || !this._tip.matches(":popover-open") || (e.stopPropagation(), this._hide());
     }, this._place = (e) => {
       if (e.newState !== "open") {
         window.removeEventListener("touchmove", this._hide);
         return;
       }
       window.addEventListener("touchmove", this._hide, { passive: !0 });
-      const t = this._button.getBoundingClientRect(), i = window.innerWidth - pe - Wt, s = t.bottom < window.innerHeight * 0.7, { style: n } = this._tip;
-      n.left = `${Math.max(Wt, Math.min(t.left, i))}px`, n.top = s ? `${t.bottom}px` : "auto", n.bottom = s ? "auto" : `${window.innerHeight - t.top}px`;
+      const t = this._button.getBoundingClientRect(), s = window.innerWidth - _e - Xt, i = t.bottom < window.innerHeight * 0.7, { style: r } = this._tip;
+      r.left = `${Math.max(Xt, Math.min(t.left, s))}px`, r.top = i ? `${t.bottom}px` : "auto", r.bottom = i ? "auto" : `${window.innerHeight - t.top}px`;
     };
   }
   disconnectedCallback() {
     window.removeEventListener("touchmove", this._hide), super.disconnectedCallback();
   }
   render() {
-    return a`<button
+    return o`<button
         type="button"
         popovertarget="tip"
         aria-label="More information"
@@ -1320,8 +1367,9 @@ let B = class extends v {
         @focus=${this._showOnHover}
         @blur=${this._hide}
         @click=${this._onClick}
+        @keydown=${this._onKeyDown}
       >
-        ${Ke}
+        ${Qe}
       </button>
       <div
         id="tip"
@@ -1337,16 +1385,16 @@ let B = class extends v {
     return window.matchMedia("(hover: hover)").matches;
   }
 };
-B.styles = y`
+F.styles = x`
     :host {
       display: inline-flex;
     }
     button {
       display: inline-flex;
-      padding: 8px;
-      margin: -8px;
+      padding: var(--space-md);
+      margin: calc(-1 * var(--space-md));
       border: none;
-      border-radius: 50%;
+      border-radius: var(--radius-full);
       background: none;
       color: var(--text-soft);
       cursor: help;
@@ -1356,192 +1404,229 @@ B.styles = y`
       color: var(--accent-strong);
     }
     button:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: -4px;
+      outline: var(--focus-ring);
+      outline-offset: calc(-1 * var(--space-xs));
     }
     svg {
-      width: 14px;
-      height: 14px;
+      width: var(--icon-xs);
+      height: var(--icon-xs);
     }
     .tip {
       position: fixed;
       inset: auto;
       box-sizing: border-box;
       width: max-content;
-      max-width: ${pe}px;
+      max-width: ${_e}px;
       margin: 0;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      padding: var(--space-md) var(--space-lg);
+      border: var(--line);
+      border-radius: var(--radius-md);
       background: var(--surface-alt);
       color: var(--text);
       box-shadow: var(--shadow);
-      font-size: 0.8rem;
-      font-weight: 400;
-      line-height: 1.4;
+      font-size: var(--font-sm);
+      font-weight: normal;
+      line-height: var(--leading);
       letter-spacing: normal;
       text-transform: none;
       pointer-events: none;
     }
   `;
-bt([
-  p({ attribute: !1 })
-], B.prototype, "text", 2);
-bt([
+ft([
+  u({ attribute: !1 })
+], F.prototype, "text", 2);
+ft([
   Et("button")
-], B.prototype, "_button", 2);
-bt([
+], F.prototype, "_button", 2);
+ft([
   Et(".tip")
-], B.prototype, "_tip", 2);
-B = bt([
-  L("sundial-info-tip")
-], B);
-function x(e, t) {
-  return t ? a`<div class="section with-info">
-    ${e} <sundial-info-tip .text=${t}></sundial-info-tip>
-  </div>` : a`<div class="section">${e}</div>`;
+], F.prototype, "_tip", 2);
+F = ft([
+  C("sundial-info-tip")
+], F);
+function y(e, t) {
+  return o`<div class="section heading">
+    ${e}
+    ${t ? o`<sundial-info-tip .text=${t}></sundial-info-tip>` : l}
+  </div>`;
 }
-function pt(e, t, i, s, n, r) {
-  const o = Math.max(0, Math.min(100, (e - t) / (i - t) * 100));
-  return a`<div class="minmax">
-    <div class="minmax-track" style=${r ? `background:${r}` : c}>
-      ${r ? c : a`<div class="minmax-fill" style="left:0;width:${o}%"></div>`}
+function tt(e, t, s, i, r, n) {
+  const a = Math.max(0, Math.min(100, (e - t) / (s - t) * 100));
+  return o`<div class="minmax">
+    <div class="minmax-track" style=${n ? `background:${n}` : l}>
+      ${n ? l : o`<div class="minmax-fill" style="left:0;width:${a}%"></div>`}
     </div>
     <input
       type="range"
       min=${t}
-      max=${i}
-      step=${s}
+      max=${s}
+      step=${i}
       .value=${String(e)}
-      @input=${(h) => n(Number(h.target.value))}
+      @input=${(c) => r(Number(c.target.value))}
     />
   </div>`;
 }
-function ut(e, t, i, s, n, r, o, h, l) {
-  const u = (g) => (g - n) / (r - n) * 100;
-  return a`<div class="field">
+function pt(e, t, s, i, r, n, a, c, h) {
+  const p = (g) => (g - r) / (n - r) * 100;
+  return o`<div class="field">
     <span class="field-head">
       <span>${e}</span>
-      <b>${i}–${s}${t}</b>
+      <b>${s}–${i}${t}</b>
     </span>
-    ${l ? a`<div class="temp-gradient" style="background:${l}"></div>` : c}
+    ${h ? o`<div class="temp-gradient" style="background:${h}"></div>` : l}
     <div class="minmax">
       <div class="minmax-track">
         <div
           class="minmax-fill"
-          style="left:${u(i)}%;width:${Math.max(0, u(s) - u(i))}%"
+          style="left:${p(s)}%;width:${Math.max(0, p(i) - p(s))}%"
         ></div>
       </div>
       <input
         type="range"
-        min=${n}
-        max=${r}
-        step=${o}
-        .value=${String(i)}
+        min=${r}
+        max=${n}
+        step=${a}
+        .value=${String(s)}
         @input=${(g) => {
-    const d = g.target, m = Math.min(Number(d.value), s);
-    d.value = String(m), h(m, s);
+    const d = g.target, v = Math.min(Number(d.value), i);
+    d.value = String(v), c(v, i);
   }}
       />
       <input
         type="range"
-        min=${n}
-        max=${r}
-        step=${o}
-        .value=${String(s)}
+        min=${r}
+        max=${n}
+        step=${a}
+        .value=${String(i)}
         @input=${(g) => {
-    const d = g.target, m = Math.max(Number(d.value), i);
-    d.value = String(m), h(i, m);
+    const d = g.target, v = Math.max(Number(d.value), s);
+    d.value = String(v), c(s, v);
   }}
       />
     </div>
   </div>`;
 }
-function G(e, t, i, s, n, r) {
-  const o = t === 0 && r ? r : ce(t);
-  return a`<label class="field">
+function W(e, t, s, i, r, n) {
+  const a = t === 0 && n ? n : ue(t);
+  return o`<label class="field">
     ${e}
-    ${pt(t, i, s, 60, n)}
-    <span class="duration-preview">${o}</span>
+    ${tt(t, s, i, 60, r)}
+    <span class="duration-preview">${a}</span>
   </label>`;
 }
-function ti(e, t, i) {
-  return a`<label class="field"
+function ls(e, t, s) {
+  return o`<label class="field"
     >${e}
     <input
       type="number"
       .value=${String(t)}
-      @change=${(s) => i(Number(s.target.value))}
+      @change=${(i) => s(Number(i.target.value))}
     />
   </label>`;
 }
-function Jt(e, t, i, s) {
-  return a`<label class="field"
+function Yt(e, t, s, i) {
+  return o`<label class="field"
     >${e}
     <input
       type="number"
       step="any"
-      placeholder=${i}
+      placeholder=${s}
       .value=${t != null ? String(t) : ""}
-      @change=${(n) => {
-    const r = n.target.value.trim(), o = Number(r);
-    s(r === "" || !Number.isFinite(o) ? null : o);
+      @change=${(r) => {
+    const n = r.target.value.trim(), a = Number(n);
+    i(n === "" || !Number.isFinite(a) ? null : a);
   }}
     />
   </label>`;
 }
-function Z(e, t, i, s, n, r, o, h) {
-  return a`<label class="field">
+function wt(e, t, s, i, r, n, a, c) {
+  return o`<label class="field">
     <span class="field-head">
       <span>${e}</span>
-      <b>${t}${r}</b>
+      <b>${t}${n}</b>
     </span>
-    ${h ? a`<div class="temp-gradient" style="background:${h}"></div>` : c}
-    ${pt(t, i, s, n, o)}
+    ${l}
+    ${tt(t, s, i, r, a)}
   </label>`;
 }
-function Xt(e, t, i) {
-  return a`<label class="field"
+function Qt(e, t, s) {
+  return o`<label class="field"
     >${e}
     <input
       type="time"
       step="1"
       .value=${t ?? ""}
-      @change=${(s) => i(s.target.value || null)}
+      @change=${(i) => s(i.target.value || null)}
     />
   </label>`;
 }
-function ue(e, t, i) {
-  return a`<label class="toggle">
+function fe(e, t, s) {
+  return o`<label class="toggle">
     <input
       type="checkbox"
       .checked=${t}
-      @change=${(s) => i(s.target.checked)}
+      @change=${(i) => s(i.target.checked)}
     />
     ${e}
   </label>`;
 }
-function Yt(e, t, i, s) {
-  return a`<label class="field inline"
+function te(e, t, s, i) {
+  return o`<label class="field inline"
     >${e}
     <select
-      @change=${(n) => s(n.target.value)}
+      @change=${(r) => i(r.target.value)}
     >
-      ${i.map(
-    (n) => a`<option value=${n.value} ?selected=${n.value === t}>
-            ${n.label}
+      ${s.map(
+    (r) => o`<option value=${r.value} ?selected=${r.value === t}>
+            ${r.label}
           </option>`
   )}
     </select>
   </label>`;
 }
-var ei = Object.defineProperty, ii = Object.getOwnPropertyDescriptor, k = (e, t, i, s) => {
-  for (var n = s > 1 ? void 0 : s ? ii(t, i) : t, r = e.length - 1, o; r >= 0; r--)
-    (o = e[r]) && (n = (s ? o(t, i, n) : o(n)) || n);
-  return s && n && ei(t, i, n), n;
+function be(e, t, s) {
+  const { brightness: i, color_temp: r, rgb_color: n } = e ?? xt, a = n ? ut(n) : null, c = e ? "" : "unused", h = t.color ? a ?? _t(r) : "var(--accent-light)", p = (d, v) => o`<span class="field-head">
+    <span>${d}</span><b>${e ? v : "–"}</b>
+  </span>`, g = e ? o`<div class="swatch-cell">
+        <i style="height:${i}%;background:${h}"></i>
+      </div>` : o`<div class="swatch-cell unset"></div>`;
+  return o`
+    <label class="field ${c}">
+      ${p("Brightness", `${i}%`)}
+      ${tt(i, 0, 100, 1, (d) => s({ brightness: d }))}
+    </label>
+    ${t.color ? o`<label class="field ${a ? "unused" : c}">
+          ${p(a ? "RGB" : "Color temp", a ?? `${r} K`)}
+          ${tt(
+    r,
+    T,
+    O,
+    50,
+    (d) => s({ color_temp: d, rgb_color: null }),
+    Pt(T, O)
+  )}
+        </label>` : l}
+    ${t.rgb ? o`<label class="swatch picker" title="Pick an RGB colour">
+          ${g}
+          <input
+            type="color"
+            aria-label="RGB colour"
+            .value=${a ?? ut(Ft)}
+            @click=${() => {
+    a || s({ rgb_color: Ft });
+  }}
+            @input=${(d) => s({ rgb_color: Je(d.target.value) })}
+          />
+        </label>` : o`<div class="swatch">${g}</div>`}
+  `;
+}
+var cs = Object.defineProperty, hs = Object.getOwnPropertyDescriptor, k = (e, t, s, i) => {
+  for (var r = i > 1 ? void 0 : i ? hs(t, s) : t, n = e.length - 1, a; n >= 0; n--)
+    (a = e[n]) && (r = (i ? a(t, s, r) : a(r)) || r);
+  return i && r && cs(t, s, r), r;
 };
-const si = 8;
-let w = class extends v {
+const ds = 8;
+let w = class extends $ {
   constructor() {
     super(...arguments), this.lights = [], this.status = null, this.selected = null, this.selectedRow = null, this.previewHour = 12, this.scrollLocked = !1, this.previewActive = !1, this.tool = "select", this.brush = null, this._stroke = null, this._onStrokeStart = (e) => {
       if (!this._painting || !e.isPrimary || e.button !== 0) return;
@@ -1555,25 +1640,25 @@ let w = class extends v {
         return;
       }
       if (!t.last) {
-        if (Math.abs(e.clientX - t.x) < si) return;
+        if (Math.abs(e.clientX - t.x) < ds) return;
         this._paintTo(t.start);
       }
-      const i = this._cellAt(e);
-      i && this._paintTo(i);
+      const s = this._cellAt(e);
+      s && this._paintTo(s);
     }, this._onStrokeEnd = (e) => {
       !this._stroke || !e.isPrimary || (this._stroke.last || this._paintTo(this._stroke.start), this._stroke = null);
     };
   }
   render() {
     if (!this.timeline)
-      return a`<div class="card"><div class="empty">Loading timeline…</div></div>`;
+      return o`<div class="card"><div class="empty">Loading timeline…</div></div>`;
     const e = Math.floor(this.previewHour) % 24, t = [
       "rows",
       this.tool === "select" ? "" : "tooling",
       this._painting ? "painting" : ""
     ].join(" ");
-    return a`<div class="card">
-      ${this.previewActive ? this._scrubBar() : c}
+    return o`<div class="card">
+      ${this.previewActive ? this._scrubBar() : l}
       <div class="scroll ${this.scrollLocked ? "locked" : ""}">
         <div
           class=${t}
@@ -1583,16 +1668,14 @@ let w = class extends v {
           @pointercancel=${() => this._stroke = null}
         >
           <div class="timehead">
-            ${this.previewActive ? this._scrubRow() : c}
+            ${this.previewActive ? this._scrubRow() : l}
             ${this._headerRow(e)}
           </div>
           ${this._sunRow()}
           ${this._lightGroups().map(
-      (i) => a`
-              <div class="gridrow section-row">
-                <div class="label section-label">${i.area}</div>
-              </div>
-              ${i.lights.map((s) => this._lightRow(s))}
+      (s) => o`
+              <div class="heading section-row">${s.area}</div>
+              ${s.lights.map((i) => this._lightRow(i))}
             `
     )}
         </div>
@@ -1604,19 +1687,19 @@ let w = class extends v {
     return this.tool === "draw" || this.tool === "erase";
   }
   _cellAt(e) {
-    const i = this.renderRoot.elementFromPoint(e.clientX, e.clientY)?.closest(".cell[data-entity]");
-    return i ? { entityId: i.dataset.entity, hour: Number(i.dataset.hour) } : null;
+    const s = this.renderRoot.elementFromPoint(e.clientX, e.clientY)?.closest(".cell[data-entity]");
+    return s ? { entityId: s.dataset.entity, hour: Number(s.dataset.hour) } : null;
   }
   // Fast drags skip cells, so fill the gap since the last one in the same row.
   _paintTo(e) {
-    const t = this._stroke, { last: i } = t;
-    if (i?.entityId === e.entityId && i.hour === e.hour) return;
-    const s = i?.entityId === e.entityId ? i.hour : e.hour;
+    const t = this._stroke, { last: s } = t;
+    if (s?.entityId === e.entityId && s.hour === e.hour) return;
+    const i = s?.entityId === e.entityId ? s.hour : e.hour;
     t.last = e;
-    const n = Math.min(s, e.hour), r = Math.max(s, e.hour);
+    const r = Math.min(i, e.hour), n = Math.max(i, e.hour);
     this._emit("paint-cells", {
       entityId: e.entityId,
-      hours: st.slice(n, r + 1)
+      hours: U.slice(r, n + 1)
     });
   }
   _onCellClick(e) {
@@ -1628,63 +1711,41 @@ let w = class extends v {
   }
   // Both scrubbers work in minutes with 5-minute steps.
   get _minutes() {
-    return Math.round(this.previewHour * 60 / 5) * 5;
+    return Math.round(this.previewHour * 60 / B) * B;
   }
-  _slider() {
-    return a`<input
-      type="range"
-      min="0"
-      max="1435"
-      step="5"
-      .value=${String(this._minutes)}
-      @input=${(e) => this._emit("scrub", Number(e.target.value) / 60)}
-    />`;
+  _scrubber() {
+    return tt(
+      this._minutes,
+      0,
+      ce,
+      B,
+      (e) => this._emit("scrub", e / 60)
+    );
   }
   // Desktop, while previewing: part of the grid, so the track lines up with
   // the hour columns.
   _scrubRow() {
-    return a`<div class="gridrow scrubrow">
+    return o`<div class="gridrow scrubrow">
       <div class="label">
         <span class="clock">${this._clockLabel}</span>
         <button class="now-btn" @click=${this._jumpToNow} title="Jump to now">now</button>
       </div>
-      <div class="track">${this._slider()}</div>
+      ${this._scrubber()}
     </div>`;
   }
-  // Mobile-only, shown while previewing: a full-width custom slider in the
-  // min–max component's styling — whole hours, no readout (the playhead in
-  // the charts shows the position).
   _scrubBar() {
-    const e = this._minutes;
-    return a`<div class="scrub-bar">
-      <div class="minmax">
-        <div class="minmax-track">
-          <div
-            class="minmax-fill"
-            style="left:0;width:${e / 1435 * 100}%"
-          ></div>
-        </div>
-        <input
-          type="range"
-          min="0"
-          max="1435"
-          step="5"
-          .value=${String(e)}
-          @input=${(t) => this._emit("scrub", Number(t.target.value) / 60)}
-        />
-      </div>
-    </div>`;
+    return o`<div class="scrub-bar">${this._scrubber()}</div>`;
   }
   _jumpToNow() {
-    this._emit("scrub", at());
+    this._emit("scrub", lt());
   }
   _headerRow(e) {
-    return a`<div class="gridrow headrow">
+    return o`<div class="gridrow headrow">
       <div class="label"></div>
       <div class="hours">
-        ${st.map(
-      (t) => a`<div class="hourhead ${t === e ? "now" : ""}">
-            ${Fe(t)}
+        ${U.map(
+      (t) => o`<div class="hourhead ${t === e ? "now" : ""}">
+            ${We(t)}
           </div>`
     )}
       </div>
@@ -1693,29 +1754,27 @@ let w = class extends v {
   /** Row-level playhead line at the currently shown time. */
   _playhead() {
     const e = this.previewHour % 24 / 24 * 100;
-    return a`<div class="playhead" style="left:${e}%"></div>`;
+    return o`<div class="playhead" style="left:${e}%"></div>`;
   }
   _sunRow() {
     const e = this.timeline.sun, t = this.selectedRow === "sun" ? "rowselected" : "";
-    return a`<div class="gridrow sunrow ${t}">
+    return o`<div class="gridrow sunrow ${t}">
       <div
         class="label clickable"
         title="Edit the sun"
         @click=${() => this._emit("select-sun", null)}
       >
-        <span class="text-col">
-          <span class="lname">☀️ Sun</span>
-        </span>
-        ${Kt}
+        <span class="lname">☀️ Sun</span>
+        ${Wt}
       </div>
       <div class="cells">
-        ${st.map(
-      (i) => this._cell(
-        e[i],
+        ${U.map(
+      (s) => this._cell(
+        e[s],
         "readonly",
         !1,
         !1,
-        () => this._onCellClick({ entityId: "sun", hour: i })
+        () => this._onCellClick({ entityId: "sun", hour: s })
       )
     )}
         ${this._playhead()}
@@ -1727,41 +1786,39 @@ let w = class extends v {
   _lightGroups() {
     const e = [];
     for (const t of this.lights) {
-      const i = t.area_name ?? "Other", s = e[e.length - 1];
-      s && s.area === i ? s.lights.push(t) : e.push({ area: i, lights: [t] });
+      const s = t.area_name ?? "Other", i = e[e.length - 1];
+      i && i.area === s ? i.lights.push(t) : e.push({ area: s, lights: [t] });
     }
     return e.length === 1 && e[0].area === "Other" && (e[0].area = "Lights"), e;
   }
   _lightRow(e) {
-    const t = this.timeline.lights[e.entity_id] ?? [], i = this.selectedRow === e.entity_id ? "rowselected" : "", s = this.tool === "draw" && !ae(e, this.brush), n = s ? this.brush ? "This light doesn't support RGB colours" : "Pick or set a value first" : null;
-    return a`<div
-      class="gridrow lightrow ${i} ${s ? "blocked" : ""}"
+    const t = this.timeline.lights[e.entity_id] ?? [], s = this.selectedRow === e.entity_id ? "rowselected" : "", i = this.tool === "draw" && !he(e, this.brush), r = i ? this.brush ? "This light doesn't support RGB colours" : "Pick or set a value first" : null;
+    return o`<div
+      class="gridrow lightrow ${s} ${i ? "blocked" : ""}"
     >
       <div
         class="label clickable"
         title="Edit ${e.name}"
         @click=${() => this._emit("select-light", e.entity_id)}
       >
-        <span class="text-col">
-          <span class="lname">${e.name}</span>
-        </span>
-        ${this._statusTag(e.entity_id)} ${Kt}
+        <span class="lname">${e.name}</span>
+        ${this._statusTag(e.entity_id)} ${Wt}
       </div>
       <div
         class="cells"
-        title=${n ?? c}
+        title=${r ?? l}
       >
-        ${st.map((r) => {
-      const o = t[r], h = this.selected?.entityId === e.entity_id && this.selected?.hour === r;
+        ${U.map((n) => {
+      const a = t[n], c = this.selected?.entityId === e.entity_id && this.selected?.hour === n;
       return this._cell(
-        o,
+        a,
         "",
-        !!o?.explicit,
-        h,
-        () => this._onCellClick({ entityId: e.entity_id, hour: r }),
+        !!a?.explicit,
+        c,
+        () => this._onCellClick({ entityId: e.entity_id, hour: n }),
         e,
-        r,
-        s
+        n,
+        i
       );
     })}
         ${this._playhead()}
@@ -1774,28 +1831,28 @@ let w = class extends v {
   // mode isn't. Absent while the first status poll is in flight.
   _statusTag(e) {
     const t = this.status?.lights[e];
-    if (!t) return c;
+    if (!t) return l;
     if (t.state !== "on") {
-      const i = t.state === "off";
-      return a`<span class="tag idle">${i ? "Off" : "Unavailable"}</span>`;
+      const s = t.state === "off";
+      return o`<span class="pill idle">${s ? "Off" : "Unavailable"}</span>`;
     }
-    return t.manual_control ? a`<span class="tag manual">Manual</span>` : a`<span class="tag">Auto</span>`;
+    return t.manual_control ? o`<span class="pill manual">Manual</span>` : o`<span class="pill">Auto</span>`;
   }
-  _cell(e, t, i, s, n, r, o, h = !1) {
-    const l = e ? e.brightness : 0, u = r?.supports_rgb && e && "rgb_color" in e ? e.rgb_color : null, g = e ? le({ color_temp: e.color_temp, rgb_color: u }, !N(r)) : "transparent", d = u ? Y(u) : `${e?.color_temp} K`, m = [
+  _cell(e, t, s, i, r, n, a, c = !1) {
+    const h = e ? e.brightness : 0, p = n?.supports_rgb && e && "rgb_color" in e ? e.rgb_color : null, g = e ? de({ color_temp: e.color_temp, rgb_color: p }, !j(n)) : "transparent", d = p ? ut(p) : `${e?.color_temp} K`, v = [
       "cell",
       t,
-      i ? "explicit" : "",
-      s ? "selected" : ""
+      s ? "explicit" : "",
+      i ? "selected" : ""
     ].join(" ");
-    return a`<div
-      class=${m}
-      data-entity=${r?.entity_id ?? c}
-      data-hour=${o ?? c}
-      @click=${n}
-      title=${e && !h ? `${e.brightness}% · ${d}` : c}
+    return o`<div
+      class=${v}
+      data-entity=${n?.entity_id ?? l}
+      data-hour=${a ?? l}
+      @click=${r}
+      title=${e && !c ? `${e.brightness}% · ${d}` : l}
     >
-      <div class="fill" style="height:${l}%;background:${g}"></div>
+      <div class="fill" style="height:${h}%;background:${g}"></div>
     </div>`;
   }
   _emit(e, t) {
@@ -1806,27 +1863,30 @@ let w = class extends v {
 };
 w.styles = [
   I,
-  oe,
-  y`
+  ge,
+  x`
       :host {
         display: block;
         height: 100%;
+        min-height: 0;
       }
-      /* As tall as its rows, until the window runs out: then they scroll. */
       .card {
         display: flex;
         flex-direction: column;
         max-height: 100%;
-        margin-bottom: 0;
+        margin: 0;
         padding: 0;
         overflow: hidden;
       }
       .scroll {
         min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
+        overflow: hidden auto;
         overscroll-behavior: contain;
-        padding-bottom: 16px;
+        padding-bottom: var(--space-xl);
+      }
+      .scroll.locked {
+        overflow: hidden;
+        touch-action: none;
       }
       slot[name="footer"]::slotted(*) {
         flex: none;
@@ -1834,153 +1894,75 @@ w.styles = [
       .rows {
         display: flex;
         flex-direction: column;
-        gap: 1px;
-        padding: 0 18px;
+        gap: var(--hairline);
+        padding: 0 var(--inset);
       }
       .gridrow {
         display: grid;
-        /* Wide enough that the state tags don't eat into the light name. */
-        grid-template-columns: 230px 1fr;
-        gap: 1px;
+        grid-template-columns: var(--label-width) minmax(0, 1fr);
+        gap: var(--hairline);
         align-items: center;
+      }
+      .lightrow + .lightrow {
+        margin-top: var(--space-sm);
       }
       .section-row {
-        padding-bottom: 5px;
-        border-bottom: 1px solid var(--border);
+        margin: var(--space-3xl) 0 var(--space-md);
+        padding-bottom: var(--space-sm);
+        border-bottom: var(--line);
       }
-      /* Rooms sit further apart than the lights within them. */
-      @media (min-width: 961px) {
-        .lightrow + .lightrow {
-          margin-top: 6px;
-        }
-        .section-row {
-          margin: 20px 0 9px;
-        }
-      }
-      /* Thin light playhead at the currently shown time. */
-      .cells .playhead {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 1px;
-        background: var(--accent);
-        opacity: 0.55;
-        z-index: 4;
-        pointer-events: none;
-      }
-      .hours {
-        display: grid;
-        grid-template-columns: repeat(24, 1fr);
-        gap: 1px;
-      }
-      /* Above the rows' playheads (z-index 4). */
       .timehead {
         position: sticky;
-        /* Overlaps by a pixel so subpixel scrolling can't show rows above it. */
-        top: -1px;
-        z-index: 6;
-        padding: 14px 0 4px;
+        /* Hides rows peeking through at fractional scroll positions. */
+        top: calc(-1 * var(--hairline));
+        z-index: 1;
+        padding: var(--space-lg) 0 var(--space-xs);
         background: var(--surface);
       }
-      .label {
-        z-index: 3;
-        align-self: stretch;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 0.82rem;
-        font-weight: 500;
-        color: var(--text);
-        white-space: nowrap;
-        overflow: hidden;
-        padding-right: 4px;
-      }
-      .label .text-col {
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      .label .lname {
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .label svg {
-        width: 12px;
-        height: 12px;
-        flex: none;
-        opacity: 0.4;
-      }
-      /* Live state beside the name — the same pill the Status sheet uses for
-         Automatic/Manual. line-height 1.5 with 1px vertical padding keeps it
-         inside the row's existing line box, so it can't change a row's
-         height. */
-      .tag {
-        flex: none;
-        /* No vertical padding: the pill has to stay shorter than the name's
-           own line box, or it grows the row (it is its own line on mobile). */
-        padding: 0 8px;
-        border-radius: 999px;
-        background: var(--accent-soft);
-        color: var(--accent-strong);
-        font-size: 0.62rem;
-        font-weight: 700;
-        line-height: 1.5;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-      .tag.manual {
-        background: var(--danger);
-        color: var(--surface);
-      }
-      /* Off/unavailable: the light isn't being driven, so keep it quiet. */
-      .tag.idle {
-        background: transparent;
-        color: var(--text-soft);
-        box-shadow: inset 0 0 0 1px var(--border);
-      }
-      .label.clickable:hover svg {
-        opacity: 0.9;
-      }
-      .label.clickable {
-        cursor: pointer;
-      }
-      .sunrow .label {
-        color: var(--accent-strong);
-      }
-      .gridrow.rowselected .label {
-        color: var(--accent-strong);
-      }
-      /* Matches the form section headings (.section in baseStyles). */
-      .label.section-label {
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--text);
-        padding-top: 8px;
-      }
       .hourhead {
-        font-size: 0.7rem;
+        overflow: hidden;
+        font-size: var(--font-xs);
         text-align: center;
         color: var(--text-soft);
       }
       .hourhead.now {
         color: var(--accent-strong);
-        font-weight: 700;
+        font-weight: bold;
       }
-      .scrubrow .track {
-        grid-column: 2 / -1;
+      .label {
         display: flex;
         align-items: center;
+        gap: var(--space-xs);
+        min-width: 0;
+        padding-right: var(--space-xs);
+        font-size: var(--font-sm);
+        font-weight: var(--weight-medium);
+        white-space: nowrap;
       }
-      .scrubrow input[type="range"] {
-        width: 100%;
+      .label.clickable {
+        cursor: pointer;
+      }
+      .label svg {
+        flex: none;
+        width: var(--icon-xs);
+        height: var(--icon-xs);
+        opacity: var(--faded);
+      }
+      .label.clickable:hover svg {
+        opacity: 1;
+      }
+      .sunrow .label,
+      .rowselected .label {
+        color: var(--accent-strong);
+      }
+      .lname {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .clock {
         font-variant-numeric: tabular-nums;
-        font-weight: 700;
+        font-weight: bold;
         color: var(--accent-strong);
       }
       .now-btn {
@@ -1988,40 +1970,42 @@ w.styles = [
         border: none;
         padding: 0;
         margin-left: auto;
-        font-size: 0.7rem;
+        font-size: var(--font-xs);
         color: var(--text-soft);
         cursor: pointer;
-        text-transform: lowercase;
       }
       .now-btn:hover {
         color: var(--accent-strong);
       }
-      .cell {
-        height: 30px;
-        cursor: pointer;
+      .playhead {
+        position: absolute;
+        inset-block: 0;
+        width: var(--hairline);
+        background: var(--accent);
+        opacity: var(--faded);
+        pointer-events: none;
       }
-      @media (max-width: 960px) {
-        .cell {
-          height: 52px;
-        }
+      .cell {
+        height: var(--chart-height);
+        cursor: pointer;
       }
       .cell.readonly {
         cursor: default;
       }
       .cell.selected {
-        border: 2px var(--accent-strong) solid;
+        border: var(--stroke) solid var(--accent-strong);
       }
       .tooling .cell {
         cursor: crosshair;
-        user-select: none;
         -webkit-user-select: none;
+        user-select: none;
       }
       .painting .cells {
         touch-action: pan-y;
       }
       .painting .sunrow .cells,
       .blocked .cells {
-        opacity: 0.35;
+        opacity: var(--faded);
       }
       .painting .sunrow .cell,
       .blocked .cell {
@@ -2033,201 +2017,126 @@ w.styles = [
           background: var(--accent-soft);
         }
       }
-      /* Preview-only scrub bar above the grid on small screens. */
       .scrub-bar {
         display: none;
       }
-      @media (max-width: 960px) {
-        :host {
-          min-height: 0;
-        }
-        /* Edge to edge: the grid fits the width (no horizontal scrolling). */
+      @media ${G} {
         .card {
           height: 100%;
         }
-        .scrub-bar {
-          display: block;
-          padding: 10px 14px 6px;
-          flex: none;
-        }
-        .scrubrow {
-          display: none;
-        }
         .scroll {
           flex: 1;
-          -webkit-overflow-scrolling: touch;
         }
-        /* The scrollview is edge to edge (indicator at the screen edge);
-           the content re-applies the gutter. */
-        .rows {
-          padding: 0 12px;
+        .scrub-bar {
+          display: block;
+          flex: none;
+          padding: var(--space-md) var(--inset) var(--space-xs);
         }
-        .scroll.locked {
-          overflow: hidden;
-          touch-action: none;
-        }
-        /* Stacked rows: the name spans the full width and the 24 cells sit
-           underneath, edge to edge. minmax(0, 1fr) so the cells can shrink
-           below the hour digits' width. */
-        .gridrow {
-          grid-template-columns: minmax(0, 1fr);
-          margin-bottom: 6px;
-        }
-        .cells,
-        .hours {
-          grid-template-columns: repeat(24, minmax(0, 1fr));
-        }
-        .gridrow .label {
-          font-size: 0.8rem;
-          padding: 4px 0 2px;
-          margin-bottom: 3px;
-        }
-        .gridrow .label.section-label {
-          padding-top: 22px;
-        }
-        /* Keep the room heading tight to the first light under it. */
-        .section-row {
-          margin-bottom: 4px;
-        }
-        .section-row .label {
-          margin-bottom: 0;
-          padding-bottom: 0;
-        }
+        .scrubrow,
         .headrow .label {
           display: none;
         }
-        .headrow {
-          margin-bottom: 0;
-          padding-bottom: 4px;
+        .timehead {
+          padding: var(--hairline) 0 var(--space-xs);
+          background: var(--bg);
         }
         .hourhead {
-          font-size: 0.55rem;
-          overflow: hidden;
+          font-size: var(--font-2xs);
         }
-        .timehead {
-          padding: 1px 0 0;
-          background: var(--bg);
+        .gridrow {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .lightrow + .lightrow {
+          margin-top: var(--space-md);
+        }
+        .section-row {
+          margin-bottom: var(--space-xs);
+        }
+        .label {
+          padding: var(--space-xs) 0;
         }
       }
     `
 ];
 k([
-  p({ attribute: !1 })
+  u({ attribute: !1 })
 ], w.prototype, "lights", 2);
 k([
-  p({ attribute: !1 })
+  u({ attribute: !1 })
 ], w.prototype, "timeline", 2);
 k([
-  p({ attribute: !1 })
+  u({ attribute: !1 })
 ], w.prototype, "status", 2);
 k([
-  p({ attribute: !1 })
+  u({ attribute: !1 })
 ], w.prototype, "selected", 2);
 k([
-  p({ attribute: !1 })
+  u({ attribute: !1 })
 ], w.prototype, "selectedRow", 2);
 k([
-  p({ type: Number })
+  u({ type: Number })
 ], w.prototype, "previewHour", 2);
 k([
-  p({ type: Boolean })
+  u({ type: Boolean })
 ], w.prototype, "scrollLocked", 2);
 k([
-  p({ type: Boolean })
+  u({ type: Boolean })
 ], w.prototype, "previewActive", 2);
 k([
-  p({ attribute: !1 })
+  u({ attribute: !1 })
 ], w.prototype, "tool", 2);
 k([
-  p({ attribute: !1 })
+  u({ attribute: !1 })
 ], w.prototype, "brush", 2);
 w = k([
-  L("sundial-timeline-grid")
+  C("sundial-timeline-grid")
 ], w);
-var ni = Object.defineProperty, ri = Object.getOwnPropertyDescriptor, et = (e, t, i, s) => {
-  for (var n = s > 1 ? void 0 : s ? ri(t, i) : t, r = e.length - 1, o; r >= 0; r--)
-    (o = e[r]) && (n = (s ? o(t, i, n) : o(n)) || n);
-  return s && n && ni(t, i, n), n;
+var us = Object.defineProperty, ps = Object.getOwnPropertyDescriptor, it = (e, t, s, i) => {
+  for (var r = i > 1 ? void 0 : i ? ps(t, s) : t, n = e.length - 1, a; n >= 0; n--)
+    (a = e[n]) && (r = (i ? a(t, s, r) : a(r)) || r);
+  return i && r && us(t, s, r), r;
 };
-const oi = [
-  { id: "select", label: "Select", title: "Select an hour to edit it", icon: Ze },
-  { id: "pick", label: "Pick", title: "Pick a value from the timeline", icon: We },
-  { id: "draw", label: "Draw", title: "Draw the value on the timeline", icon: de },
-  { id: "erase", label: "Erase", title: "Return hours to automatic", icon: Je }
-];
-let R = class extends v {
+const gs = [
+  { id: "select", label: "Select", title: "Select an hour to edit it", icon: ss },
+  { id: "pick", label: "Pick", title: "Pick a value from the timeline", icon: is },
+  { id: "draw", label: "Draw", title: "Draw the value on the timeline", icon: me },
+  { id: "erase", label: "Erase", title: "Return hours to automatic", icon: rs }
+], vs = 480;
+let H = class extends $ {
   constructor() {
     super(...arguments), this.tool = "select", this.brush = null, this.color = !0, this.rgb = !0;
   }
   render() {
-    return a`
-      <div class="tools">${oi.map((e) => this._toolButton(e))}</div>
+    return o`
+      <div class="tools">${gs.map((e) => this._toolButton(e))}</div>
       ${this.tool === "draw" ? this._renderBrush() : this._renderLegend()}
     `;
   }
   _renderLegend() {
-    return a`<div class="legend">
+    return o`<div class="legend">
       <span><i class="overridden"></i>Overridden</span>
       <span><i class="selected"></i>Selected</span>
     </div>`;
   }
-  // One control for the value to draw: swatch (and RGB picker) plus sliders.
   _renderBrush() {
-    const { brightness: e, color_temp: t, rgb_color: i } = this.brush ?? xt, s = i ? Y(i) : null, n = this.brush ? "" : "unused";
-    return a`<div class="brush">
-      <label class="slide ${n}">
-        ${this._sliderHead("Brightness", `${e}%`)}
-        ${pt(e, 0, 100, 1, (r) => this._patch({ brightness: r }))}
-      </label>
-      ${this.color ? a`<label class="slide ${s ? "unused" : n}">
-            ${this._sliderHead(s ? "RGB" : "Color temp", s ?? `${t} K`)}
-            ${pt(
-      t,
-      A,
-      S,
-      50,
-      (r) => this._patch({ color_temp: r, rgb_color: null }),
-      dt(A, S)
+    return o`<div class="brush">
+      ${be(
+      this.brush,
+      { color: this.color, rgb: this.rgb },
+      (e) => this._emit("brush-change", e)
     )}
-          </label>` : c}
-      ${this._renderSwatch(e, s ?? _t(t), s)}
     </div>`;
   }
-  _sliderHead(e, t) {
-    return a`<span class="field-head">
-      <span>${e}</span><b>${this.brush ? t : "–"}</b>
-    </span>`;
-  }
-  _renderSwatch(e, t, i) {
-    const s = this.brush ? a`<div class="chip">
-          <i style="height:${e}%;background:${t}"></i>
-        </div>` : a`<div class="chip unset"></div>`;
-    return this.rgb ? a`<label class="swatch picker" title="Pick an RGB colour">
-      ${s}
-      <input
-        type="color"
-        aria-label="RGB colour"
-        .value=${i ?? Y(yt)}
-        @click=${() => {
-      i || this._patch({ rgb_color: yt });
-    }}
-        @input=${(n) => this._patch({ rgb_color: he(n.target.value) })}
-      />
-    </label>` : a`<div class="swatch">${s}</div>`;
-  }
-  _patch(e) {
-    this._emit("brush-change", e);
-  }
-  _toolButton({ id: e, label: t, title: i, icon: s }) {
-    const n = this.tool === e;
-    return a`<button
-      class="icon-btn ${n ? "active" : ""}"
-      title=${i}
+  _toolButton({ id: e, label: t, title: s, icon: i }) {
+    const r = this.tool === e;
+    return o`<button
+      class="icon-btn ${r ? "active" : ""}"
+      title=${s}
       aria-label=${t}
-      aria-pressed=${n}
+      aria-pressed=${r}
       @click=${() => this._emit("tool-change", e)}
     >
-      ${s}
+      ${i}
     </button>`;
   }
   _emit(e, t) {
@@ -2236,160 +2145,111 @@ let R = class extends v {
     );
   }
 };
-R.styles = [
+H.styles = [
   I,
-  y`
+  ve,
+  x`
       :host {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 10px 24px;
-        padding: 10px 18px;
+        gap: var(--space-md) var(--space-2xl);
+        padding: var(--space-md) var(--inset);
         container-type: inline-size;
-        border-top: 1px solid var(--border);
-        border-radius: 0 0 var(--radius) var(--radius);
+        border-top: var(--line);
         background: var(--surface);
       }
       .tools {
         display: flex;
-        gap: 6px;
+        gap: var(--space-sm);
       }
       .brush {
         flex: 1;
         display: flex;
         align-items: center;
-        gap: 14px;
-        max-width: 420px;
+        gap: var(--space-lg);
+        max-width: var(--brush-width);
         margin-left: auto;
       }
-      .brush > .slide {
+      .brush .field {
         flex: 1;
+        gap: 0;
         min-width: 0;
-        font-size: 0.68rem;
+        font-size: var(--font-xs);
         line-height: 1;
-        color: var(--text-soft);
-      }
-      .brush .minmax {
-        margin-bottom: -4px;
       }
       .brush .minmax input[type="range"] {
         pointer-events: auto;
         cursor: pointer;
       }
-      .brush .unused .minmax {
-        opacity: 0.45;
-      }
-      .swatch {
-        position: relative;
-        flex: none;
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-      }
-      /* The rainbow ring marks the swatch as an RGB picker. */
-      .swatch.picker {
-        padding: 2px;
-        background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
-      }
-      .swatch.picker:focus-within {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-      }
-      .swatch input {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-        cursor: pointer;
-      }
-      /* A miniature timeline cell: colour as the fill, brightness its height. */
-      .chip {
-        display: flex;
-        align-items: flex-end;
-        height: 100%;
-        border: 2px solid var(--surface);
-        border-radius: 8px;
-        overflow: hidden;
-        background: var(--border);
-      }
-      .chip.unset {
-        background: var(--surface);
-      }
-      .chip i {
-        width: 100%;
-      }
       .legend {
         display: flex;
-        gap: 16px;
+        gap: var(--space-xl);
         margin-left: auto;
-        font-size: 0.75rem;
+        font-size: var(--font-xs);
         color: var(--text-soft);
       }
       .legend span {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--space-sm);
       }
       .legend i {
-        width: 12px;
-        height: 12px;
-        border-radius: 2px;
+        width: var(--space-lg);
+        height: var(--space-lg);
+        border-radius: var(--radius-sm);
       }
       .legend .overridden {
         background: var(--border);
       }
       .legend .selected {
-        border: 2px solid var(--accent-strong);
+        border: var(--stroke) solid var(--accent-strong);
       }
-      /* Too narrow for one row: the brush gets its own. */
-      @container (max-width: 480px) {
+      @container (max-width: ${vs}px) {
         .brush {
           order: -1;
           flex: 1 0 100%;
           max-width: none;
         }
       }
-      @media (max-width: 960px) {
+      @media ${G} {
         :host {
-          gap: 6px;
-          border-radius: 0;
-          padding: 8px 12px calc(8px + var(--safe-bottom));
+          padding-bottom: calc(var(--space-md) + var(--safe-bottom));
         }
       }
     `
 ];
-et([
-  p({ attribute: !1 })
-], R.prototype, "tool", 2);
-et([
-  p({ attribute: !1 })
-], R.prototype, "brush", 2);
-et([
-  p({ type: Boolean })
-], R.prototype, "color", 2);
-et([
-  p({ type: Boolean })
-], R.prototype, "rgb", 2);
-R = et([
-  L("sundial-edit-toolbar")
-], R);
-var ai = Object.defineProperty, li = Object.getOwnPropertyDescriptor, Tt = (e, t, i, s) => {
-  for (var n = s > 1 ? void 0 : s ? li(t, i) : t, r = e.length - 1, o; r >= 0; r--)
-    (o = e[r]) && (n = (s ? o(t, i, n) : o(n)) || n);
-  return s && n && ai(t, i, n), n;
+it([
+  u({ attribute: !1 })
+], H.prototype, "tool", 2);
+it([
+  u({ attribute: !1 })
+], H.prototype, "brush", 2);
+it([
+  u({ type: Boolean })
+], H.prototype, "color", 2);
+it([
+  u({ type: Boolean })
+], H.prototype, "rgb", 2);
+H = it([
+  C("sundial-edit-toolbar")
+], H);
+var ms = Object.defineProperty, _s = Object.getOwnPropertyDescriptor, Tt = (e, t, s, i) => {
+  for (var r = i > 1 ? void 0 : i ? _s(t, s) : t, n = e.length - 1, a; n >= 0; n--)
+    (a = e[n]) && (r = (i ? a(t, s, r) : a(r)) || r);
+  return i && r && ms(t, s, r), r;
 };
-let Q = class extends v {
+let et = class extends $ {
   constructor() {
     super(...arguments), this.cells = [], this.colorless = !1;
   }
   render() {
-    return a`<div class="cells">
+    return o`<div class="cells">
       ${this.cells.map(
-      (e) => a`<div class="cell ${e.explicit ? "explicit" : ""}">
+      (e) => o`<div class="cell ${e.explicit ? "explicit" : ""}">
           <div
             class="fill"
-            style="height:${e.brightness}%;background:${le(
+            style="height:${e.brightness}%;background:${de(
         e,
         this.colorless
       )}"
@@ -2399,42 +2259,41 @@ let Q = class extends v {
     </div>`;
   }
 };
-Q.styles = [
-  oe,
-  y`
+et.styles = [
+  ge,
+  x`
       :host {
         display: block;
       }
-      .cells {
-        height: 42px;
-        overflow: hidden;
+      .cell {
+        height: var(--control-lg);
       }
     `
 ];
 Tt([
-  p({ attribute: !1 })
-], Q.prototype, "cells", 2);
+  u({ attribute: !1 })
+], et.prototype, "cells", 2);
 Tt([
-  p({ type: Boolean })
-], Q.prototype, "colorless", 2);
-Q = Tt([
-  L("sundial-row-preview")
-], Q);
-var ci = Object.defineProperty, hi = Object.getOwnPropertyDescriptor, ge = (e, t, i, s) => {
-  for (var n = s > 1 ? void 0 : s ? hi(t, i) : t, r = e.length - 1, o; r >= 0; r--)
-    (o = e[r]) && (n = (s ? o(t, i, n) : o(n)) || n);
-  return s && n && ci(t, i, n), n;
+  u({ type: Boolean })
+], et.prototype, "colorless", 2);
+et = Tt([
+  C("sundial-row-preview")
+], et);
+var fs = Object.defineProperty, bs = Object.getOwnPropertyDescriptor, $e = (e, t, s, i) => {
+  for (var r = i > 1 ? void 0 : i ? bs(t, s) : t, n = e.length - 1, a; n >= 0; n--)
+    (a = e[n]) && (r = (i ? a(t, s, r) : a(r)) || r);
+  return i && r && fs(t, s, r), r;
 };
-const nt = 4 * 3600, Qt = 4 * 3600;
-let gt = class extends v {
+const nt = 4 * 3600, ee = 4 * 3600;
+let gt = class extends $ {
   render() {
     const e = this.sun;
-    return a`
-      ${x(
+    return o`
+      ${y(
       "Brightness",
       "The sun drives every light's fallback: empty timeline cells follow it, scaled into each light's own range."
     )}
-      ${ut(
+      ${pt(
       "Range",
       "%",
       e.min_brightness,
@@ -2442,49 +2301,49 @@ let gt = class extends v {
       0,
       100,
       1,
-      (t, i) => this._patch({ min_brightness: t, max_brightness: i })
+      (t, s) => this._patch({ min_brightness: t, max_brightness: s })
     )}
-      ${e.min_brightness <= 0 ? a`<p class="warn">
+      ${e.min_brightness <= 0 ? o`<p class="warn">
             At 0% lights following the sun can turn off at night, and Sundial
             won't turn them back on automatically.
-          </p>` : c}
-      ${x("Color temperature")}
-      ${ut(
+          </p>` : l}
+      ${y("Color temperature")}
+      ${pt(
       "Range",
       " K",
       e.min_color_temp,
       e.max_color_temp,
-      A,
-      S,
+      T,
+      O,
       50,
-      (t, i) => this._patch({ min_color_temp: t, max_color_temp: i }),
-      dt(A, S)
+      (t, s) => this._patch({ min_color_temp: t, max_color_temp: s }),
+      Pt(T, O)
     )}
-      ${x(
+      ${y(
       "Sunrise & sunset",
       "Fixed times override the location-based calculation; offsets shift the calculated moment."
     )}
       <div class="pair">
-        ${Xt(
+        ${Qt(
       "Fixed sunrise",
       e.sunrise_time,
       (t) => this._patch({ sunrise_time: t })
     )}
-        ${Xt(
+        ${Qt(
       "Fixed sunset",
       e.sunset_time,
       (t) => this._patch({ sunset_time: t })
     )}
       </div>
       <div class="pair">
-        ${G(
+        ${W(
       "Sunrise offset",
       e.sunrise_offset,
       Math.min(-nt, e.sunrise_offset),
       Math.max(nt, e.sunrise_offset),
       (t) => this._patch({ sunrise_offset: t })
     )}
-        ${G(
+        ${W(
       "Sunset offset",
       e.sunset_offset,
       Math.min(-nt, e.sunset_offset),
@@ -2492,23 +2351,23 @@ let gt = class extends v {
       (t) => this._patch({ sunset_offset: t })
     )}
       </div>
-      ${x(
+      ${y(
       "Ramp",
       "Width of the smooth brightness ramp around sunrise and sunset: the dark side eases in from night, the light side out into full day."
     )}
       <div class="pair">
-        ${G(
+        ${W(
       "Dark side",
       e.ramp_dark,
       0,
-      Math.max(Qt, e.ramp_dark),
+      Math.max(ee, e.ramp_dark),
       (t) => this._patch({ ramp_dark: t })
     )}
-        ${G(
+        ${W(
       "Light side",
       e.ramp_light,
       0,
-      Math.max(Qt, e.ramp_light),
+      Math.max(ee, e.ramp_light),
       (t) => this._patch({ ramp_light: t })
     )}
       </div>
@@ -2525,18 +2384,18 @@ let gt = class extends v {
   }
 };
 gt.styles = I;
-ge([
-  p({ attribute: !1 })
+$e([
+  u({ attribute: !1 })
 ], gt.prototype, "sun", 2);
-gt = ge([
-  L("sundial-sun-config")
+gt = $e([
+  C("sundial-sun-config")
 ], gt);
-var di = Object.defineProperty, pi = Object.getOwnPropertyDescriptor, vt = (e, t, i, s) => {
-  for (var n = s > 1 ? void 0 : s ? pi(t, i) : t, r = e.length - 1, o; r >= 0; r--)
-    (o = e[r]) && (n = (s ? o(t, i, n) : o(n)) || n);
-  return s && n && di(t, i, n), n;
+var $s = Object.defineProperty, ws = Object.getOwnPropertyDescriptor, bt = (e, t, s, i) => {
+  for (var r = i > 1 ? void 0 : i ? ws(t, s) : t, n = e.length - 1, a; n >= 0; n--)
+    (a = e[n]) && (r = (i ? a(t, s, r) : a(r)) || r);
+  return i && r && $s(t, s, r), r;
 };
-let V = class extends v {
+let q = class extends $ {
   /** Run an API mutation and bubble the resulting config (or error) up. */
   async run(e) {
     try {
@@ -2555,7 +2414,7 @@ let V = class extends v {
   _error(e) {
     this.dispatchEvent(
       new CustomEvent("panel-error", {
-        detail: ht(e),
+        detail: dt(e),
         bubbles: !0,
         composed: !0
       })
@@ -2565,106 +2424,106 @@ let V = class extends v {
     try {
       const e = await this.api.exportConfig(), t = new Blob([JSON.stringify(e, null, 2)], {
         type: "application/json"
-      }), i = URL.createObjectURL(t), s = document.createElement("a");
-      s.href = i, s.download = "sundial-config.json", s.click(), URL.revokeObjectURL(i);
+      }), s = URL.createObjectURL(t), i = document.createElement("a");
+      i.href = s, i.download = "sundial-config.json", i.click(), URL.revokeObjectURL(s);
     } catch (e) {
       this._error(e);
     }
   }
   async _onImportFile(e) {
-    const t = e.target, i = t.files?.[0];
-    if (t.value = "", !!i)
+    const t = e.target, s = t.files?.[0];
+    if (t.value = "", !!s)
       try {
-        const s = JSON.parse(await i.text());
-        await this.run(this.api.importConfig(s));
-      } catch (s) {
-        this._error(s);
+        const i = JSON.parse(await s.text());
+        await this.run(this.api.importConfig(i));
+      } catch (i) {
+        this._error(i);
       }
   }
   render() {
-    const e = this.config.settings, t = (i) => void this.run(this.api.updateSettings(i));
-    return a`
-      ${x("Adaptation")}
+    const e = this.config.settings, t = (s) => void this.run(this.api.updateSettings(s));
+    return o`
+      ${y("Adaptation")}
       <div class="grid">
-        ${Z(
+        ${wt(
       "Interval",
       e.interval,
       10,
       300,
       5,
       " s",
-      (i) => t({ interval: i })
+      (s) => t({ interval: s })
     )}
-        ${Z(
+        ${wt(
       "Transition",
       e.transition,
       0,
       300,
       1,
       " s",
-      (i) => t({ transition: i })
+      (s) => t({ transition: s })
     )}
-        ${Z(
+        ${wt(
       "Turn-on transition",
       e.initial_transition,
       0,
       300,
       1,
       " s",
-      (i) => t({ initial_transition: i })
+      (s) => t({ initial_transition: s })
     )}
       </div>
-      ${x(
+      ${y(
       "Manual control",
       "When a light is changed by hand, Sundial pauses for it. Auto-reset hands control back after this many seconds (0 = never)."
     )}
       <div class="actions">
-        ${ue(
+        ${fe(
       "Pause when controlled manually",
       e.take_over_control,
-      (i) => t({ take_over_control: i })
+      (s) => t({ take_over_control: s })
     )}
       </div>
       <div class="grid">
-        ${G(
+        ${W(
       "Auto-reset override",
       e.autoreset_control,
       0,
       3600,
-      (i) => t({ autoreset_control: i }),
+      (s) => t({ autoreset_control: s }),
       "Never"
     )}
       </div>
-      ${x(
+      ${y(
       "Light commands",
       "Gap between the two turn-on calls for lights that get brightness and colour sent separately (e.g. IKEA)."
     )}
       <div class="grid">
-        ${ti(
+        ${ls(
       "Split-command delay (ms)",
       e.send_split_delay,
-      (i) => t({ send_split_delay: i })
+      (s) => t({ send_split_delay: s })
     )}
       </div>
-      ${x(
+      ${y(
       "Location",
       "Coordinates used to calculate sunrise and sunset. Leave blank to use your home's location."
     )}
       <div class="pair">
-        ${Jt(
+        ${Yt(
       "Latitude",
       e.sun_latitude,
       this.config.home_latitude.toFixed(4),
-      (i) => t({ sun_latitude: i })
+      (s) => t({ sun_latitude: s })
     )}
-        ${Jt(
+        ${Yt(
       "Longitude",
       e.sun_longitude,
       this.config.home_longitude.toFixed(4),
-      (i) => t({ sun_longitude: i })
+      (s) => t({ sun_longitude: s })
     )}
       </div>
-      ${x(
+      ${y(
       "Backup",
       "Download the full configuration — every schema plus these settings — as a JSON file, or restore a previous export."
     )}
@@ -2686,41 +2545,40 @@ let V = class extends v {
     `;
   }
 };
-V.styles = [
+q.styles = [
   I,
-  y`
+  x`
       .about {
-        margin: 28px 0 2px;
+        margin: var(--space-3xl) 0 0;
         text-align: center;
-        font-size: 0.72rem;
+        font-size: var(--font-xs);
         color: var(--text-soft);
-        opacity: 0.8;
       }
     `
 ];
-vt([
-  p({ attribute: !1 })
-], V.prototype, "config", 2);
-vt([
-  p({ attribute: !1 })
-], V.prototype, "api", 2);
-vt([
+bt([
+  u({ attribute: !1 })
+], q.prototype, "config", 2);
+bt([
+  u({ attribute: !1 })
+], q.prototype, "api", 2);
+bt([
   Et("input[type=file]")
-], V.prototype, "_fileInput", 2);
-V = vt([
-  L("sundial-settings-tab")
-], V);
-var ui = Object.defineProperty, gi = Object.getOwnPropertyDescriptor, q = (e, t, i, s) => {
-  for (var n = s > 1 ? void 0 : s ? gi(t, i) : t, r = e.length - 1, o; r >= 0; r--)
-    (o = e[r]) && (n = (s ? o(t, i, n) : o(n)) || n);
-  return s && n && ui(t, i, n), n;
+], q.prototype, "_fileInput", 2);
+q = bt([
+  C("sundial-settings-tab")
+], q);
+var ys = Object.defineProperty, xs = Object.getOwnPropertyDescriptor, K = (e, t, s, i) => {
+  for (var r = i > 1 ? void 0 : i ? xs(t, s) : t, n = e.length - 1, a; n >= 0; n--)
+    (a = e[n]) && (r = (i ? a(t, s, r) : a(r)) || r);
+  return i && r && ys(t, s, r), r;
 };
-const mi = {
+const ks = {
   explicit_turn_on: "Adjusted manually",
   diverged: "Adjusted somewhere else",
   turned_on_while_scheduled_off: "Switched on outside its schedule",
   service: "Set to manual by an automation"
-}, fi = {
+}, As = {
   applied: "Updated because of schedule",
   turned_off: "Turned off because of schedule",
   skipped_disabled: "Idle — Sundial is disabled",
@@ -2729,25 +2587,25 @@ const mi = {
   skipped_light_off: "Idle — Light is off",
   skipped_no_state: "Idle — Light not found"
 };
-function rt(e, t) {
+function at(e, t) {
   if (!e) return "—";
-  const i = Math.round((new Date(e).getTime() - t) / 1e3), s = Math.abs(i), n = s < 60 ? `${s}s` : ce(s);
-  return s < 5 ? "just now" : i < 0 ? `${n} ago` : `in ${n}`;
+  const s = Math.round((new Date(e).getTime() - t) / 1e3), i = Math.abs(s), r = i < 60 ? `${i}s` : ue(i);
+  return i < 5 ? "just now" : s < 0 ? `${r} ago` : `in ${r}`;
 }
-function te(e) {
+function se(e) {
   return e ? new Date(e).toLocaleTimeString(void 0, {
     hour: "2-digit",
     minute: "2-digit"
   }) : "—";
 }
-function $t(e) {
+function yt(e) {
   if (!e) return "—";
   const t = [];
   if (e.brightness_pct !== null && t.push(`${e.brightness_pct}%`), e.color_temp_kelvin !== null && t.push(`${e.color_temp_kelvin} K`), e.rgb_color && t.push(`rgb(${e.rgb_color.join(", ")})`), !t.length) return "—";
-  const i = e.rgb_color ? Y(e.rgb_color) : e.color_temp_kelvin !== null ? _t(e.color_temp_kelvin) : null;
-  return a`${i ? a`<i class="chip" style="background:${i}"></i>` : c}${t.join(" · ")}`;
+  const s = e.rgb_color ? ut(e.rgb_color) : e.color_temp_kelvin !== null ? _t(e.color_temp_kelvin) : null;
+  return o`${s ? o`<i class="chip" style="background:${s}"></i>` : l}${t.join(" · ")}`;
 }
-let T = class extends v {
+let M = class extends $ {
   constructor() {
     super(...arguments), this.status = null, this.entityId = null, this.open = !1, this._busy = !1, this._onToggle = (e) => {
       const t = e.target.open;
@@ -2761,63 +2619,63 @@ let T = class extends v {
     };
   }
   render() {
-    return a`<details
+    return o`<details
       class="section"
       ?open=${this.open}
       @toggle=${this._onToggle}
     >
-      <summary>Status ${Xe}</summary>
-      ${this.status ? this.entityId ? this._renderLight(this.entityId) : this._renderSun() : a`<p class="muted sub">Loading…</p>`}
+      <summary class="heading">Status ${ns}</summary>
+      ${this.status ? this.entityId ? this._renderLight(this.entityId) : this._renderSun() : o`<p class="muted sub">Loading…</p>`}
     </details>`;
   }
   _row(e, t) {
-    return a`<div class="row"><span>${e}</span><b>${t}</b></div>`;
+    return o`<div class="row"><span>${e}</span><b>${t}</b></div>`;
   }
   _renderLight(e) {
-    const t = this.status, i = t.lights[e];
-    if (!i)
-      return a`<p class="muted sub">
+    const t = this.status, s = t.lights[e];
+    if (!s)
+      return o`<p class="muted sub">
         Not controlled by Sundial — add it in the integration's options.
       </p>`;
-    const s = new Date(t.now).getTime(), n = i.state === "on", r = i.target?.rgb_color ? { ...i.target, color_temp_kelvin: null } : i.target;
-    return a`
+    const i = new Date(t.now).getTime(), r = s.state === "on", n = s.target?.rgb_color ? { ...s.target, color_temp_kelvin: null } : s.target;
+    return o`
       <div class="rows">
         ${this._row(
       "Control",
-      a`<span class="badge ${i.manual_control ? "manual" : ""}"
-            >${i.manual_control ? "Manual" : "Automatic"}</span
+      o`<span class="pill ${s.manual_control ? "manual" : ""}"
+            >${s.manual_control ? "Manual" : "Automatic"}</span
           >`
     )}
-        ${i.manual_control ? a`
+        ${s.manual_control ? o`
               ${this._row(
       "Reason",
-      i.manual_reason ? mi[i.manual_reason] : "unknown"
+      s.manual_reason ? ks[s.manual_reason] : "unknown"
     )}
-              ${i.auto_reset_at ? this._row(
+              ${s.auto_reset_at ? this._row(
       "Back to automatic",
-      rt(i.auto_reset_at, s)
-    ) : c}
-            ` : c}
-        ${this._row("Target", $t(r))}
+      at(s.auto_reset_at, i)
+    ) : l}
+            ` : l}
+        ${this._row("Target", yt(n))}
         ${this._row(
       "Reports",
-      n ? $t(i.reported) : i.state ?? "not found"
+      r ? yt(s.reported) : s.state ?? "not found"
     )}
         ${this._row(
       "Last run",
-      i.last_outcome ? `${fi[i.last_outcome]} · ${rt(i.last_evaluated_at, s)}` : "—"
+      s.last_outcome ? `${As[s.last_outcome]} · ${at(s.last_evaluated_at, i)}` : "—"
     )}
-        ${this._row("Next run", rt(t.global.next_pass_at, s))}
-        ${i.group.kind === "group" ? this._row(
+        ${this._row("Next run", at(t.global.next_pass_at, i))}
+        ${s.group.kind === "group" ? this._row(
       "Group",
-      `${i.group.members} lights · ${i.group.members_on} on`
-    ) : c}
+      `${s.group.members} lights · ${s.group.members_on} on`
+    ) : l}
       </div>
-      ${i.group.kind === "group" ? a`<p class="warn">
+      ${s.group.kind === "group" ? o`<p class="warn">
             Light groups can misbehave. Adding the individual lights is
             recommended.
-          </p>` : c}
-      ${i.manual_control ? a`<div class="actions">
+          </p>` : l}
+      ${s.manual_control ? o`<div class="actions">
             <button
               class="btn ghost small"
               ?disabled=${this._busy}
@@ -2825,31 +2683,31 @@ let T = class extends v {
             >
               Return to automatic
             </button>
-          </div>` : c}
+          </div>` : l}
     `;
   }
   _renderSun() {
-    const e = this.status, { sun: t } = e, i = e.global, s = new Date(e.now).getTime();
-    return a`
+    const e = this.status, { sun: t } = e, s = e.global, i = new Date(e.now).getTime();
+    return o`
       <div class="rows">
         ${this._row(
       "Adaptation",
-      a`<span class="badge ${i.enabled ? "" : "manual"}"
-            >${i.enabled ? "Enabled" : "Disabled"}</span
+      o`<span class="pill ${s.enabled ? "" : "manual"}"
+            >${s.enabled ? "Enabled" : "Disabled"}</span
           >`
     )}
         ${this._row(
       "Sun",
-      `${t.is_day ? "day" : "night"} · up ${te(t.nearest_sunrise)} · down ${te(t.nearest_sunset)}`
+      `${t.is_day ? "day" : "night"} · up ${se(t.nearest_sunrise)} · down ${se(t.nearest_sunset)}`
     )}
-        ${this._row("Sun now", $t(t.values))}
+        ${this._row("Sun now", yt(t.values))}
         ${this._row(
       "Next run",
-      `${rt(i.next_pass_at, s)}${i.pass_running ? " · running" : ""}`
+      `${at(s.next_pass_at, i)}${s.pass_running ? " · running" : ""}`
     )}
         ${this._row(
       "Lights",
-      `${i.light_count} controlled · ${i.manual_count} manual` + (i.unavailable_count ? ` · ${i.unavailable_count} unavailable` : "")
+      `${s.light_count} controlled · ${s.manual_count} manual` + (s.unavailable_count ? ` · ${s.unavailable_count} unavailable` : "")
     )}
       </div>
     `;
@@ -2870,39 +2728,41 @@ let T = class extends v {
     }
   }
 };
-T.styles = [
+M.styles = [
   I,
-  y`
-      /* The chevron points down when collapsed, up when expanded. baseStyles
-         already sizes and tints summary svg. */
-      details.section summary svg {
-        transition: transform 0.15s ease;
+  x`
+      :host {
+        display: block;
+        margin-top: var(--space-3xl);
       }
-      details.section[open] summary svg {
+      summary {
+        cursor: pointer;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary svg {
+        width: var(--icon-xs);
+        height: var(--icon-xs);
+        color: var(--text-soft);
+        transition: transform var(--duration) ease;
+      }
+      [open] summary svg {
+        color: var(--accent-strong);
         transform: rotate(180deg);
       }
-      /* The <details> carries .section's uppercase heading styling; only the
-         summary should keep it, so undo it for the body (same trick as the
-         details.section p rule in baseStyles). */
-      .rows,
-      .actions {
-        font-weight: 400;
-        text-transform: none;
-        letter-spacing: normal;
-      }
-      /* Label left, value right — same rhythm as .field-head, but repeated
-         for a whole list of read-only rows. */
       .rows {
         display: grid;
-        gap: 3px;
-        margin-top: 8px;
+        gap: var(--space-xs);
+        margin-top: var(--space-md);
       }
       .row {
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: 12px;
-        font-size: 0.8rem;
+        gap: var(--space-lg);
+        font-size: var(--font-sm);
       }
       .row > span {
         color: var(--text-soft);
@@ -2910,89 +2770,71 @@ T.styles = [
       }
       .row > b {
         color: var(--accent-strong);
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         font-variant-numeric: tabular-nums;
         text-align: right;
         overflow-wrap: anywhere;
       }
-      .badge {
-        display: inline-block;
-        padding: 1px 8px;
-        border-radius: 999px;
-        background: var(--accent-soft);
-        color: var(--accent-strong);
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-      .badge.manual {
-        background: var(--danger);
-        color: var(--surface);
-      }
-      /* Small colour chip in front of a value. */
       .chip {
         display: inline-block;
-        width: 9px;
-        height: 9px;
-        margin-right: 6px;
-        border: 1px solid var(--border);
-        border-radius: 50%;
-        vertical-align: baseline;
+        width: var(--space-md);
+        height: var(--space-md);
+        margin-right: var(--space-sm);
+        border: var(--line);
+        border-radius: var(--radius-full);
       }
       .sub {
-        margin: 8px 0 0;
-        font-size: 0.78rem;
+        margin: var(--space-md) 0 0;
+        font-size: var(--font-sm);
       }
     `
 ];
-q([
-  p({ attribute: !1 })
-], T.prototype, "status", 2);
-q([
-  p({ attribute: !1 })
-], T.prototype, "entityId", 2);
-q([
-  p({ attribute: !1 })
-], T.prototype, "api", 2);
-q([
-  p({ type: Boolean })
-], T.prototype, "open", 2);
-q([
-  _()
-], T.prototype, "_busy", 2);
-T = q([
-  L("sundial-status-section")
-], T);
-var _i = Object.defineProperty, bi = Object.getOwnPropertyDescriptor, b = (e, t, i, s) => {
-  for (var n = s > 1 ? void 0 : s ? bi(t, i) : t, r = e.length - 1, o; r >= 0; r--)
-    (o = e[r]) && (n = (s ? o(t, i, n) : o(n)) || n);
-  return s && n && _i(t, i, n), n;
+K([
+  u({ attribute: !1 })
+], M.prototype, "status", 2);
+K([
+  u({ attribute: !1 })
+], M.prototype, "entityId", 2);
+K([
+  u({ attribute: !1 })
+], M.prototype, "api", 2);
+K([
+  u({ type: Boolean })
+], M.prototype, "open", 2);
+K([
+  f()
+], M.prototype, "_busy", 2);
+M = K([
+  C("sundial-status-section")
+], M);
+var Cs = Object.defineProperty, Ss = Object.getOwnPropertyDescriptor, b = (e, t, s, i) => {
+  for (var r = i > 1 ? void 0 : i ? Ss(t, s) : t, n = e.length - 1, a; n >= 0; n--)
+    (a = e[n]) && (r = (i ? a(t, s, r) : a(r)) || r);
+  return i && r && Cs(t, s, r), r;
 };
-const vi = "(max-width: 960px)";
-let f = class extends v {
+let m = class extends $ {
   constructor() {
-    super(...arguments), this.preview = !1, this._sel = null, this._previewHour = at(), this._isMobile = !1, this._status = null, this._statusOpen = !1, this._tool = "select", this._brush = null, this._onMqChange = (e) => {
+    super(...arguments), this.preview = !1, this._sel = null, this._previewHour = lt(), this._isMobile = !1, this._status = null, this._statusOpen = !1, this._tool = "select", this._brush = null, this._onMqChange = (e) => {
       this._isMobile = e.matches;
     }, this._onKeyDown = (e) => {
       const t = this._isMobile && this._sel;
-      e.key === "Escape" && !t && (this._tool = "select");
+      e.key !== "Escape" || t || (this._tool = "select", this._sel = null);
     }, this._closeDrawer = () => {
       const e = this.renderRoot.querySelector("dialog.drawer");
       if (!e || !e.open || !e.classList.contains("shown")) return;
       const t = () => {
-        window.clearTimeout(s), e.removeEventListener("transitionend", i), e.open && e.close();
-      }, i = (n) => {
-        n.target === e && n.propertyName === "transform" && t();
+        window.clearTimeout(i), e.removeEventListener("transitionend", s), e.open && e.close();
+      }, s = (r) => {
+        r.target === e && r.propertyName === "transform" && t();
       };
-      e.addEventListener("transitionend", i), e.classList.remove("shown");
-      const s = window.setTimeout(t, 400);
+      e.addEventListener("transitionend", s), e.classList.remove("shown");
+      const i = window.setTimeout(t, 400);
     }, this._onDrawerCancel = (e) => {
       e.preventDefault(), this._closeDrawer();
     }, this._onDrawerClick = (e) => {
       e.target instanceof HTMLDialogElement && this._closeDrawer();
     }, this._setActive = () => {
-      this.api.setActiveSchema(this._draft.id).then((e) => this._emit("config-changed", e)).catch((e) => this._emit("panel-error", ht(e)));
+      this.api.setActiveSchema(this._draft.id).then((e) => this._emit("config-changed", e)).catch((e) => this._emit("panel-error", dt(e)));
     }, this._rename = () => {
       const e = window.prompt("Schema name", this._draft.name);
       if (e === null) return;
@@ -3007,10 +2849,10 @@ let f = class extends v {
     return this.schema.id === this.config.active_schema_id;
   }
   connectedCallback() {
-    super.connectedCallback(), this._mql = window.matchMedia(vi), this._isMobile = this._mql.matches, this._mql.addEventListener("change", this._onMqChange), window.addEventListener("keydown", this._onKeyDown);
+    super.connectedCallback(), this._mql = window.matchMedia(pe), this._isMobile = this._mql.matches, this._mql.addEventListener("change", this._onMqChange), window.addEventListener("keydown", this._onKeyDown);
   }
   willUpdate(e) {
-    e.has("schema") && (this._draft?.id !== this.schema.id ? (this._flushSave(), this._draft = structuredClone(this.schema), this._sel = null, this._loadTimeline()) : this._saveTimer === void 0 && JSON.stringify(this.schema) !== JSON.stringify(this._draft) && (this._draft = structuredClone(this.schema), this._loadTimeline())), e.has("preview") && e.get("preview") !== void 0 && (this.preview ? this._sendPreview() : (this._previewHour = at(), this.api.apply()));
+    e.has("schema") && (this._draft?.id !== this.schema.id ? (this._flushSave(), this._draft = structuredClone(this.schema), this._sel = null, this._loadTimeline()) : this._saveTimer === void 0 && JSON.stringify(this.schema) !== JSON.stringify(this._draft) && (this._draft = structuredClone(this.schema), this._loadTimeline())), e.has("preview") && e.get("preview") !== void 0 && (this.preview ? this._sendPreview() : (this._previewHour = lt(), this.api.apply()));
   }
   disconnectedCallback() {
     this._flushSave(), window.clearTimeout(this._previewTimer), window.clearTimeout(this._timelineTimer), this._stopStatusPolling(), this._mql?.removeEventListener("change", this._onMqChange), window.removeEventListener("keydown", this._onKeyDown), super.disconnectedCallback();
@@ -3022,8 +2864,8 @@ let f = class extends v {
   updated(e) {
     const t = e.get("_sel");
     t && t.kind !== this._sel?.kind && this.renderRoot.querySelector(".sheet-body")?.scrollTo(0, 0);
-    const i = this.renderRoot.querySelector("dialog.drawer");
-    i && !i.open && (i.showModal(), i.getBoundingClientRect(), i.classList.add("shown"));
+    const s = this.renderRoot.querySelector("dialog.drawer");
+    s && !s.open && (s.showModal(), s.getBoundingClientRect(), s.classList.add("shown"));
   }
   // --- live status ---------------------------------------------------------
   // Polled for as long as the editor is mounted: the Status section needs it
@@ -3037,12 +2879,12 @@ let f = class extends v {
   }
   async _loadStatus() {
     try {
-      this._status = await this.api.status(), this.preview || (this._previewHour = at());
+      this._status = await this.api.status(), this.preview || (this._previewHour = lt());
     } catch {
     }
   }
   _renderStatus(e) {
-    return a`<sundial-status-section
+    return o`<sundial-status-section
       .status=${this._status}
       .entityId=${e}
       .api=${this.api}
@@ -3083,14 +2925,14 @@ let f = class extends v {
       const e = await this.api.saveSchema(this._draft);
       this._emit("config-changed", e);
     } catch (e) {
-      this._emit("panel-error", ht(e));
+      this._emit("panel-error", dt(e));
     }
   }
   _lightCfg(e) {
     const t = this._draft.lights[e];
     if (t) return t;
-    const i = Ve(), s = this._bulbCtRange(e);
-    return s && (i.min_color_temp = s[0], i.max_color_temp = s[1]), i;
+    const s = Ke(), i = this._bulbCtRange(e);
+    return i && (s.min_color_temp = i[0], s.max_color_temp = i[1]), s;
   }
   /** The bulb's supported colour-temperature range, normalised to the
    *  editor's 50 K slider grid and bounds; null when unknown/RGB-only. */
@@ -3098,55 +2940,55 @@ let f = class extends v {
     const t = this._lightInfo(e);
     if (t?.min_color_temp_kelvin == null || t?.max_color_temp_kelvin == null)
       return null;
-    const i = (s) => Math.min(S, Math.max(A, Math.round(s / 50) * 50));
-    return [i(t.min_color_temp_kelvin), i(t.max_color_temp_kelvin)];
+    const s = (i) => Math.min(O, Math.max(T, Math.round(i / 50) * 50));
+    return [s(t.min_color_temp_kelvin), s(t.max_color_temp_kelvin)];
   }
   _patchSchema(e) {
     this._draft = { ...this._draft, ...e }, this._afterEdit();
   }
   _patchLight(e, t) {
-    const i = { ...this._lightCfg(e), ...t };
+    const s = { ...this._lightCfg(e), ...t };
     this._draft = {
       ...this._draft,
-      lights: { ...this._draft.lights, [e]: i }
+      lights: { ...this._draft.lights, [e]: s }
     }, this._afterEdit();
   }
   _setCell(e, t) {
     this._setCells(e.entityId, [e.hour], t);
   }
-  _setCells(e, t, i) {
-    const s = this._lightInfo(e)?.supports_rgb ? i?.rgb_color : null, n = i && { ...i, rgb_color: s ?? null }, r = [...this._lightCfg(e).hours];
-    for (const o of t) r[o] = n;
-    this._patchLight(e, { hours: r });
+  _setCells(e, t, s) {
+    const i = this._lightInfo(e)?.supports_rgb ? s?.rgb_color : null, r = s && { ...s, rgb_color: i ?? null }, n = [...this._lightCfg(e).hours];
+    for (const a of t) n[a] = r;
+    this._patchLight(e, { hours: n });
   }
   _onBrushChange(e) {
     this._brush = { ...this._brush ?? xt, ...e };
   }
   _onPick({ entityId: e, hour: t }) {
-    const i = e === "sun" ? void 0 : this._lightInfo(e), n = (i ? this._timeline?.lights[e] : this._timeline?.sun)?.[t];
-    if (!n) return;
-    const { brightness: r = 0, color_temp: o = 0, rgb_color: h = null } = n;
-    this._brush = N(i) ? { brightness: r, color_temp: o, rgb_color: i?.supports_rgb ? h : null } : { ...this._brush ?? xt, brightness: r }, this._tool = "draw";
+    const s = e === "sun" ? void 0 : this._lightInfo(e), r = (s ? this._timeline?.lights[e] : this._timeline?.sun)?.[t];
+    if (!r) return;
+    const { brightness: n = 0, color_temp: a = 0, rgb_color: c = null } = r;
+    this._brush = j(s) ? { brightness: n, color_temp: a, rgb_color: s?.supports_rgb ? c : null } : { ...this._brush ?? xt, brightness: n }, this._tool = "draw";
   }
   _onPaint(e, t) {
-    const i = this._tool === "erase" ? null : this._brush;
-    if (this._tool === "draw" && !ae(this._lightInfo(e), i)) return;
-    const s = this._lightCfg(e).hours, n = i ? t : t.filter((r) => s[r]);
-    n.length && (this._setCells(e, n, i), this._paintTimeline(e, n, i));
+    const s = this._tool === "erase" ? null : this._brush;
+    if (this._tool === "draw" && !he(this._lightInfo(e), s)) return;
+    const i = this._lightCfg(e).hours, r = s ? t : t.filter((n) => i[n]);
+    r.length && (this._setCells(e, r, s), this._paintTimeline(e, r, s));
   }
   // Show the stroke right away; the debounced timeline load settles the rest.
-  _paintTimeline(e, t, i) {
-    const s = this._timeline?.lights[e];
-    if (!this._timeline || !s) return;
-    const n = s.map((r, o) => t.includes(o) ? i ? { ...i, rgb_color: i.rgb_color ?? null, explicit: !0 } : { ...r, explicit: !1 } : r);
+  _paintTimeline(e, t, s) {
+    const i = this._timeline?.lights[e];
+    if (!this._timeline || !i) return;
+    const r = i.map((n, a) => t.includes(a) ? s ? { ...s, rgb_color: s.rgb_color ?? null, explicit: !0 } : { ...n, explicit: !1 } : n);
     this._timeline = {
       ...this._timeline,
-      lights: { ...this._timeline.lights, [e]: n }
+      lights: { ...this._timeline.lights, [e]: r }
     };
   }
   // --- render --------------------------------------------------------------
   render() {
-    return a`
+    return o`
       <div class="head">
         <div class="switcher" title="Switch schema">
           <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
@@ -3163,7 +3005,7 @@ let f = class extends v {
             @change=${(e) => this._emit("schema-select", e.target.value)}
           >
             ${Object.values(this.config.schemas).map(
-      (e) => a`<option
+      (e) => o`<option
                 value=${e.id}
                 ?selected=${e.id === this.schema.id}
               >
@@ -3178,9 +3020,9 @@ let f = class extends v {
           title="Rename schema"
           @click=${this._rename}
         >
-          ${de}
+          ${me}
         </button>
-        ${this._isMobile ? c : this._renderSchemaActions()}
+        ${this._isMobile ? l : this._renderSchemaActions()}
         <span class="grow"></span>
         ${this._renderActions()}
       </div>
@@ -3209,7 +3051,7 @@ let f = class extends v {
               slot="footer"
               .tool=${this._tool}
               .brush=${this._brush}
-              .color=${this.config.lights.some(N)}
+              .color=${this.config.lights.some(j)}
               .rgb=${this.config.lights.some((e) => e.supports_rgb)}
               @tool-change=${(e) => this._tool = e.detail}
               @brush-change=${(e) => this._onBrushChange(e.detail)}
@@ -3217,23 +3059,23 @@ let f = class extends v {
           </sundial-timeline-grid>
         </div>
 
-        ${this._isMobile ? c : this._renderSide()}
+        ${this._isMobile ? l : this._renderSide()}
       </div>
 
-      ${this._isMobile && this._sel ? this._renderDrawer() : c}
+      ${this._isMobile && this._sel ? this._renderDrawer() : l}
     `;
   }
   // A fixed set of controls in a fixed order — unavailable ones are disabled
   // rather than hidden, so nothing shifts around.
   _renderActions() {
     const e = this._draft.id !== "default";
-    return this._isMobile ? a`
+    return this._isMobile ? o`
       <button
         class="icon-btn"
         title="New schema"
         @click=${() => this._emit("schema-new", null)}
       >
-        ${Vt}
+        ${qt}
       </button>
       <button
         class="icon-btn danger"
@@ -3241,14 +3083,14 @@ let f = class extends v {
         title=${e ? "Delete schema" : "The default schema cannot be deleted"}
         @click=${this._delete}
       >
-        ${Gt}
+        ${Zt}
       </button>
       <button
         class="icon-btn ${this.preview ? "active" : ""}"
         title="Preview on lights"
         @click=${() => this._emit("preview-toggle", !this.preview)}
       >
-        ${qt}
+        ${Gt}
       </button>
       <button
         class="icon-btn ${this._active ? "active" : ""}"
@@ -3256,21 +3098,21 @@ let f = class extends v {
         title=${this._active ? "This schema is active" : "Apply this schema"}
         @click=${this._setActive}
       >
-        ${Ft}
+        ${Kt}
       </button>
       <button
         class="icon-btn plain"
         title="Global settings"
         @click=${() => this._sel = { kind: "settings" }}
       >
-        ${Zt}
+        ${Jt}
       </button>
-    ` : a`
+    ` : o`
         <button
           class="btn ${this.preview ? "" : "ghost"}"
           @click=${() => this._emit("preview-toggle", !this.preview)}
         >
-          ${qt} Preview
+          ${Gt} Preview
         </button>
         <button
           class="btn ghost"
@@ -3278,14 +3120,14 @@ let f = class extends v {
           title=${this._active ? "This schema is active" : "Apply this schema"}
           @click=${this._setActive}
         >
-          ${Ft} ${this._active ? "Active" : "Apply"}
+          ${Kt} ${this._active ? "Active" : "Apply"}
         </button>
         <button
           class="btn plain"
           title="Global settings"
           @click=${() => this._sel = { kind: "settings" }}
         >
-          ${Zt} Settings
+          ${Jt} Settings
         </button>
       `;
   }
@@ -3293,9 +3135,9 @@ let f = class extends v {
   // controls stay on the right.
   _renderSchemaActions() {
     const e = this._draft.id !== "default";
-    return a`
+    return o`
       <button class="btn ghost" @click=${() => this._emit("schema-new", null)}>
-        ${Vt} New
+        ${qt} New
       </button>
       <button
         class="btn danger"
@@ -3303,22 +3145,22 @@ let f = class extends v {
         title=${e ? "Delete schema" : "The default schema cannot be deleted"}
         @click=${this._delete}
       >
-        ${Gt} Delete
+        ${Zt} Delete
       </button>
     `;
   }
   _renderSide() {
-    return this._sel ? a`<div class="side editing">
+    return this._sel ? o`<div class="side card">
       ${this._renderSheet(() => this._sel = null)}
-    </div>` : a`<div class="side">
-        <div class="side-placeholder">
-          ${Ge}
+    </div>` : o`<div class="side">
+        <div class="hint">
+          ${Ye}
           <span>Select a light to configure it</span>
         </div>
       </div>`;
   }
   _renderDrawer() {
-    return a`<dialog
+    return o`<dialog
       class="drawer"
       @close=${() => this._sel = null}
       @cancel=${this._onDrawerCancel}
@@ -3329,14 +3171,28 @@ let f = class extends v {
   }
   _renderSheet(e) {
     const t = this._contextSubtitle();
-    return a`<div class="sheet-head">
+    return o`<div class="sheet-head">
         <div class="sheet-titles">
           <h2>${this._contextTitle()}</h2>
-          ${t ? a`<span class="area">${t}</span>` : c}
+          ${t ? o`<span class="area">${t}</span>` : l}
         </div>
-        <button class="close" title="Close" @click=${e}>✕</button>
+        ${this._renderRestore()}
+        <button class="icon-btn plain" title="Close" @click=${e}>
+          ${ts}
+        </button>
       </div>
       <div class="sheet-body">${this._renderContextBody()}</div>`;
+  }
+  _renderRestore() {
+    if (this._sel?.kind !== "cell") return l;
+    const { ref: e } = this._sel;
+    return this._lightCfg(e.entityId).hours[e.hour] ? o`<button
+      class="icon-btn plain"
+      title="Follow the sun again"
+      @click=${() => this._setCell(e, null)}
+    >
+      ${es}
+    </button>` : l;
   }
   get _selectedRow() {
     const e = this._sel;
@@ -3365,103 +3221,67 @@ let f = class extends v {
   }
   _renderContextBody() {
     const e = this._sel;
-    return e?.kind === "sun" ? a`
+    return e?.kind === "sun" ? o`
         ${this._renderRowPreview(this._timeline?.sun)}
         <sundial-sun-config
           .sun=${this._draft.sun}
           @sun-changed=${(t) => this._patchSchema({ sun: t.detail })}
         ></sundial-sun-config>
         ${this._renderStatus(null)}
-      ` : e?.kind === "light" ? a`
+      ` : e?.kind === "light" ? o`
         ${this._renderRowPreview(this._timeline?.lights[e.entityId], e.entityId)}
         ${this._renderLightEditor(e.entityId)} ${this._renderStatus(e.entityId)}
-      ` : e?.kind === "cell" ? this._renderCellEditor(e.ref) : a`<sundial-settings-tab
+      ` : e?.kind === "cell" ? this._renderCellEditor(e.ref) : o`<sundial-settings-tab
       .config=${this.config}
       .api=${this.api}
     ></sundial-settings-tab>`;
   }
   // The edited row's 24 cells, mirrored live above the editor.
   _renderRowPreview(e, t) {
-    if (!e?.length) return c;
-    const i = t !== void 0 && !N(this._lightInfo(t));
-    return a`<sundial-row-preview
+    if (!e?.length) return l;
+    const s = t !== void 0 && !j(this._lightInfo(t));
+    return o`<sundial-row-preview
       .cells=${e}
-      ?colorless=${i}
+      ?colorless=${s}
     ></sundial-row-preview>`;
   }
   _renderCellEditor(e) {
-    const t = this._lightInfo(e.entityId), i = this._lightCfg(e.entityId).hours[e.hour], s = this._timeline?.lights[e.entityId]?.[e.hour], n = i?.brightness ?? s?.brightness ?? 50, r = i?.color_temp ?? s?.color_temp ?? 3e3, o = i?.rgb_color ?? null, h = (l) => this._setCell(e, {
-      brightness: n,
-      color_temp: r,
-      rgb_color: o,
-      ...l
+    const t = this._lightInfo(e.entityId), s = this._lightCfg(e.entityId).hours[e.hour], i = this._timeline?.lights[e.entityId]?.[e.hour], r = s?.brightness ?? i?.brightness ?? 50, n = s?.color_temp ?? i?.color_temp ?? 3e3, a = s?.rgb_color ?? null, c = (h) => this._setCell(e, {
+      brightness: r,
+      color_temp: n,
+      rgb_color: a,
+      ...h
     });
-    return i ? a`
-      ${Z(
-      "Brightness",
-      n,
-      0,
-      100,
-      1,
-      "%",
-      (l) => h({ brightness: l })
+    return s ? o`
+      <div class="brush">
+        ${be(
+      s,
+      { color: j(t), rgb: !!t?.supports_rgb },
+      c
     )}
-      ${n <= 0 ? a`<p class="warn">
+      </div>
+      ${r <= 0 ? o`<p class="warn">
             At 0% this light turns off at this hour, and Sundial won't turn it
             back on automatically.
-          </p>` : c}
-      ${N(t) && !o ? Z(
-      "Color temp",
-      r,
-      A,
-      S,
-      50,
-      "K",
-      (l) => h({ color_temp: l }),
-      dt(A, S)
-    ) : c}
-      ${t?.supports_rgb ? a`<label class="toggle">
-              <input
-                type="checkbox"
-                .checked=${o !== null}
-                @change=${(l) => h({
-      rgb_color: l.target.checked ? o ?? yt : null
-    })}
-              />
-              RGB colour (overrides temp)
-            </label>
-            ${o !== null ? a`<input
-                  type="color"
-                  .value=${Y(o)}
-                  @input=${(l) => h({
-      rgb_color: he(l.target.value)
-    })}
-                />` : c}` : c}
-      <div class="center-cta">
-        <button class="btn ghost" @click=${() => this._setCell(e, null)}>
-          Use sun
-        </button>
-      </div>
-    ` : a`
-        <div class="sun-indicator">
+          </p>` : l}
+    ` : o`
+        <div class="hint">
           <span class="sun-emoji">☀️</span>
           Following the sun
-        </div>
-        <div class="center-cta">
-          <button class="btn" @click=${() => h({})}>Override</button>
+          <button class="btn" @click=${() => c({})}>Override</button>
         </div>
       `;
   }
   /** A one-tap reset when the configured range deviates from the bulb's. */
   _renderBulbRangeReset(e, t) {
-    const i = this._bulbCtRange(e);
-    return !i || t.min_color_temp === i[0] && t.max_color_temp === i[1] ? c : a`<div class="actions">
+    const s = this._bulbCtRange(e);
+    return !s || t.min_color_temp === s[0] && t.max_color_temp === s[1] ? l : o`<div class="actions">
       <button
         class="btn ghost small"
-        title="Set the bounds to ${i[0]}–${i[1]} K"
+        title="Set the bounds to ${s[0]}–${s[1]} K"
         @click=${() => this._patchLight(e, {
-      min_color_temp: i[0],
-      max_color_temp: i[1]
+      min_color_temp: s[0],
+      max_color_temp: s[1]
     })}
       >
         Use reported range
@@ -3470,22 +3290,22 @@ let f = class extends v {
   }
   /** Colour-rendering choice, only for lights supporting both CT and RGB. */
   _renderRenderModeSelect(e, t) {
-    const i = this._lightInfo(e);
-    return !i?.supports_rgb || i.min_color_temp_kelvin == null ? c : Yt(
+    const s = this._lightInfo(e);
+    return !s?.supports_rgb || s.min_color_temp_kelvin == null ? l : te(
       "Rendering",
       t.render_mode,
       [
         { value: "auto", label: "Color temperature" },
         { value: "rgb", label: "RGB" }
       ],
-      (s) => this._patchLight(e, { render_mode: s })
+      (i) => this._patchLight(e, { render_mode: i })
     );
   }
   _renderLightEditor(e) {
     const t = this._lightCfg(e);
-    return a`
-      ${x("Brightness")}
-      ${ut(
+    return o`
+      ${y("Brightness")}
+      ${pt(
       "Range",
       "%",
       t.min_brightness,
@@ -3493,47 +3313,47 @@ let f = class extends v {
       0,
       100,
       1,
-      (i, s) => this._patchLight(e, { min_brightness: i, max_brightness: s })
+      (s, i) => this._patchLight(e, { min_brightness: s, max_brightness: i })
     )}
-      ${t.min_brightness <= 0 ? a`<p class="warn">
+      ${t.min_brightness <= 0 ? o`<p class="warn">
             At 0% this light can turn off during the day, and Sundial won't
             turn it back on automatically.
-          </p>` : c}
-      ${N(this._lightInfo(e)) ? a`${x("Color temperature")}
-          ${ut(
+          </p>` : l}
+      ${j(this._lightInfo(e)) ? o`${y("Color temperature")}
+          ${pt(
       "Range",
       " K",
       t.min_color_temp,
       t.max_color_temp,
-      A,
-      S,
+      T,
+      O,
       50,
-      (i, s) => this._patchLight(e, {
-        min_color_temp: i,
-        max_color_temp: s
+      (s, i) => this._patchLight(e, {
+        min_color_temp: s,
+        max_color_temp: i
       }),
-      dt(A, S)
+      Pt(T, O)
     )}
-          ${this._renderBulbRangeReset(e, t)}` : c}
-      ${x(
+          ${this._renderBulbRangeReset(e, t)}` : l}
+      ${y(
       "Behaviour",
       "Cap keeps the light tracking the sun, clamped into its range; Scale sweeps the whole range across the day. Sending brightness and colour separately helps lights that drop combined commands (e.g. IKEA)."
     )}
-      ${Yt(
+      ${te(
       "Limits",
       t.limit_mode,
       [
         { value: "cap", label: "Cap (clamp to range)" },
         { value: "scale", label: "Scale (map onto range)" }
       ],
-      (i) => this._patchLight(e, { limit_mode: i })
+      (s) => this._patchLight(e, { limit_mode: s })
     )}
       ${this._renderRenderModeSelect(e, t)}
       <div class="actions">
-        ${ue(
+        ${fe(
       "Send brightness and colour separately",
       t.separate_turn_on_commands,
-      (i) => this._patchLight(e, { separate_turn_on_commands: i })
+      (s) => this._patchLight(e, { separate_turn_on_commands: s })
     )}
       </div>
     `;
@@ -3557,9 +3377,10 @@ let f = class extends v {
     );
   }
 };
-f.styles = [
+m.styles = [
   I,
-  y`
+  ve,
+  x`
       :host {
         display: flex;
         flex-direction: column;
@@ -3568,304 +3389,230 @@ f.styles = [
         flex: none;
         display: flex;
         align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-bottom: 14px;
+        gap: var(--space-md);
+        margin-bottom: var(--space-lg);
       }
       .name {
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: var(--text);
         min-width: 0;
-        flex: 0 1 auto;
+        font-size: var(--font-xl);
+        font-weight: bold;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .icon-btn.rename {
-        width: 30px;
-        height: 30px;
+      .rename {
+        width: var(--control-sm);
+        height: var(--control-sm);
       }
-      .icon-btn.rename svg {
-        width: 16px;
-        height: 16px;
+      .rename svg {
+        width: var(--icon-sm);
+        height: var(--icon-sm);
       }
       .switcher {
         position: relative;
         display: inline-flex;
-        align-items: center;
         color: var(--text-soft);
       }
       .switcher .chev {
-        width: 18px;
-        height: 18px;
-        pointer-events: none;
+        width: var(--icon-md);
+        height: var(--icon-md);
       }
       .switcher select {
         position: absolute;
         inset: 0;
-        width: 100%;
+        padding: 0;
         opacity: 0;
         cursor: pointer;
       }
-      input[type="color"] {
-        width: 52px;
-        height: 34px;
-        padding: 2px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: var(--surface);
-        cursor: pointer;
-      }
+
       .layout {
         flex: 1;
         min-height: 0;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 340px;
+        grid-template-columns: minmax(0, 1fr) var(--side-width);
         grid-template-rows: minmax(0, 1fr);
-        gap: 16px;
+        gap: var(--space-xl);
       }
-      /* Let both columns shrink below their content so they scroll internally. */
-      .main,
       .side {
-        min-width: 0;
+        display: flex;
+        flex-direction: column;
         min-height: 0;
       }
-      .side {
-        display: flex;
-        flex-direction: column;
-      }
-      .side.editing {
-        background: var(--surface);
-        border: 1px solid var(--accent);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
+      .side.card {
         align-self: start;
         max-height: 100%;
+        margin: 0;
+        padding: 0;
+        border-color: var(--accent);
         overflow: hidden;
       }
-      .side-placeholder {
+      .side .hint {
         flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        color: var(--text-soft);
-        text-align: center;
-        font-size: 0.9rem;
       }
-      .side-placeholder svg {
-        width: 34px;
-        height: 34px;
-        opacity: 0.5;
-      }
-      .close {
-        flex: none;
-        width: 44px;
-        height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: none;
-        background: transparent;
-        color: var(--text-soft);
-        font-size: 1.3rem;
-        line-height: 1;
-        cursor: pointer;
-        border-radius: 6px;
-      }
-      .close:hover {
-        color: var(--accent-strong);
-        background: var(--accent-soft);
-      }
-      .close:focus-visible {
-        outline: 2px solid var(--accent);
+      .side .hint svg {
+        width: var(--icon-lg);
+        height: var(--icon-lg);
+        opacity: var(--faded);
       }
 
-      /* "Following the sun" state of the hour-cell editor. */
-      .sun-indicator {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        padding: 18px 0 4px;
-        text-align: center;
-        color: var(--text-soft);
-        font-size: 0.9rem;
-      }
-      .sun-indicator .sun-emoji {
-        font-size: 1.8rem;
-      }
-      .center-cta {
-        display: flex;
-        justify-content: center;
-        margin-top: 14px;
-      }
-
-      sundial-row-preview {
-        margin-bottom: 14px;
-      }
-      /* The strip provides the top spacing; the first heading after it
-         shouldn't add its own. */
-      sundial-row-preview + .section {
-        margin-top: 0;
-      }
-
-      /* --- bottom drawer (native <dialog>, small screens only) ----------- */
-      dialog.drawer {
-        position: fixed;
-        /* Pin to the bottom only — a top of 0 would stretch the box to the
-           full viewport regardless of height: auto. */
-        inset: auto 0 0 0;
-        margin: 0;
-        width: 100%;
-        max-width: 100%;
-        /* Size to the content; the body scrolls once this cap binds. */
-        height: auto;
-        max-height: calc(100vh - 40px - var(--safe-top));
-        max-height: calc(100dvh - 40px - var(--safe-top));
-        border: none;
-        border-radius: 16px 16px 0 0;
-        padding: 0;
-        background: var(--surface);
-        color: var(--text);
-        box-shadow: 0 -8px 30px rgba(120, 80, 40, 0.3);
-      }
-      /* Class-driven transitions: the dialog opens off-screen, .shown slides
-         it in; removing .shown slides it back out (and fades the backdrop)
-         before _closeDrawer actually closes it. */
-      dialog.drawer[open] {
-        display: flex;
-        flex-direction: column;
-        transform: translateY(100%);
-        transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
-      }
-      dialog.drawer[open].shown {
-        transform: translateY(0);
-      }
-      dialog.drawer::backdrop {
-        background: rgba(61, 44, 30, 0.4);
-        opacity: 0;
-        transition: opacity 240ms ease-out;
-      }
-      dialog.drawer[open].shown::backdrop {
-        opacity: 1;
-      }
-      /* --- title bar + scrolling body, shared by side panel and drawer ---- */
       .sheet-head {
         flex: none;
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 10px 10px 10px 16px;
-        border-bottom: 1px solid var(--surface-alt);
+        padding: var(--space-md) var(--space-md) var(--space-md) var(--space-xl);
+        border-bottom: var(--hairline) solid var(--surface-alt);
       }
       .sheet-titles {
         flex: 1;
         min-width: 0;
-        display: flex;
-        flex-direction: column;
       }
       .sheet-titles h2 {
         margin: 0;
-        font-size: 1.05rem;
-        font-weight: 650;
+        font-size: var(--font-lg);
+        font-weight: var(--weight-semibold);
         overflow-wrap: anywhere;
       }
       .sheet-titles .area {
-        font-size: 0.75rem;
+        font-size: var(--font-xs);
         color: var(--text-soft);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
       .sheet-body {
         flex: 1;
         min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
+        overflow: hidden auto;
         overscroll-behavior: contain;
-        padding: 18px 16px calc(18px + var(--safe-bottom));
+        padding: var(--space-xl);
       }
-      /* Extra breathing room between stacked fields. */
-      .sheet-body .field,
-      .sheet-body label.field {
-        margin-bottom: 16px;
+      .sheet-body > .field {
+        margin-bottom: var(--space-xl);
+      }
+      .sheet-body > :last-child {
+        margin-bottom: 0;
+      }
+      .sun-emoji {
+        font-size: var(--font-2xl);
+      }
+      .brush {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-lg) var(--space-xl);
+      }
+      .brush .field {
+        grid-column: 1;
+      }
+      .brush .swatch {
+        grid-area: 1 / 2 / span 2;
+        width: var(--control-lg);
+        height: var(--control-lg);
+      }
+      sundial-row-preview {
+        margin-bottom: var(--space-xl);
+      }
+      sundial-row-preview + .section {
+        margin-top: 0;
       }
 
-      @media (max-width: 960px) {
-        /* Fixed-height single-row bar on a soft surface. */
+      dialog.drawer {
+        inset: auto 0 0;
+        width: 100%;
+        max-width: none;
+        max-height: calc(100vh - var(--control-lg) - var(--safe-top));
+        max-height: calc(100dvh - var(--control-lg) - var(--safe-top));
+        margin: 0;
+        padding: 0 0 var(--safe-bottom);
+        border: none;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-lg);
+      }
+      dialog.drawer[open] {
+        display: flex;
+        flex-direction: column;
+        transform: translateY(100%);
+        transition: transform var(--duration-slow) var(--ease-sheet);
+      }
+      dialog.drawer[open].shown {
+        transform: none;
+      }
+      dialog.drawer::backdrop {
+        background: var(--scrim);
+        opacity: 0;
+        transition: opacity var(--duration-slow) ease-out;
+      }
+      dialog.drawer[open].shown::backdrop {
+        opacity: 1;
+      }
+
+      @media ${G} {
         .head {
-          z-index: 20;
           position: relative;
+          z-index: 1;
+          gap: var(--space-sm);
+          height: calc(var(--bar-height) + var(--safe-top));
+          margin-bottom: var(--space-md);
+          padding: var(--safe-top) var(--inset) 0;
           background: var(--surface);
           box-shadow: var(--shadow);
-          flex-wrap: nowrap;
-          gap: 6px;
-          /* Matches the Home Assistant app header height. */
-          height: calc(56px + var(--safe-top));
-          margin: 0 0 8px;
-          padding: var(--safe-top) 12px 0;
         }
         .name {
-          font-size: 1.05rem;
+          font-size: var(--font-lg);
         }
         .layout {
           grid-template-columns: minmax(0, 1fr);
-          gap: 0;
         }
       }
     `
 ];
 b([
-  p({ attribute: !1 })
-], f.prototype, "schema", 2);
+  u({ attribute: !1 })
+], m.prototype, "schema", 2);
 b([
-  p({ attribute: !1 })
-], f.prototype, "config", 2);
+  u({ attribute: !1 })
+], m.prototype, "config", 2);
 b([
-  p({ attribute: !1 })
-], f.prototype, "api", 2);
+  u({ attribute: !1 })
+], m.prototype, "api", 2);
 b([
-  p({ type: Boolean })
-], f.prototype, "preview", 2);
+  u({ type: Boolean })
+], m.prototype, "preview", 2);
 b([
-  _()
-], f.prototype, "_draft", 2);
+  f()
+], m.prototype, "_draft", 2);
 b([
-  _()
-], f.prototype, "_timeline", 2);
+  f()
+], m.prototype, "_timeline", 2);
 b([
-  _()
-], f.prototype, "_sel", 2);
+  f()
+], m.prototype, "_sel", 2);
 b([
-  _()
-], f.prototype, "_previewHour", 2);
+  f()
+], m.prototype, "_previewHour", 2);
 b([
-  _()
-], f.prototype, "_isMobile", 2);
+  f()
+], m.prototype, "_isMobile", 2);
 b([
-  _()
-], f.prototype, "_status", 2);
+  f()
+], m.prototype, "_status", 2);
 b([
-  _()
-], f.prototype, "_statusOpen", 2);
+  f()
+], m.prototype, "_statusOpen", 2);
 b([
-  _()
-], f.prototype, "_tool", 2);
+  f()
+], m.prototype, "_tool", 2);
 b([
-  _()
-], f.prototype, "_brush", 2);
-f = b([
-  L("sundial-schema-editor")
-], f);
-var wi = Object.defineProperty, $i = Object.getOwnPropertyDescriptor, D = (e, t, i, s) => {
-  for (var n = s > 1 ? void 0 : s ? $i(t, i) : t, r = e.length - 1, o; r >= 0; r--)
-    (o = e[r]) && (n = (s ? o(t, i, n) : o(n)) || n);
-  return s && n && wi(t, i, n), n;
+  f()
+], m.prototype, "_brush", 2);
+m = b([
+  C("sundial-schema-editor")
+], m);
+var Ls = Object.defineProperty, Ms = Object.getOwnPropertyDescriptor, D = (e, t, s, i) => {
+  for (var r = i > 1 ? void 0 : i ? Ms(t, s) : t, n = e.length - 1, a; n >= 0; n--)
+    (a = e[n]) && (r = (i ? a(t, s, r) : a(r)) || r);
+  return i && r && Ls(t, s, r), r;
 };
-let C = class extends v {
+let A = class extends $ {
   constructor() {
     super(...arguments), this.narrow = !1, this._preview = !1, this._loaded = !1, this._onSchemeChange = () => this._syncTheme();
   }
@@ -3884,7 +3631,7 @@ let C = class extends v {
     this.toggleAttribute("dark", e);
   }
   updated() {
-    this._syncTheme(), this.hass && (this._api ? this._api.setHass(this.hass) : this._api = new ze(this.hass), this._loaded || (this._loaded = !0, this._run(this._api.getConfig())));
+    this._syncTheme(), this.hass && (this._api ? this._api.setHass(this.hass) : this._api = new qe(this.hass), this._loaded || (this._loaded = !0, this._run(this._api.getConfig())));
   }
   get _currentId() {
     const e = this._config;
@@ -3898,32 +3645,32 @@ let C = class extends v {
   }
   render() {
     if (!this._config)
-      return a`<div class="wrap">
+      return o`<div class="wrap">
         <div class="empty">${this._error ?? "Loading…"}</div>
       </div>`;
-    const e = this._config, t = this._currentId, i = e.schemas[t];
-    return a`<div
+    const e = this._config, t = this._currentId, s = e.schemas[t];
+    return o`<div
       class="wrap"
       @config-changed=${this._onConfigChanged}
       @panel-error=${this._onError}
-      @preview-toggle=${(s) => this._preview = s.detail}
-      @schema-select=${(s) => this._selectedId = s.detail}
+      @preview-toggle=${(i) => this._preview = i.detail}
+      @schema-select=${(i) => this._selectedId = i.detail}
       @schema-new=${() => void this._new()}
     >
-      ${this._error ? a`<div class="card error">${this._error}</div>` : c}
+      ${this._error ? o`<div class="card error">${this._error}</div>` : l}
 
-      ${i ? a`<sundial-schema-editor
-            .schema=${i}
+      ${s ? o`<sundial-schema-editor
+            .schema=${s}
             .config=${e}
             .api=${this._api}
             .preview=${this._preview}
             @schema-delete=${this._onDelete}
-          ></sundial-schema-editor>` : c}
+          ></sundial-schema-editor>` : l}
     </div>`;
   }
   async _new() {
     const e = `schema_${Date.now().toString(36)}`;
-    this._selectedId = e, await this._run(this._api.saveSchema(qe(e, "New schema")));
+    this._selectedId = e, await this._run(this._api.saveSchema(Ze(e, "New schema")));
   }
   async _onDelete(e) {
     this._selectedId = void 0, await this._run(this._api.deleteSchema(e.detail));
@@ -3932,89 +3679,77 @@ let C = class extends v {
     try {
       this._config = await e, this._error = void 0;
     } catch (t) {
-      this._error = ht(t);
+      this._error = dt(t);
     }
   }
 };
-C.styles = [
-  Ue,
+A.styles = [
+  Xe,
   I,
-  y`
-      /* The panel is exactly as tall as the viewport; everything inside it
-         scrolls in its own column rather than scrolling the page. */
+  x`
       :host {
-        display: flex;
-        flex-direction: column;
+        display: block;
         height: 100vh;
         height: 100dvh;
         overflow: hidden;
       }
       .wrap {
-        flex: 1;
-        min-height: 0;
         display: flex;
         flex-direction: column;
-        width: 100%;
-        padding: calc(18px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
-        overflow-x: clip;
+        height: 100%;
+        padding: calc(var(--gutter) + var(--safe-top))
+          calc(var(--gutter) + var(--safe-right))
+          calc(var(--gutter) + var(--safe-bottom))
+          calc(var(--gutter) + var(--safe-left));
       }
       .wrap > .card {
         flex: none;
       }
       sundial-schema-editor {
-        flex: 1 1 auto;
+        flex: 1;
         min-height: 0;
       }
       .error {
         border-color: var(--danger);
         color: var(--danger);
       }
-      @media (max-width: 960px) {
-        /* Additionally pin the host on small screens, so no drag anywhere
-           can rubber-band the page. The explicit height matters: inside Home
-           Assistant an ancestor with transform/contain can become the
-           fixed-position containing block, and inset alone would then size
-           the panel to that (possibly short) ancestor instead of the
-           screen. */
+      @media ${G} {
+        /* Keeps its explicit height: in Home Assistant a transformed ancestor can be the containing block. */
         :host {
           position: fixed;
           inset: 0;
           overscroll-behavior: none;
         }
-        /* Edge to edge: the timeline's scroll indicator should sit at the
-           screen edge, so the gutter lives on the inner content instead. */
         .wrap {
           padding: 0 var(--safe-right) 0 var(--safe-left);
-          overflow: hidden;
-          overscroll-behavior: none;
         }
         .wrap > .card {
-          margin: calc(8px + var(--safe-top)) 12px 0;
+          margin: calc(var(--space-md) + var(--safe-top)) var(--inset) 0;
         }
       }
     `
 ];
 D([
-  p({ attribute: !1 })
-], C.prototype, "hass", 2);
+  u({ attribute: !1 })
+], A.prototype, "hass", 2);
 D([
-  p({ attribute: !1 })
-], C.prototype, "narrow", 2);
+  u({ attribute: !1 })
+], A.prototype, "narrow", 2);
 D([
-  _()
-], C.prototype, "_config", 2);
+  f()
+], A.prototype, "_config", 2);
 D([
-  _()
-], C.prototype, "_error", 2);
+  f()
+], A.prototype, "_error", 2);
 D([
-  _()
-], C.prototype, "_selectedId", 2);
+  f()
+], A.prototype, "_selectedId", 2);
 D([
-  _()
-], C.prototype, "_preview", 2);
-C = D([
-  L("sundial-panel")
-], C);
+  f()
+], A.prototype, "_preview", 2);
+A = D([
+  C("sundial-panel")
+], A);
 export {
-  C as SundialPanel
+  A as SundialPanel
 };

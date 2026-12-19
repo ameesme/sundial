@@ -9,6 +9,10 @@ import type {
 
 export const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
+// The preview scrubber's grid, in minutes.
+export const SCRUB_STEP = 5;
+export const SCRUB_MAX = HOURS.length * 60 - SCRUB_STEP;
+
 // Slider bounds for color-temperature inputs.
 export const KELVIN_MIN = 1500;
 export const KELVIN_MAX = 6500;
@@ -161,5 +165,6 @@ export function hexToRgb(hex: string): [number, number, number] {
 export function currentHour(): number {
   const now = new Date();
   const minutes = now.getHours() * 60 + now.getMinutes();
-  return Math.min(1435, Math.round(minutes / 5) * 5) / 60;
+  const snapped = Math.round(minutes / SCRUB_STEP) * SCRUB_STEP;
+  return Math.min(SCRUB_MAX, snapped) / 60;
 }

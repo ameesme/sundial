@@ -2,7 +2,8 @@ import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import { cogFilledIcon } from "../icons";
-import { baseStyles, cellStyles } from "../theme";
+import { slider } from "../form-fields";
+import { baseStyles, cellStyles, mobile } from "../theme";
 import type {
   Brush,
   LightInfo,
@@ -13,6 +14,8 @@ import type {
 } from "../types";
 import {
   HOURS,
+  SCRUB_MAX,
+  SCRUB_STEP,
   canPaint,
   cellColor,
   currentHour,
@@ -53,22 +56,25 @@ export class TimelineGrid extends LitElement {
       :host {
         display: block;
         height: 100%;
+        min-height: 0;
       }
-      /* As tall as its rows, until the window runs out: then they scroll. */
       .card {
         display: flex;
         flex-direction: column;
         max-height: 100%;
-        margin-bottom: 0;
+        margin: 0;
         padding: 0;
         overflow: hidden;
       }
       .scroll {
         min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
+        overflow: hidden auto;
         overscroll-behavior: contain;
-        padding-bottom: 16px;
+        padding-bottom: var(--space-xl);
+      }
+      .scroll.locked {
+        overflow: hidden;
+        touch-action: none;
       }
       slot[name="footer"]::slotted(*) {
         flex: none;
@@ -76,153 +82,75 @@ export class TimelineGrid extends LitElement {
       .rows {
         display: flex;
         flex-direction: column;
-        gap: 1px;
-        padding: 0 18px;
+        gap: var(--hairline);
+        padding: 0 var(--inset);
       }
       .gridrow {
         display: grid;
-        /* Wide enough that the state tags don't eat into the light name. */
-        grid-template-columns: 230px 1fr;
-        gap: 1px;
+        grid-template-columns: var(--label-width) minmax(0, 1fr);
+        gap: var(--hairline);
         align-items: center;
+      }
+      .lightrow + .lightrow {
+        margin-top: var(--space-sm);
       }
       .section-row {
-        padding-bottom: 5px;
-        border-bottom: 1px solid var(--border);
+        margin: var(--space-3xl) 0 var(--space-md);
+        padding-bottom: var(--space-sm);
+        border-bottom: var(--line);
       }
-      /* Rooms sit further apart than the lights within them. */
-      @media (min-width: 961px) {
-        .lightrow + .lightrow {
-          margin-top: 6px;
-        }
-        .section-row {
-          margin: 20px 0 9px;
-        }
-      }
-      /* Thin light playhead at the currently shown time. */
-      .cells .playhead {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 1px;
-        background: var(--accent);
-        opacity: 0.55;
-        z-index: 4;
-        pointer-events: none;
-      }
-      .hours {
-        display: grid;
-        grid-template-columns: repeat(24, 1fr);
-        gap: 1px;
-      }
-      /* Above the rows' playheads (z-index 4). */
       .timehead {
         position: sticky;
-        /* Overlaps by a pixel so subpixel scrolling can't show rows above it. */
-        top: -1px;
-        z-index: 6;
-        padding: 14px 0 4px;
+        /* Hides rows peeking through at fractional scroll positions. */
+        top: calc(-1 * var(--hairline));
+        z-index: 1;
+        padding: var(--space-lg) 0 var(--space-xs);
         background: var(--surface);
       }
-      .label {
-        z-index: 3;
-        align-self: stretch;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 0.82rem;
-        font-weight: 500;
-        color: var(--text);
-        white-space: nowrap;
-        overflow: hidden;
-        padding-right: 4px;
-      }
-      .label .text-col {
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      .label .lname {
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .label svg {
-        width: 12px;
-        height: 12px;
-        flex: none;
-        opacity: 0.4;
-      }
-      /* Live state beside the name — the same pill the Status sheet uses for
-         Automatic/Manual. line-height 1.5 with 1px vertical padding keeps it
-         inside the row's existing line box, so it can't change a row's
-         height. */
-      .tag {
-        flex: none;
-        /* No vertical padding: the pill has to stay shorter than the name's
-           own line box, or it grows the row (it is its own line on mobile). */
-        padding: 0 8px;
-        border-radius: 999px;
-        background: var(--accent-soft);
-        color: var(--accent-strong);
-        font-size: 0.62rem;
-        font-weight: 700;
-        line-height: 1.5;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-      .tag.manual {
-        background: var(--danger);
-        color: var(--surface);
-      }
-      /* Off/unavailable: the light isn't being driven, so keep it quiet. */
-      .tag.idle {
-        background: transparent;
-        color: var(--text-soft);
-        box-shadow: inset 0 0 0 1px var(--border);
-      }
-      .label.clickable:hover svg {
-        opacity: 0.9;
-      }
-      .label.clickable {
-        cursor: pointer;
-      }
-      .sunrow .label {
-        color: var(--accent-strong);
-      }
-      .gridrow.rowselected .label {
-        color: var(--accent-strong);
-      }
-      /* Matches the form section headings (.section in baseStyles). */
-      .label.section-label {
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--text);
-        padding-top: 8px;
-      }
       .hourhead {
-        font-size: 0.7rem;
+        overflow: hidden;
+        font-size: var(--font-xs);
         text-align: center;
         color: var(--text-soft);
       }
       .hourhead.now {
         color: var(--accent-strong);
-        font-weight: 700;
+        font-weight: bold;
       }
-      .scrubrow .track {
-        grid-column: 2 / -1;
+      .label {
         display: flex;
         align-items: center;
+        gap: var(--space-xs);
+        min-width: 0;
+        padding-right: var(--space-xs);
+        font-size: var(--font-sm);
+        font-weight: var(--weight-medium);
+        white-space: nowrap;
       }
-      .scrubrow input[type="range"] {
-        width: 100%;
+      .label.clickable {
+        cursor: pointer;
+      }
+      .label svg {
+        flex: none;
+        width: var(--icon-xs);
+        height: var(--icon-xs);
+        opacity: var(--faded);
+      }
+      .label.clickable:hover svg {
+        opacity: 1;
+      }
+      .sunrow .label,
+      .rowselected .label {
+        color: var(--accent-strong);
+      }
+      .lname {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .clock {
         font-variant-numeric: tabular-nums;
-        font-weight: 700;
+        font-weight: bold;
         color: var(--accent-strong);
       }
       .now-btn {
@@ -230,40 +158,42 @@ export class TimelineGrid extends LitElement {
         border: none;
         padding: 0;
         margin-left: auto;
-        font-size: 0.7rem;
+        font-size: var(--font-xs);
         color: var(--text-soft);
         cursor: pointer;
-        text-transform: lowercase;
       }
       .now-btn:hover {
         color: var(--accent-strong);
       }
-      .cell {
-        height: 30px;
-        cursor: pointer;
+      .playhead {
+        position: absolute;
+        inset-block: 0;
+        width: var(--hairline);
+        background: var(--accent);
+        opacity: var(--faded);
+        pointer-events: none;
       }
-      @media (max-width: 960px) {
-        .cell {
-          height: 52px;
-        }
+      .cell {
+        height: var(--chart-height);
+        cursor: pointer;
       }
       .cell.readonly {
         cursor: default;
       }
       .cell.selected {
-        border: 2px var(--accent-strong) solid;
+        border: var(--stroke) solid var(--accent-strong);
       }
       .tooling .cell {
         cursor: crosshair;
-        user-select: none;
         -webkit-user-select: none;
+        user-select: none;
       }
       .painting .cells {
         touch-action: pan-y;
       }
       .painting .sunrow .cells,
       .blocked .cells {
-        opacity: 0.35;
+        opacity: var(--faded);
       }
       .painting .sunrow .cell,
       .blocked .cell {
@@ -275,80 +205,43 @@ export class TimelineGrid extends LitElement {
           background: var(--accent-soft);
         }
       }
-      /* Preview-only scrub bar above the grid on small screens. */
       .scrub-bar {
         display: none;
       }
-      @media (max-width: 960px) {
-        :host {
-          min-height: 0;
-        }
-        /* Edge to edge: the grid fits the width (no horizontal scrolling). */
+      @media ${mobile} {
         .card {
           height: 100%;
         }
-        .scrub-bar {
-          display: block;
-          padding: 10px 14px 6px;
-          flex: none;
-        }
-        .scrubrow {
-          display: none;
-        }
         .scroll {
           flex: 1;
-          -webkit-overflow-scrolling: touch;
         }
-        /* The scrollview is edge to edge (indicator at the screen edge);
-           the content re-applies the gutter. */
-        .rows {
-          padding: 0 12px;
+        .scrub-bar {
+          display: block;
+          flex: none;
+          padding: var(--space-md) var(--inset) var(--space-xs);
         }
-        .scroll.locked {
-          overflow: hidden;
-          touch-action: none;
-        }
-        /* Stacked rows: the name spans the full width and the 24 cells sit
-           underneath, edge to edge. minmax(0, 1fr) so the cells can shrink
-           below the hour digits' width. */
-        .gridrow {
-          grid-template-columns: minmax(0, 1fr);
-          margin-bottom: 6px;
-        }
-        .cells,
-        .hours {
-          grid-template-columns: repeat(24, minmax(0, 1fr));
-        }
-        .gridrow .label {
-          font-size: 0.8rem;
-          padding: 4px 0 2px;
-          margin-bottom: 3px;
-        }
-        .gridrow .label.section-label {
-          padding-top: 22px;
-        }
-        /* Keep the room heading tight to the first light under it. */
-        .section-row {
-          margin-bottom: 4px;
-        }
-        .section-row .label {
-          margin-bottom: 0;
-          padding-bottom: 0;
-        }
+        .scrubrow,
         .headrow .label {
           display: none;
         }
-        .headrow {
-          margin-bottom: 0;
-          padding-bottom: 4px;
+        .timehead {
+          padding: var(--hairline) 0 var(--space-xs);
+          background: var(--bg);
         }
         .hourhead {
-          font-size: 0.55rem;
-          overflow: hidden;
+          font-size: var(--font-2xs);
         }
-        .timehead {
-          padding: 1px 0 0;
-          background: var(--bg);
+        .gridrow {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .lightrow + .lightrow {
+          margin-top: var(--space-md);
+        }
+        .section-row {
+          margin-bottom: var(--space-xs);
+        }
+        .label {
+          padding: var(--space-xs) 0;
         }
       }
     `,
@@ -398,9 +291,7 @@ export class TimelineGrid extends LitElement {
           ${this._sunRow()}
           ${this._lightGroups().map(
             (group) => html`
-              <div class="gridrow section-row">
-                <div class="label section-label">${group.area}</div>
-              </div>
+              <div class="heading section-row">${group.area}</div>
               ${group.lights.map((light) => this._lightRow(light))}
             `
           )}
@@ -482,19 +373,13 @@ export class TimelineGrid extends LitElement {
 
   // Both scrubbers work in minutes with 5-minute steps.
   private get _minutes(): number {
-    return Math.round((this.previewHour * 60) / 5) * 5;
+    return Math.round((this.previewHour * 60) / SCRUB_STEP) * SCRUB_STEP;
   }
 
-  private _slider(): TemplateResult {
-    return html`<input
-      type="range"
-      min="0"
-      max="1435"
-      step="5"
-      .value=${String(this._minutes)}
-      @input=${(e: Event) =>
-        this._emit("scrub", Number((e.target as HTMLInputElement).value) / 60)}
-    />`;
+  private _scrubber(): TemplateResult {
+    return slider(this._minutes, 0, SCRUB_MAX, SCRUB_STEP, (v) =>
+      this._emit("scrub", v / 60)
+    );
   }
 
   // Desktop, while previewing: part of the grid, so the track lines up with
@@ -505,34 +390,12 @@ export class TimelineGrid extends LitElement {
         <span class="clock">${this._clockLabel}</span>
         <button class="now-btn" @click=${this._jumpToNow} title="Jump to now">now</button>
       </div>
-      <div class="track">${this._slider()}</div>
+      ${this._scrubber()}
     </div>`;
   }
 
-  // Mobile-only, shown while previewing: a full-width custom slider in the
-  // min–max component's styling — whole hours, no readout (the playhead in
-  // the charts shows the position).
   private _scrubBar(): TemplateResult {
-    const minutes = this._minutes;
-    return html`<div class="scrub-bar">
-      <div class="minmax">
-        <div class="minmax-track">
-          <div
-            class="minmax-fill"
-            style="left:0;width:${(minutes / 1435) * 100}%"
-          ></div>
-        </div>
-        <input
-          type="range"
-          min="0"
-          max="1435"
-          step="5"
-          .value=${String(minutes)}
-          @input=${(e: Event) =>
-            this._emit("scrub", Number((e.target as HTMLInputElement).value) / 60)}
-        />
-      </div>
-    </div>`;
+    return html`<div class="scrub-bar">${this._scrubber()}</div>`;
   }
 
   private _jumpToNow(): void {
@@ -567,9 +430,7 @@ export class TimelineGrid extends LitElement {
         title="Edit the sun"
         @click=${() => this._emit("select-sun", null)}
       >
-        <span class="text-col">
-          <span class="lname">☀️ Sun</span>
-        </span>
+        <span class="lname">☀️ Sun</span>
         ${cogFilledIcon}
       </div>
       <div class="cells">
@@ -616,9 +477,7 @@ export class TimelineGrid extends LitElement {
         title="Edit ${light.name}"
         @click=${() => this._emit("select-light", light.entity_id)}
       >
-        <span class="text-col">
-          <span class="lname">${light.name}</span>
-        </span>
+        <span class="lname">${light.name}</span>
         ${this._statusTag(light.entity_id)} ${cogFilledIcon}
       </div>
       <div
@@ -655,11 +514,11 @@ export class TimelineGrid extends LitElement {
     if (!light) return nothing;
     if (light.state !== "on") {
       const off = light.state === "off";
-      return html`<span class="tag idle">${off ? "Off" : "Unavailable"}</span>`;
+      return html`<span class="pill idle">${off ? "Off" : "Unavailable"}</span>`;
     }
     return light.manual_control
-      ? html`<span class="tag manual">Manual</span>`
-      : html`<span class="tag">Auto</span>`;
+      ? html`<span class="pill manual">Manual</span>`
+      : html`<span class="pill">Auto</span>`;
   }
 
   private _cell(
