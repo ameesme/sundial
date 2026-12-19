@@ -32,6 +32,9 @@ export interface CellRef {
 // Horizontal travel before a touch counts as drawing instead of scrolling.
 const TOUCH_SLOP = 8;
 
+// Any tighter and the hour numbers run into each other.
+const MIN_HOUR_WIDTH = 17;
+
 interface Stroke {
   x: number;
   start: CellRef;
@@ -119,11 +122,20 @@ export class TimelineGrid extends LitElement {
         padding: var(--space-lg) 0 var(--space-xs);
         background: var(--surface);
       }
+      .hours {
+        container: hours / inline-size;
+        font-size: var(--font-xs);
+      }
       .hourhead {
         overflow: hidden;
-        font-size: var(--font-xs);
         text-align: center;
         color: var(--text-soft);
+        transition: opacity var(--duration) ease;
+      }
+      @container hours (max-width: ${HOURS.length * MIN_HOUR_WIDTH}px) {
+        .hourhead {
+          opacity: 0;
+        }
       }
       .hourhead.now {
         color: var(--accent-strong);
@@ -247,7 +259,8 @@ export class TimelineGrid extends LitElement {
           padding: var(--hairline) 0 var(--space-xs);
           background: var(--bg);
         }
-        .hourhead {
+        .hours {
+          container: none;
           font-size: var(--font-2xs);
         }
         .gridrow {
