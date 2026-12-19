@@ -8,9 +8,9 @@ import type { Brush, Tool } from "../types";
 
 const TOOLS: { id: Tool; label: string; title: string; icon: TemplateResult }[] = [
   { id: "select", label: "Select", title: "Select an hour to edit it", icon: cursorIcon },
-  { id: "pick", label: "Pick", title: "Pick a value from the timeline", icon: eyedropperIcon },
-  { id: "draw", label: "Draw", title: "Draw the value on the timeline", icon: pencilIcon },
-  { id: "erase", label: "Erase", title: "Return hours to automatic", icon: eraserIcon },
+  { id: "pick", label: "Pick", title: "Copy a value from the timeline", icon: eyedropperIcon },
+  { id: "draw", label: "Draw", title: "Draw your value on the timeline", icon: pencilIcon },
+  { id: "erase", label: "Erase", title: "Put hours back on the sun", icon: eraserIcon },
 ];
 
 // Below this the tools and the value editor each get their own row.

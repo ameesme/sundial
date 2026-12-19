@@ -492,7 +492,7 @@ export class TimelineGrid extends LitElement {
     const blockedReason = !blocked
       ? null
       : this.brush
-        ? "This light doesn't support RGB colours"
+        ? "This light can't do RGB colours"
         : "Pick or set a value first";
     return html`<div
       class="gridrow lightrow ${selected} ${blocked ? "blocked" : ""}"

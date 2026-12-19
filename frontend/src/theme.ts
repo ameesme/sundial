@@ -189,6 +189,12 @@ export const baseStyles = css`
     letter-spacing: var(--tracking);
   }
 
+  .with-info {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
   .section {
     margin: var(--space-3xl) 0 var(--space-sm);
   }

@@ -672,7 +672,7 @@ export class SchemaEditor extends LitElement {
         <button
           class="btn ghost"
           ?disabled=${this._active}
-          title=${this._active ? "This schema is active" : "Apply this schema"}
+          title=${this._active ? "This schema is active" : "Use this schema"}
           @click=${this._setActive}
         >
           ${checkCircleIcon} ${this._active ? "Active" : "Apply"}
@@ -699,14 +699,14 @@ export class SchemaEditor extends LitElement {
         ?disabled=${!deletable}
         title=${deletable
           ? "Delete schema"
-          : "The default schema cannot be deleted"}
+          : "You can't delete the default schema"}
         @click=${this._delete}
       >
         ${trashIcon}
       </button>
       <button
         class="icon-btn ${this.preview ? "active" : ""}"
-        title="Preview on lights"
+        title="Preview on your lights"
         @click=${() => this._emit("preview-toggle", !this.preview)}
       >
         ${eyeIcon}
@@ -714,7 +714,7 @@ export class SchemaEditor extends LitElement {
       <button
         class="icon-btn ${this._active ? "active" : ""}"
         ?disabled=${this._active}
-        title=${this._active ? "This schema is active" : "Apply this schema"}
+        title=${this._active ? "This schema is active" : "Use this schema"}
         @click=${this._setActive}
       >
         ${checkCircleIcon}
@@ -742,7 +742,7 @@ export class SchemaEditor extends LitElement {
         ?disabled=${!deletable}
         title=${deletable
           ? "Delete schema"
-          : "The default schema cannot be deleted"}
+          : "You can't delete the default schema"}
         @click=${this._delete}
       >
         ${trashIcon} Delete
@@ -973,7 +973,7 @@ export class SchemaEditor extends LitElement {
     return html`<div class="actions">
       <button
         class="btn ghost small"
-        title="Set the bounds to ${range[0]}–${range[1]} K"
+        title="The light says it can do ${range[0]}–${range[1]} K"
         @click=${() =>
           this._patchLight(entityId, {
             min_color_temp: range[0],
@@ -1045,29 +1045,27 @@ export class SchemaEditor extends LitElement {
           )}
           ${this._renderBulbRangeReset(entityId, cfg)}`
         : nothing}
-      ${sectionHeading(
-        "Behaviour",
-        "Cap keeps the light tracking the sun, clamped into its range; Scale " +
-          "sweeps the whole range across the day. Sending brightness and " +
-          "colour separately helps lights that drop combined commands " +
-          "(e.g. IKEA)."
-      )}
+      ${sectionHeading("Behaviour")}
       ${selectField(
         "Limits",
         cfg.limit_mode,
         [
-          { value: "cap", label: "Cap (clamp to range)" },
-          { value: "scale", label: "Scale (map onto range)" },
+          { value: "cap", label: "Clamp" },
+          { value: "scale", label: "Scale" },
         ],
         (v) =>
-          this._patchLight(entityId, { limit_mode: v as "cap" | "scale" })
+          this._patchLight(entityId, { limit_mode: v as "cap" | "scale" }),
+        "Clamp follows the sun and stops at your limits. Scale stretches the " +
+          "sun's day to fit exactly between them."
       )}
       ${this._renderRenderModeSelect(entityId, cfg)}
       <div class="actions">
         ${checkboxField(
           "Send brightness and colour separately",
           cfg.separate_turn_on_commands,
-          (v) => this._patchLight(entityId, { separate_turn_on_commands: v })
+          (v) => this._patchLight(entityId, { separate_turn_on_commands: v }),
+          "Some lights, like the ones from IKEA, miss something when brightness " +
+            "and colour arrive together. Turn this on if yours does that."
         )}
       </div>
     `;

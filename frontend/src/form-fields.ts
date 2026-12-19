@@ -20,10 +20,14 @@ import {
 
 // A small uppercase section heading; `info` adds an ⓘ tooltip beside it.
 export function sectionHeading(title: string, info?: string): TemplateResult {
-  return html`<div class="section heading">
-    ${title}
+  return html`<div class="section heading">${withInfo(title, info)}</div>`;
+}
+
+function withInfo(label: string, info?: string): TemplateResult {
+  return html`<span class="with-info">
+    ${label}
     ${info ? html`<sundial-info-tip .text=${info}></sundial-info-tip>` : nothing}
-  </div>`;
+  </span>`;
 }
 
 // The panel's custom single-value slider (same styling as the min–max
@@ -219,7 +223,8 @@ export function timeField(
 export function checkboxField(
   label: string,
   value: boolean,
-  onChange: (value: boolean) => void
+  onChange: (value: boolean) => void,
+  info?: string
 ): TemplateResult {
   return html`<label class="toggle">
     <input
@@ -227,7 +232,7 @@ export function checkboxField(
       .checked=${value}
       @change=${(e: Event) => onChange((e.target as HTMLInputElement).checked)}
     />
-    ${label}
+    ${withInfo(label, info)}
   </label>`;
 }
 
@@ -236,10 +241,11 @@ export function selectField(
   label: string,
   value: string,
   options: Array<{ value: string; label: string }>,
-  onChange: (value: string) => void
+  onChange: (value: string) => void,
+  info?: string
 ): TemplateResult {
-  return html`<label class="field inline"
-    >${label}
+  return html`<label class="field inline">
+    ${withInfo(label, info)}
     <select
       @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}
     >

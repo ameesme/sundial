@@ -116,8 +116,8 @@ export class SettingsTab extends LitElement {
       </div>
       ${sectionHeading(
         "Manual control",
-        "When a light is changed by hand, Sundial pauses for it. " +
-          "Auto-reset hands control back after this many seconds (0 = never)."
+        "If you change a light yourself, Sundial leaves it alone. With " +
+          "auto-reset it takes over again after the time you pick here."
       )}
       <div class="actions">
         ${checkboxField(
@@ -138,20 +138,20 @@ export class SettingsTab extends LitElement {
       </div>
       ${sectionHeading(
         "Light commands",
-        "Gap between the two turn-on calls for lights that get brightness " +
-          "and colour sent separately (e.g. IKEA)."
+        "Some lights get brightness and colour one after the other, and this is " +
+          "the pause in between. Make it longer if a light misses the second one."
       )}
       <div class="grid">
         ${numberField(
-          "Split-command delay (ms)",
+          "Pause in ms",
           s.send_split_delay,
           (v) => save({ send_split_delay: v })
         )}
       </div>
       ${sectionHeading(
         "Location",
-        "Coordinates used to calculate sunrise and sunset. Leave blank to " +
-          "use your home's location."
+        "Sundial uses this to work out when the sun rises and sets. Leave it " +
+          "empty to use your home's location."
       )}
       <div class="pair">
         ${coordField(
@@ -169,8 +169,8 @@ export class SettingsTab extends LitElement {
       </div>
       ${sectionHeading(
         "Backup",
-        "Download the full configuration — every schema plus these settings " +
-          "— as a JSON file, or restore a previous export."
+        "Export saves all your schemas and settings to a file. Import replaces " +
+          "everything you have now with what's in that file."
       )}
       <div class="pair">
         <button class="btn ghost" @click=${() => void this._export()}>
