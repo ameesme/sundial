@@ -8,7 +8,8 @@ can easily pin your lights to specific values using the 24-hour **timeline**.
 Everything can be configured in a purpose-built panel that works just as well on
 a phone as on a desktop.
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Open Sundial in the Marketplace on your Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ameesme&repository=sundial&category=integration)
+
 [![GitHub release](https://img.shields.io/github/release/ameesme/sundial.svg)](https://github.com/ameesme/sundial/releases)
 [![License](https://img.shields.io/github/license/ameesme/sundial.svg)](LICENSE)
 
@@ -34,8 +35,9 @@ Each light is a row on the timeline. It follows the sun within its own
 brightness and temperature range, which defaults to what the bulb supports.
 
 #### Overrides
-Tap an hour in the timeline and hit **Override** to set exact values like brightness,
-temperature, or an RGB colour. Sundial blends the values between hours.
+Tap an hour in the timeline and change its brightness, temperature, or RGB colour
+to override it. With the tools below the timeline you can copy a value and draw it
+over more hours. Sundial blends the values between hours.
 
 #### Light groups
 **Add the individual lights rather than a group.** A group reports itself as *on*
@@ -63,8 +65,14 @@ it can recognise as a group in the **Status** section.
 
 ## Installation
 
-**HACS** — add `https://github.com/ameesme/sundial` as a custom repository
-(category *Integration*), install **Sundial**, restart Home Assistant.
+**Marketplace** — open Sundial with the button below, install it and restart
+Home Assistant.
+
+[![Open Sundial in the Marketplace on your Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ameesme&repository=sundial&category=integration)
+
+**HACS**, for Home Assistant before 2026.11 — add
+`https://github.com/ameesme/sundial` as a custom repository (category
+*Integration*), install **Sundial**, restart Home Assistant.
 
 **Manual** — copy `custom_components/sundial` into
 `<config>/custom_components/` and restart.
