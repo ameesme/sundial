@@ -42,7 +42,6 @@ export const tokenStyles = css`
     --font-md: 0.85rem;
     --font-lg: 1.05rem;
     --font-xl: 1.3rem;
-    --font-2xl: 1.8rem;
     --weight-medium: 500;
     --weight-semibold: 600;
     --leading: 1.4;

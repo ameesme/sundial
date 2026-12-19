@@ -185,8 +185,18 @@ export class SchemaEditor extends LitElement {
       .sheet-body > :last-child {
         margin-bottom: 0;
       }
-      .sun-emoji {
-        font-size: var(--font-2xl);
+      .automatic {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-lg);
+      }
+      .automatic .brush {
+        align-self: stretch;
+        opacity: var(--faded);
+      }
+      .automatic .btn {
+        align-self: center;
       }
       .brush {
         display: grid;
@@ -915,25 +925,18 @@ export class SchemaEditor extends LitElement {
         rgb_color: rgb,
         ...patch,
       });
+    const supports = { color: hasColor(light), rgb: Boolean(light?.supports_rgb) };
     if (!explicit) {
-      // Following the sun: just say so — the value controls appear only
-      // once the user explicitly overrides this hour.
-      return html`
-        <div class="hint">
-          <span class="sun-emoji">☀️</span>
-          Following the sun
-          <button class="btn" @click=${() => setCell({})}>Override</button>
+      return html`<div class="automatic">
+        <span class="pill">Automatic</span>
+        <div class="brush" inert>
+          ${brushFields(effective ?? null, supports, setCell)}
         </div>
-      `;
+        <button class="btn" @click=${() => setCell({})}>Override</button>
+      </div>`;
     }
     return html`
-      <div class="brush">
-        ${brushFields(
-          explicit,
-          { color: hasColor(light), rgb: Boolean(light?.supports_rgb) },
-          setCell
-        )}
-      </div>
+      <div class="brush">${brushFields(explicit, supports, setCell)}</div>
       ${brightness <= 0
         ? html`<p class="warn">
             At 0% this light turns off at this hour, and Sundial won't turn it
