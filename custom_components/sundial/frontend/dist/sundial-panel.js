@@ -1263,6 +1263,7 @@ const ge = "(max-width: 960px)", G = ne(ge), Xe = x`
     opacity: var(--faded);
   }
   .swatch {
+    display: grid;
     position: relative;
     flex: none;
     width: var(--control-md);
@@ -1288,7 +1289,6 @@ const ge = "(max-width: 960px)", G = ne(ge), Xe = x`
   .swatch-cell {
     display: flex;
     align-items: flex-end;
-    height: 100%;
     border: var(--stroke) solid var(--surface);
     border-radius: calc(var(--radius-md) - var(--stroke));
     overflow: hidden;
@@ -3509,9 +3509,13 @@ m.styles = [
         grid-column: 1;
       }
       .brush .swatch {
-        grid-area: 1 / 2 / span 2;
+        grid-area: 1 / 2;
+        align-self: stretch;
         width: var(--control-lg);
-        height: var(--control-lg);
+        height: auto;
+      }
+      .brush .field + .field + .swatch {
+        grid-row-end: span 2;
       }
       .sun-driven {
         opacity: var(--faded);

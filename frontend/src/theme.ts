@@ -540,6 +540,7 @@ export const brushStyles = css`
     opacity: var(--faded);
   }
   .swatch {
+    display: grid;
     position: relative;
     flex: none;
     width: var(--control-md);
@@ -565,7 +566,6 @@ export const brushStyles = css`
   .swatch-cell {
     display: flex;
     align-items: flex-end;
-    height: 100%;
     border: var(--stroke) solid var(--surface);
     border-radius: calc(var(--radius-md) - var(--stroke));
     overflow: hidden;

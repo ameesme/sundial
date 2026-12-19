@@ -199,9 +199,13 @@ export class SchemaEditor extends LitElement {
         grid-column: 1;
       }
       .brush .swatch {
-        grid-area: 1 / 2 / span 2;
+        grid-area: 1 / 2;
+        align-self: stretch;
         width: var(--control-lg);
-        height: var(--control-lg);
+        height: auto;
+      }
+      .brush .field + .field + .swatch {
+        grid-row-end: span 2;
       }
       .sun-driven {
         opacity: var(--faded);
