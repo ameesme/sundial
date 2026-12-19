@@ -84,6 +84,7 @@ export class TimelineGrid extends LitElement {
         flex-direction: column;
         gap: var(--hairline);
         padding: 0 var(--inset);
+        isolation: isolate;
       }
       .gridrow {
         display: grid;
@@ -93,6 +94,17 @@ export class TimelineGrid extends LitElement {
       }
       .lightrow + .lightrow {
         margin-top: var(--space-sm);
+      }
+      .filled {
+        position: relative;
+      }
+      .filled::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: calc(-1 * var(--space-2xs)) calc(-1 * var(--space-md));
+        border-radius: var(--radius-md);
+        background: var(--surface-alt);
       }
       .section-row {
         margin: var(--space-3xl) 0 var(--space-md);
@@ -428,9 +440,15 @@ export class TimelineGrid extends LitElement {
     return html`<div class="playhead" style="left:${pos}%"></div>`;
   }
 
+  // A selected hour marks its own cell, so only a whole-row selection fills the row.
+  private _rowClass(id: string): string {
+    if (this.selectedRow !== id) return "";
+    return this.selected ? "rowselected" : "rowselected filled";
+  }
+
   private _sunRow(): TemplateResult {
     const row = this.timeline!.sun;
-    const selected = this.selectedRow === "sun" ? "rowselected" : "";
+    const selected = this._rowClass("sun");
     return html`<div class="gridrow sunrow ${selected}">
       <div
         class="label clickable"
@@ -469,7 +487,7 @@ export class TimelineGrid extends LitElement {
 
   private _lightRow(light: LightInfo): TemplateResult {
     const row = this.timeline!.lights[light.entity_id] ?? [];
-    const selected = this.selectedRow === light.entity_id ? "rowselected" : "";
+    const selected = this._rowClass(light.entity_id);
     const blocked = this.tool === "draw" && !canPaint(light, this.brush);
     const blockedReason = !blocked
       ? null

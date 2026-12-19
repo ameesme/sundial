@@ -61,7 +61,6 @@ export const tokenStyles = css`
     --icon-xs: 14px;
     --icon-sm: 16px;
     --icon-md: 20px;
-    --icon-lg: 32px;
     --control-sm: 28px;
     --control-md: 36px;
     --control-lg: 44px;
@@ -145,17 +144,6 @@ export const baseStyles = css`
   .muted {
     color: var(--text-soft);
     font-size: var(--font-md);
-  }
-
-  .hint {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-md);
-    color: var(--text-soft);
-    font-size: var(--font-md);
-    text-align: center;
   }
 
   .warn {

@@ -18,7 +18,6 @@ import {
   selectField,
 } from "../form-fields";
 import {
-  bulbIcon,
   checkCircleIcon,
   closeIcon,
   cogIcon,
@@ -125,53 +124,43 @@ export class SchemaEditor extends LitElement {
       .layout {
         flex: 1;
         min-height: 0;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) var(--side-width);
-        grid-template-rows: minmax(0, 1fr);
-        gap: var(--space-xl);
+        display: flex;
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
       }
       .side {
+        --motion: var(--duration-slow) var(--ease-sheet);
         display: flex;
         flex-direction: column;
-        min-height: 0;
+        width: 0;
+        opacity: 0;
+        transition:
+          width var(--motion),
+          margin var(--motion),
+          opacity var(--motion);
       }
-      .side.card {
-        align-self: start;
-        max-height: 100%;
+      .side.open {
+        width: var(--side-width);
+        margin-left: var(--space-xl);
+        opacity: 1;
+      }
+      .side .card {
+        display: flex;
+        flex-direction: column;
+        width: var(--side-width);
+        min-height: 0;
         margin: 0;
         padding: 0;
         border-color: var(--accent);
         overflow: hidden;
-        animation: card-in var(--duration-slow) var(--ease-sheet);
-      }
-      .side.card.leaving {
-        animation: card-out var(--duration) ease-in forwards;
-      }
-      @keyframes card-in {
-        from {
-          opacity: 0;
-          transform: translateX(var(--space-2xl));
-        }
-      }
-      @keyframes card-out {
-        to {
-          opacity: 0;
-          transform: translateX(var(--space-2xl));
-        }
+        animation: fade-in var(--duration-slow) ease-out;
       }
       @keyframes fade-in {
         from {
           opacity: 0;
         }
-      }
-      .side .hint {
-        flex: 1;
-        animation: fade-in var(--duration-slow) ease-out;
-      }
-      .side .hint svg {
-        width: var(--icon-lg);
-        height: var(--icon-lg);
-        opacity: var(--faded);
       }
 
       .sheet-head {
@@ -286,9 +275,6 @@ export class SchemaEditor extends LitElement {
         .name {
           font-size: var(--font-lg);
         }
-        .layout {
-          grid-template-columns: minmax(0, 1fr);
-        }
       }
     `,
   ];
@@ -301,6 +287,7 @@ export class SchemaEditor extends LitElement {
   @state() private _draft!: Schema;
   @state() private _timeline?: TimelineData;
   @state() private _sel: Selection = null;
+  @state() private _closing = false;
   @state() private _previewHour = currentHour();
   @state() private _isMobile = false;
   @state() private _status: StatusPayload | null = null;
@@ -332,6 +319,7 @@ export class SchemaEditor extends LitElement {
   }
 
   protected override willUpdate(changed: PropertyValues): void {
+    if (changed.has("_sel")) this._closing = false;
     if (changed.has("schema")) {
       if (this._draft?.id !== this.schema.id) {
         this._flushSave();
@@ -763,29 +751,22 @@ export class SchemaEditor extends LitElement {
   }
 
   private _renderSide(): TemplateResult {
-    if (!this._sel) {
-      // Nothing selected: a quiet placeholder (settings live behind the
-      // gear button).
-      return html`<div class="side">
-        <div class="hint">
-          ${bulbIcon}
-          <span>Select a light to configure it</span>
-        </div>
-      </div>`;
-    }
-    return html`${keyed(
-      this._sel.kind,
-      html`<div class="side card">${this._renderSheet(this._closeSide)}</div>`
-    )}`;
+    return html`<div class="side ${this._sel && !this._closing ? "open" : ""}">
+      ${this._sel &&
+      keyed(
+        this._sel.kind,
+        html`<div class="card">${this._renderSheet(this._closeSide)}</div>`
+      )}
+    </div>`;
   }
 
   private _closeSide = async (): Promise<void> => {
-    const closing = this._sel;
-    const card = this.renderRoot.querySelector(".side.card");
-    card?.classList.add("leaving");
-    await Promise.allSettled(card?.getAnimations().map((a) => a.finished) ?? []);
-    card?.classList.remove("leaving");
-    if (this._sel === closing) this._sel = null;
+    if (!this._sel) return;
+    this._closing = true;
+    await this.updateComplete;
+    const motion = this.renderRoot.querySelector(".side")?.getAnimations() ?? [];
+    await Promise.allSettled(motion.map((a) => a.finished));
+    if (this._closing) this._sel = null;
   };
 
   private _renderDrawer(): TemplateResult {
@@ -920,12 +901,12 @@ export class SchemaEditor extends LitElement {
     ></sundial-settings-tab>`;
   }
 
-  // The edited row's 24 cells, mirrored live above the editor.
+  // Mirrors the edited row in the mobile drawer, which covers the timeline.
   private _renderRowPreview(
     cells: { brightness: number; color_temp: number }[] | undefined,
     entityId?: string
   ): TemplateResult | typeof nothing {
-    if (!cells?.length) return nothing;
+    if (!this._isMobile || !cells?.length) return nothing;
     // No entityId means the sun's row, which always has colour.
     const colorless = entityId !== undefined && !hasColor(this._lightInfo(entityId));
     return html`<sundial-row-preview
