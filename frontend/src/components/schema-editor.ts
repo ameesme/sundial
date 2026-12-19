@@ -27,7 +27,7 @@ import {
   restoreIcon,
   trashIcon,
 } from "../icons";
-import { MOBILE_QUERY, baseStyles, brushStyles, mobile } from "../theme";
+import { baseStyles, brushStyles, mobile } from "../theme";
 import type {
   Brush,
   ConfigPayload,
@@ -230,8 +230,9 @@ export class SchemaEditor extends LitElement {
       }
 
       dialog.drawer {
-        inset: auto 0 0;
-        width: 100%;
+        inset-block: auto 0;
+        inset-inline: auto 0;
+        width: 100cqw;
         max-width: none;
         max-height: calc(100vh - var(--control-lg) - var(--safe-top));
         max-height: calc(100dvh - var(--control-lg) - var(--safe-top));
@@ -261,7 +262,7 @@ export class SchemaEditor extends LitElement {
         opacity: 1;
       }
 
-      @media ${mobile} {
+      @container ${mobile} {
         .head {
           position: relative;
           z-index: 1;
@@ -283,13 +284,13 @@ export class SchemaEditor extends LitElement {
   @property({ attribute: false }) config!: ConfigPayload;
   @property({ attribute: false }) api!: SundialApi;
   @property({ type: Boolean }) preview = false;
+  @property({ type: Boolean }) mobile = false;
 
   @state() private _draft!: Schema;
   @state() private _timeline?: TimelineData;
   @state() private _sel: Selection = null;
   @state() private _closing = false;
   @state() private _previewHour = currentHour();
-  @state() private _isMobile = false;
   @state() private _status: StatusPayload | null = null;
   // Whether the Status section is expanded — kept on the editor so it stays
   // open while stepping between lights.
@@ -301,10 +302,6 @@ export class SchemaEditor extends LitElement {
   private _saveTimer?: number;
   private _timelineTimer?: number;
   private _statusTimer?: number;
-  private _mql?: MediaQueryList;
-  private readonly _onMqChange = (e: MediaQueryListEvent): void => {
-    this._isMobile = e.matches;
-  };
 
   private get _active(): boolean {
     return this.schema.id === this.config.active_schema_id;
@@ -312,9 +309,6 @@ export class SchemaEditor extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this._mql = window.matchMedia(MOBILE_QUERY);
-    this._isMobile = this._mql.matches;
-    this._mql.addEventListener("change", this._onMqChange);
     window.addEventListener("keydown", this._onKeyDown);
   }
 
@@ -354,7 +348,6 @@ export class SchemaEditor extends LitElement {
     window.clearTimeout(this._previewTimer);
     window.clearTimeout(this._timelineTimer);
     this._stopStatusPolling();
-    this._mql?.removeEventListener("change", this._onMqChange);
     window.removeEventListener("keydown", this._onKeyDown);
     super.disconnectedCallback();
   }
@@ -521,7 +514,7 @@ export class SchemaEditor extends LitElement {
   // --- timeline tools ------------------------------------------------------
 
   private _onKeyDown = (e: KeyboardEvent): void => {
-    const inDrawer = this._isMobile && this._sel;
+    const inDrawer = this.mobile && this._sel;
     if (e.key !== "Escape" || inDrawer) return;
     this._tool = "select";
     void this._closeSide();
@@ -610,7 +603,7 @@ export class SchemaEditor extends LitElement {
         >
           ${pencilIcon}
         </button>
-        ${this._isMobile ? nothing : this._renderSchemaActions()}
+        ${this.mobile ? nothing : this._renderSchemaActions()}
         <span class="grow"></span>
         ${this._renderActions()}
       </div>
@@ -625,7 +618,7 @@ export class SchemaEditor extends LitElement {
             .selectedRow=${this._selectedRow}
             .previewHour=${this._previewHour}
             .previewActive=${this.preview}
-            .scrollLocked=${this._isMobile && this._sel !== null}
+            .scrollLocked=${this.mobile && this._sel !== null}
             .tool=${this._tool}
             .brush=${this._brush}
             @select-cell=${(e: CustomEvent<CellRef>) => this._onSelectCell(e.detail)}
@@ -650,10 +643,10 @@ export class SchemaEditor extends LitElement {
           </sundial-timeline-grid>
         </div>
 
-        ${this._isMobile ? nothing : this._renderSide()}
+        ${this.mobile ? nothing : this._renderSide()}
       </div>
 
-      ${this._isMobile && this._sel ? this._renderDrawer() : nothing}
+      ${this.mobile && this._sel ? this._renderDrawer() : nothing}
     `;
   }
 
@@ -661,7 +654,7 @@ export class SchemaEditor extends LitElement {
   // rather than hidden, so nothing shifts around.
   private _renderActions(): TemplateResult {
     const deletable = this._draft.id !== "default";
-    if (!this._isMobile) {
+    if (!this.mobile) {
       return html`
         <button
           class="btn ${this.preview ? "" : "ghost"}"
@@ -906,7 +899,7 @@ export class SchemaEditor extends LitElement {
     cells: { brightness: number; color_temp: number }[] | undefined,
     entityId?: string
   ): TemplateResult | typeof nothing {
-    if (!this._isMobile || !cells?.length) return nothing;
+    if (!this.mobile || !cells?.length) return nothing;
     // No entityId means the sun's row, which always has colour.
     const colorless = entityId !== undefined && !hasColor(this._lightInfo(entityId));
     return html`<sundial-row-preview

@@ -2,8 +2,9 @@ import { css, unsafeCSS } from "lit";
 
 import { HOURS } from "./utils";
 
-export const MOBILE_QUERY = "(max-width: 960px)";
-export const mobile = unsafeCSS(MOBILE_QUERY);
+// Measured on the panel, not the window: Home Assistant's sidebar takes its share first.
+export const MOBILE_WIDTH = 960;
+export const mobile = unsafeCSS(`(max-width: ${MOBILE_WIDTH}px)`);
 
 // Set on the root panel; custom properties inherit into every shadow root.
 export const tokenStyles = css`
@@ -104,13 +105,6 @@ export const tokenStyles = css`
     --on-accent: #1b1410;
     --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     color-scheme: dark;
-  }
-
-  @media ${mobile} {
-    :host {
-      --chart-height: 52px;
-      --inset: var(--space-lg);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -494,7 +488,7 @@ export const baseStyles = css`
     padding: var(--space-3xl);
   }
 
-  @media ${mobile} {
+  @container ${mobile} {
     .card {
       padding-inline: 0;
       border: none;

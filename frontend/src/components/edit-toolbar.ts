@@ -82,7 +82,7 @@ export class EditToolbar extends LitElement {
           max-width: none;
         }
       }
-      @media ${mobile} {
+      @container ${mobile} {
         :host {
           padding-bottom: calc(var(--space-md) + var(--safe-bottom));
         }

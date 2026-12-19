@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { SundialApi, errorMessage } from "./api";
-import { baseStyles, mobile, tokenStyles } from "./theme";
+import { MOBILE_WIDTH, baseStyles, mobile, tokenStyles } from "./theme";
 import type { ConfigPayload, HomeAssistant } from "./types";
 import { defaultSchema } from "./utils";
 
@@ -27,6 +27,7 @@ export class SundialPanel extends LitElement {
     css`
       :host {
         display: block;
+        container-type: inline-size;
         height: 100vh;
         height: 100dvh;
         overflow: hidden;
@@ -51,14 +52,16 @@ export class SundialPanel extends LitElement {
         border-color: var(--danger);
         color: var(--danger);
       }
-      @media ${mobile} {
-        /* Keeps its explicit height: in Home Assistant a transformed ancestor can be the containing block. */
-        :host {
-          position: fixed;
-          inset: 0;
-          overscroll-behavior: none;
-        }
+      /* Only when Home Assistant's sidebar is an overlay: a docked one would be covered. */
+      :host([narrow]) {
+        position: fixed;
+        inset: 0;
+        overscroll-behavior: none;
+      }
+      @container ${mobile} {
         .wrap {
+          --chart-height: 52px;
+          --inset: var(--space-lg);
           padding: 0 var(--safe-right) 0 var(--safe-left);
         }
         .wrap > .card {
@@ -69,26 +72,32 @@ export class SundialPanel extends LitElement {
   ];
 
   @property({ attribute: false }) hass?: HomeAssistant;
-  @property({ attribute: false }) narrow = false;
+  @property({ type: Boolean, reflect: true }) narrow = false;
 
   @state() private _config?: ConfigPayload;
   @state() private _error?: string;
   @state() private _selectedId?: string;
   @state() private _preview = false;
+  @state() private _mobile = false;
 
   private _api?: SundialApi;
   private _loaded = false;
   private _mqDark?: MediaQueryList;
   private readonly _onSchemeChange = (): void => this._syncTheme();
+  private readonly _resize = new ResizeObserver(([entry]) => {
+    this._mobile = entry.contentRect.width <= MOBILE_WIDTH;
+  });
 
   override connectedCallback(): void {
     super.connectedCallback();
     this._mqDark = window.matchMedia("(prefers-color-scheme: dark)");
     this._mqDark.addEventListener("change", this._onSchemeChange);
     this._syncTheme();
+    this._resize.observe(this);
   }
 
   override disconnectedCallback(): void {
+    this._resize.disconnect();
     this._mqDark?.removeEventListener("change", this._onSchemeChange);
     super.disconnectedCallback();
   }
@@ -160,6 +169,7 @@ export class SundialPanel extends LitElement {
             .config=${config}
             .api=${this._api!}
             .preview=${this._preview}
+            .mobile=${this._mobile}
             @schema-delete=${this._onDelete}
           ></sundial-schema-editor>`
         : nothing}
