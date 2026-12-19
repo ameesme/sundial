@@ -227,7 +227,7 @@ export class TimelineGrid extends LitElement {
       .scrub-bar {
         display: none;
       }
-      @media ${mobile} {
+      @container ${mobile} {
         .card {
           height: 100%;
         }
