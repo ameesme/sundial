@@ -783,6 +783,7 @@ const ge = "(max-width: 960px)", G = ne(ge), Xe = x`
     --stroke: 2px;
     --line: var(--hairline) solid var(--border);
     --focus-ring: var(--stroke) solid var(--accent);
+    --radius-xs: 2px;
     --radius-sm: 4px;
     --radius-md: 8px;
     --radius-lg: 12px;
@@ -1247,6 +1248,7 @@ const ge = "(max-width: 960px)", G = ne(ge), Xe = x`
   .cell {
     display: flex;
     align-items: flex-end;
+    border-radius: var(--radius-xs);
     overflow: hidden;
   }
   .cell.explicit {
@@ -1254,6 +1256,7 @@ const ge = "(max-width: 960px)", G = ne(ge), Xe = x`
   }
   .cell .fill {
     width: 100%;
+    border-radius: var(--radius-xs);
   }
 `, me = x`
   .unused .minmax {
@@ -1320,6 +1323,7 @@ const ge = "(max-width: 960px)", G = ne(ge), Xe = x`
   }
   .swatch-cell i {
     width: 100%;
+    border-radius: var(--radius-xs);
   }
 `, _ = (e) => o`<svg viewBox="0 0 24 24" aria-hidden="true">
     <path fill="currentColor" d=${e} />
@@ -2222,7 +2226,7 @@ H.styles = [
       .legend i {
         width: var(--space-lg);
         height: var(--space-lg);
-        border-radius: var(--radius-sm);
+        border-radius: var(--radius-xs);
       }
       .legend .overridden {
         background: var(--border);

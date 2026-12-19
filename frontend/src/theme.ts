@@ -51,6 +51,7 @@ export const tokenStyles = css`
     --stroke: 2px;
     --line: var(--hairline) solid var(--border);
     --focus-ring: var(--stroke) solid var(--accent);
+    --radius-xs: 2px;
     --radius-sm: 4px;
     --radius-md: 8px;
     --radius-lg: 12px;
@@ -521,6 +522,7 @@ export const cellStyles = css`
   .cell {
     display: flex;
     align-items: flex-end;
+    border-radius: var(--radius-xs);
     overflow: hidden;
   }
   .cell.explicit {
@@ -528,6 +530,7 @@ export const cellStyles = css`
   }
   .cell .fill {
     width: 100%;
+    border-radius: var(--radius-xs);
   }
 `;
 
@@ -597,5 +600,6 @@ export const brushStyles = css`
   }
   .swatch-cell i {
     width: 100%;
+    border-radius: var(--radius-xs);
   }
 `;

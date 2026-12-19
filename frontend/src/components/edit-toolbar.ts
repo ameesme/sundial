@@ -71,7 +71,7 @@ export class EditToolbar extends LitElement {
       .legend i {
         width: var(--space-lg);
         height: var(--space-lg);
-        border-radius: var(--radius-sm);
+        border-radius: var(--radius-xs);
       }
       .legend .overridden {
         background: var(--border);
