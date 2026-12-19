@@ -4,25 +4,46 @@ import { customElement, property } from "lit/decorators.js";
 import { cogFilledIcon } from "../icons";
 import { baseStyles, cellStyles } from "../theme";
 import type {
+  Brush,
   LightInfo,
   StatusPayload,
   TimelineCell,
   TimelineData,
+  Tool,
 } from "../types";
-import { HOURS, cellColor, currentHour, hasColor, hourLabel } from "../utils";
+import {
+  HOURS,
+  canPaint,
+  cellColor,
+  currentHour,
+  hasColor,
+  hourLabel,
+  rgbToHex,
+} from "../utils";
 
 export interface CellRef {
   entityId: string;
   hour: number;
 }
 
+// Horizontal travel before a touch counts as drawing instead of scrolling.
+const TOUCH_SLOP = 8;
+
+interface Stroke {
+  x: number;
+  start: CellRef;
+  // null until the stroke has painted something.
+  last: CellRef | null;
+}
+
 type GridCell = TimelineCell | { brightness: number; color_temp: number };
 
 // The 24-hour grid: an hour header, a distinct sun row, and one clickable
-// row per light, grouped by area. Desktop shows an in-grid scrub row and a
-// label column; small screens stack each name above its full-width cells,
-// scroll internally, and show a scrub bar only while previewing. Emits
-// `select-cell`, `select-light`, `select-sun`, and `scrub`.
+// row per light, grouped by area. Desktop has a label column; small screens
+// stack each name above its full-width cells and scroll internally. Both show
+// a scrubber only while previewing. Emits
+// `select-cell`, `select-light`, `select-sun`, `pick-cell`, `paint-cells`, and
+// `scrub`.
 @customElement("sundial-timeline-grid")
 export class TimelineGrid extends LitElement {
   static override styles = [
@@ -33,25 +54,30 @@ export class TimelineGrid extends LitElement {
         display: block;
         height: 100%;
       }
+      /* As tall as its rows, until the window runs out: then they scroll. */
       .card {
-        box-sizing: border-box;
-        height: 100%;
-        margin-bottom: 0;
         display: flex;
         flex-direction: column;
+        max-height: 100%;
+        margin-bottom: 0;
+        padding: 0;
+        overflow: hidden;
       }
       .scroll {
-        flex: 1;
         min-height: 0;
-        max-width: 100%;
         overflow-y: auto;
+        overflow-x: hidden;
         overscroll-behavior: contain;
-        padding-bottom: 6px;
+        padding-bottom: 16px;
+      }
+      slot[name="footer"]::slotted(*) {
+        flex: none;
       }
       .rows {
         display: flex;
         flex-direction: column;
         gap: 1px;
+        padding: 0 18px;
       }
       .gridrow {
         display: grid;
@@ -60,10 +86,17 @@ export class TimelineGrid extends LitElement {
         gap: 1px;
         align-items: center;
       }
-      /* Air between charts of the same room (desktop stacks them tightly). */
+      .section-row {
+        padding-bottom: 5px;
+        border-bottom: 1px solid var(--border);
+      }
+      /* Rooms sit further apart than the lights within them. */
       @media (min-width: 961px) {
         .lightrow + .lightrow {
           margin-top: 6px;
+        }
+        .section-row {
+          margin: 20px 0 9px;
         }
       }
       /* Thin light playhead at the currently shown time. */
@@ -82,12 +115,13 @@ export class TimelineGrid extends LitElement {
         grid-template-columns: repeat(24, 1fr);
         gap: 1px;
       }
-      /* Above the rows' playheads (z-index 4) so scrolling content always
-         passes underneath the hour numbers. */
-      .headrow {
+      /* Above the rows' playheads (z-index 4). */
+      .timehead {
         position: sticky;
-        top: 0;
+        /* Overlaps by a pixel so subpixel scrolling can't show rows above it. */
+        top: -1px;
         z-index: 6;
+        padding: 14px 0 4px;
         background: var(--surface);
       }
       .label {
@@ -205,7 +239,7 @@ export class TimelineGrid extends LitElement {
         color: var(--accent-strong);
       }
       .cell {
-        height: 42px;
+        height: 30px;
         cursor: pointer;
       }
       @media (max-width: 960px) {
@@ -219,29 +253,27 @@ export class TimelineGrid extends LitElement {
       .cell.selected {
         border: 2px var(--accent-strong) solid;
       }
-      .legend {
-        display: flex;
-        justify-content: flex-end;
-        gap: 16px;
-        padding-top: 10px;
-        font-size: 0.75rem;
-        color: var(--text-soft);
+      .tooling .cell {
+        cursor: crosshair;
+        user-select: none;
+        -webkit-user-select: none;
       }
-      .legend-item {
-        display: flex;
-        align-items: center;
-        gap: 6px;
+      .painting .cells {
+        touch-action: pan-y;
       }
-      .legend-dot {
-        width: 12px;
-        height: 12px;
-        border-radius: 2px;
+      .painting .sunrow .cells,
+      .blocked .cells {
+        opacity: 0.35;
       }
-      .legend-dot.overridden {
-        background: var(--border);
+      .painting .sunrow .cell,
+      .blocked .cell {
+        cursor: not-allowed;
       }
-      .legend-dot.selected {
-        border: 2px var(--accent-strong) solid;
+      @media (hover: hover) {
+        .tooling .gridrow:not(.blocked) .cell[data-entity]:hover,
+        .tooling:not(.painting) .cell:hover {
+          background: var(--accent-soft);
+        }
       }
       /* Preview-only scrub bar above the grid on small screens. */
       .scrub-bar {
@@ -253,7 +285,7 @@ export class TimelineGrid extends LitElement {
         }
         /* Edge to edge: the grid fits the width (no horizontal scrolling). */
         .card {
-          padding: 0;
+          height: 100%;
         }
         .scrub-bar {
           display: block;
@@ -264,10 +296,8 @@ export class TimelineGrid extends LitElement {
           display: none;
         }
         .scroll {
-          overflow-x: hidden;
+          flex: 1;
           -webkit-overflow-scrolling: touch;
-          /* The content scrolls clear of the iOS home indicator. */
-          padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
         }
         /* The scrollview is edge to edge (indicator at the screen edge);
            the content re-applies the gutter. */
@@ -295,11 +325,11 @@ export class TimelineGrid extends LitElement {
           margin-bottom: 3px;
         }
         .gridrow .label.section-label {
-          padding-top: 10px;
+          padding-top: 22px;
         }
         /* Keep the room heading tight to the first light under it. */
         .section-row {
-          margin-bottom: 0;
+          margin-bottom: 4px;
         }
         .section-row .label {
           margin-bottom: 0;
@@ -311,15 +341,14 @@ export class TimelineGrid extends LitElement {
         .headrow {
           margin-bottom: 0;
           padding-bottom: 4px;
-          background: var(--bg);
         }
         .hourhead {
           font-size: 0.55rem;
           overflow: hidden;
         }
-        /* Scrolls with the content as its last item. */
-        .legend {
-          padding: 6px 12px 0;
+        .timehead {
+          padding: 1px 0 0;
+          background: var(--bg);
         }
       }
     `,
@@ -335,20 +364,37 @@ export class TimelineGrid extends LitElement {
   // True while a modal drawer is open: freezes the internal scroll so touch
   // scrolling can't chain through to the timeline behind the sheet.
   @property({ type: Boolean }) scrollLocked = false;
-  // True while preview mode is on: shows the mobile scrub bar.
+  // True while preview mode is on: shows the scrubber.
   @property({ type: Boolean }) previewActive = false;
+  @property({ attribute: false }) tool: Tool = "select";
+  @property({ attribute: false }) brush: Brush | null = null;
+
+  private _stroke: Stroke | null = null;
 
   override render(): TemplateResult {
     if (!this.timeline) {
       return html`<div class="card"><div class="empty">Loading timeline…</div></div>`;
     }
     const nowHour = Math.floor(this.previewHour) % 24;
+    const rowsClass = [
+      "rows",
+      this.tool === "select" ? "" : "tooling",
+      this._painting ? "painting" : "",
+    ].join(" ");
     return html`<div class="card">
       ${this.previewActive ? this._scrubBar() : nothing}
       <div class="scroll ${this.scrollLocked ? "locked" : ""}">
-        <div class="rows">
-          ${this.previewActive ? this._scrubRow() : nothing}
-          ${this._headerRow(nowHour)}
+        <div
+          class=${rowsClass}
+          @pointerdown=${this._onStrokeStart}
+          @pointermove=${this._onStrokeMove}
+          @pointerup=${this._onStrokeEnd}
+          @pointercancel=${() => (this._stroke = null)}
+        >
+          <div class="timehead">
+            ${this.previewActive ? this._scrubRow() : nothing}
+            ${this._headerRow(nowHour)}
+          </div>
           ${this._sunRow()}
           ${this._lightGroups().map(
             (group) => html`
@@ -359,12 +405,73 @@ export class TimelineGrid extends LitElement {
             `
           )}
         </div>
-        <div class="legend">
-          <span class="legend-item"><span class="legend-dot overridden"></span>Overridden</span>
-          <span class="legend-item"><span class="legend-dot selected"></span>Selected</span>
-        </div>
       </div>
+      <slot name="footer"></slot>
     </div>`;
+  }
+
+  private get _painting(): boolean {
+    return this.tool === "draw" || this.tool === "erase";
+  }
+
+  private _cellAt(e: PointerEvent): CellRef | null {
+    const root = this.renderRoot as ShadowRoot;
+    const cell = root
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest<HTMLElement>(".cell[data-entity]");
+    if (!cell) return null;
+    return { entityId: cell.dataset.entity!, hour: Number(cell.dataset.hour) };
+  }
+
+  private _onStrokeStart = (e: PointerEvent): void => {
+    if (!this._painting || !e.isPrimary || e.button !== 0) return;
+    const start = this._cellAt(e);
+    if (!start) return;
+    this._stroke = { x: e.clientX, start, last: null };
+    if (e.pointerType === "mouse") this._paintTo(start);
+  };
+
+  private _onStrokeMove = (e: PointerEvent): void => {
+    const stroke = this._stroke;
+    if (!stroke || !e.isPrimary) return;
+    if (e.buttons === 0) {
+      this._stroke = null;
+      return;
+    }
+    if (!stroke.last) {
+      if (Math.abs(e.clientX - stroke.x) < TOUCH_SLOP) return;
+      this._paintTo(stroke.start);
+    }
+    const ref = this._cellAt(e);
+    if (ref) this._paintTo(ref);
+  };
+
+  private _onStrokeEnd = (e: PointerEvent): void => {
+    if (!this._stroke || !e.isPrimary) return;
+    if (!this._stroke.last) this._paintTo(this._stroke.start);
+    this._stroke = null;
+  };
+
+  // Fast drags skip cells, so fill the gap since the last one in the same row.
+  private _paintTo(ref: CellRef): void {
+    const stroke = this._stroke!;
+    const { last } = stroke;
+    if (last?.entityId === ref.entityId && last.hour === ref.hour) return;
+    const from = last?.entityId === ref.entityId ? last.hour : ref.hour;
+    stroke.last = ref;
+    const lo = Math.min(from, ref.hour);
+    const hi = Math.max(from, ref.hour);
+    this._emit("paint-cells", {
+      entityId: ref.entityId,
+      hours: HOURS.slice(lo, hi + 1),
+    });
+  }
+
+  private _onCellClick(ref: CellRef): void {
+    if (this.tool === "pick") this._emit("pick-cell", ref);
+    else if (this.tool === "select" && ref.entityId !== "sun") {
+      this._emit("select-cell", ref);
+    }
   }
 
   private get _clockLabel(): string {
@@ -466,7 +573,11 @@ export class TimelineGrid extends LitElement {
         ${cogFilledIcon}
       </div>
       <div class="cells">
-        ${HOURS.map((h) => this._cell(row[h], "readonly", false, false))}
+        ${HOURS.map((h) =>
+          this._cell(row[h], "readonly", false, false, () =>
+            this._onCellClick({ entityId: "sun", hour: h })
+          )
+        )}
         ${this._playhead()}
       </div>
     </div>`;
@@ -491,10 +602,18 @@ export class TimelineGrid extends LitElement {
   private _lightRow(light: LightInfo): TemplateResult {
     const row = this.timeline!.lights[light.entity_id] ?? [];
     const selected = this.selectedRow === light.entity_id ? "rowselected" : "";
-    return html`<div class="gridrow lightrow ${selected}">
+    const blocked = this.tool === "draw" && !canPaint(light, this.brush);
+    const blockedReason = !blocked
+      ? null
+      : this.brush
+        ? "This light doesn't support RGB colours"
+        : "Pick or set a value first";
+    return html`<div
+      class="gridrow lightrow ${selected} ${blocked ? "blocked" : ""}"
+    >
       <div
         class="label clickable"
-        title="Edit light range"
+        title="Edit ${light.name}"
         @click=${() => this._emit("select-light", light.entity_id)}
       >
         <span class="text-col">
@@ -502,7 +621,10 @@ export class TimelineGrid extends LitElement {
         </span>
         ${this._statusTag(light.entity_id)} ${cogFilledIcon}
       </div>
-      <div class="cells">
+      <div
+        class="cells"
+        title=${blockedReason ?? nothing}
+      >
         ${HOURS.map((h) => {
           const cell = row[h];
           const selected =
@@ -513,8 +635,10 @@ export class TimelineGrid extends LitElement {
             "",
             Boolean(cell?.explicit),
             selected,
-            () => this._emit("select-cell", { entityId: light.entity_id, hour: h }),
-            !hasColor(light)
+            () => this._onCellClick({ entityId: light.entity_id, hour: h }),
+            light,
+            h,
+            blocked
           );
         })}
         ${this._playhead()}
@@ -543,13 +667,18 @@ export class TimelineGrid extends LitElement {
     extra: string,
     explicit: boolean,
     selected: boolean,
-    onClick?: () => void,
-    // Brightness-only light: paint every hour the same, so the row doesn't
-    // imply a warmth curve the bulb can't produce.
-    colorless = false
+    onClick: () => void,
+    light?: LightInfo,
+    hour?: number,
+    blocked = false
   ): TemplateResult {
     const brightness = cell ? cell.brightness : 0;
-    const color = cell ? cellColor(cell, colorless) : "transparent";
+    const rgb =
+      light?.supports_rgb && cell && "rgb_color" in cell ? cell.rgb_color : null;
+    const color = cell
+      ? cellColor({ color_temp: cell.color_temp, rgb_color: rgb }, !hasColor(light))
+      : "transparent";
+    const colorLabel = rgb ? rgbToHex(rgb) : `${cell?.color_temp} K`;
     const classes = [
       "cell",
       extra,
@@ -558,8 +687,10 @@ export class TimelineGrid extends LitElement {
     ].join(" ");
     return html`<div
       class=${classes}
+      data-entity=${light?.entity_id ?? nothing}
+      data-hour=${hour ?? nothing}
       @click=${onClick}
-      title=${cell ? `${cell.brightness}% · ${cell.color_temp} K` : ""}
+      title=${cell && !blocked ? `${cell.brightness}% · ${colorLabel}` : nothing}
     >
       <div class="fill" style="height:${brightness}%;background:${color}"></div>
     </div>`;

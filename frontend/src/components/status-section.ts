@@ -203,6 +203,9 @@ export class StatusSection extends LitElement {
     }
     const now = new Date(status.now).getTime();
     const on = light.state === "on";
+    const target = light.target?.rgb_color
+      ? { ...light.target, color_temp_kelvin: null }
+      : light.target;
     return html`
       <div class="rows">
         ${this._row(
@@ -227,7 +230,7 @@ export class StatusSection extends LitElement {
                 : nothing}
             `
           : nothing}
-        ${this._row("Target", values(light.target))}
+        ${this._row("Target", values(target))}
         ${this._row(
           "Reports",
           on ? values(light.reported) : (light.state ?? "not found")

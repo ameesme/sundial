@@ -37,15 +37,35 @@ interface FakeLight {
 const FAKE_LIGHTS: FakeLight[] = [
   { entity_id: "light.living_room", name: "Living Room", area_name: "Living Room", supports_rgb: true, ct_range: [2000, 6500] },
   { entity_id: "light.floor_lamp", name: "Floor Lamp Corner", area_name: "Living Room", supports_rgb: false, ct_range: [2200, 4500] },
+  // An HA group, partly on — the panel warns about those.
+  { entity_id: "light.living_group", name: "Living Room Group", area_name: "Living Room", supports_rgb: false, ct_range: [2200, 4000], group: { members: 3, members_on: 1 } },
   { entity_id: "light.kitchen", name: "Kitchen Spots", area_name: "Kitchen", supports_rgb: false, ct_range: [2200, 4000] },
   // Dimmer-only: no colour temperature, no RGB. Exercises the colourless
   // path — flat timeline row, no colour controls in the editors.
   { entity_id: "light.pantry", name: "Pantry Dimmer", area_name: "Kitchen", supports_rgb: false, ct_range: null },
   { entity_id: "light.bedroom", name: "Bedroom", area_name: "Bedroom", supports_rgb: true, ct_range: null },
   { entity_id: "light.hallway", name: "Hallway", area_name: null, supports_rgb: false, ct_range: [2700, 5000] },
-  // An HA group, partly on — the panel warns about those.
-  { entity_id: "light.living_group", name: "Living Room Group", area_name: "Living Room", supports_rgb: false, ct_range: [2200, 4000], group: { members: 3, members_on: 1 } },
 ];
+
+// Stress scenario: `?lights=60` replaces the demo set with that many lights.
+const ROOMS = ["Attic", "Bathroom", "Bedroom", "Dressing Room", "Garage", "Garden", "Hallway", "Kitchen", "Living Room", "Studio", "Toilet", null];
+const FIXTURES = ["Ceiling", "Wall Lamps", "Reading Lamp", "LED Strip Behind The Very Long Sideboard", "Spots", "Floor Lamp"];
+
+function manyLights(count: number): FakeLight[] {
+  return Array.from({ length: count }, (_, i) => {
+    const room = Math.floor((i * ROOMS.length) / count);
+    return {
+      entity_id: `light.stress_${i}`,
+      name: `${FIXTURES[i % FIXTURES.length]} ${i + 1}`,
+      area_name: ROOMS[room],
+      supports_rgb: i % 3 === 0,
+      ct_range: i % 4 === 3 ? null : [2200, 5000],
+    };
+  });
+}
+
+const stress = Number(new URLSearchParams(location.search).get("lights"));
+if (stress > 0) FAKE_LIGHTS.splice(0, FAKE_LIGHTS.length, ...manyLights(stress));
 
 // The sun's 24 hourly values under the default sun config, captured from
 // engine.py (sunrise 07:00, sunset 19:00, default offsets). Regenerate if the

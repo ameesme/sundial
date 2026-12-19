@@ -40,7 +40,7 @@ export class SundialPanel extends LitElement {
         display: flex;
         flex-direction: column;
         width: 100%;
-        padding: 18px 20px;
+        padding: calc(18px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
         overflow-x: clip;
       }
       .wrap > .card {
@@ -69,11 +69,12 @@ export class SundialPanel extends LitElement {
         /* Edge to edge: the timeline's scroll indicator should sit at the
            screen edge, so the gutter lives on the inner content instead. */
         .wrap {
-          padding: 0;
+          padding: 0 var(--safe-right) 0 var(--safe-left);
+          overflow: hidden;
           overscroll-behavior: none;
         }
         .wrap > .card {
-          margin: 8px 12px 0;
+          margin: calc(8px + var(--safe-top)) 12px 0;
         }
       }
     `,

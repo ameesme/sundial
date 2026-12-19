@@ -104,7 +104,8 @@ IKEA-style lights can send brightness and color as **separate** `turn_on` calls
   The bundle is single-file (lit inlined) so HA needs no Node toolchain.
 - `frontend/src/`: `sundial-panel.ts` is the thin shell; `api.ts` wraps the WS
   connection; the timeline editor lives in `components/`
-  (`schema-editor.ts`, `timeline-grid.ts`, `sun-config.ts`, `settings-tab.ts`).
+  (`schema-editor.ts`, `timeline-grid.ts`, `edit-toolbar.ts`, `sun-config.ts`,
+  `settings-tab.ts`).
 - **WS contract** flows three ways and must stay consistent: the commands in
   `panel.py`, the calls in `frontend/src/api.ts`, and the mock in
   `frontend/dev/mock-backend.ts`.

@@ -20,6 +20,10 @@ export const tokenStyles = css`
     /* Text drawn on top of an --accent fill. */
     --on-accent: #fff8ef;
     --radius: 12px;
+    --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+    --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
     --shadow: 0 2px 10px rgba(120, 80, 40, 0.12);
     color-scheme: light;
 
@@ -80,13 +84,6 @@ export const baseStyles = css`
     font-size: 0.85rem;
   }
 
-  /* Sub-heading shown directly under an editor's title (e.g. a light's area). */
-  .subtitle {
-    margin: -6px 0 10px;
-    color: var(--text-soft);
-    font-size: 0.82rem;
-  }
-
   /* Inline caution note inside an editor. */
   .warn {
     margin: 10px 0 0;
@@ -95,7 +92,6 @@ export const baseStyles = css`
     line-height: 1.35;
     color: var(--danger);
     background: var(--accent-soft);
-    border-left: 3px solid var(--danger);
     border-radius: 6px;
   }
 
@@ -120,7 +116,7 @@ export const baseStyles = css`
     flex: 0 1 auto;
   }
 
-  /* Small uppercase section heading; as a <details> it reveals its info text.
+  /* Small uppercase section heading; as a <details> it is collapsible.
      Darker than the field labels so the hierarchy reads: tight to its fields,
      generous space above. */
   .section {
@@ -133,6 +129,11 @@ export const baseStyles = css`
   }
   .section:first-child {
     margin-top: 0;
+  }
+  .section.with-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
   details.section summary {
     display: flex;
@@ -313,6 +314,10 @@ export const baseStyles = css`
     background: transparent;
   }
 
+  input[type="range"]:focus:not(:focus-visible) {
+    outline: none;
+  }
+
   .field-head {
     display: flex;
     justify-content: space-between;
@@ -431,6 +436,46 @@ export const baseStyles = css`
     cursor: default;
   }
 
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--accent-strong);
+    cursor: pointer;
+  }
+  .icon-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .icon-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .icon-btn.danger {
+    color: var(--danger);
+  }
+  /* Borderless: visually separate from the schema actions. */
+  .icon-btn.plain {
+    border-color: transparent;
+    background: transparent;
+  }
+  .icon-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  /* Disabled because it's already applied — state, not a dead control. */
+  .icon-btn.active:disabled {
+    opacity: 0.9;
+  }
+
   .actions {
     display: flex;
     gap: 10px;
@@ -450,8 +495,8 @@ export const baseStyles = css`
 `;
 
 // The 24-cell brightness chart, shared by the timeline rows and the row
-// preview strip: dim reference lines at 100% and the baseline, an override
-// marker, and a fill that paints above both lines so 1px values stay visible.
+// preview strip: a dim baseline, an override marker, and a fill that paints
+// above the line so 1px values stay visible.
 // Cell height is left to the host — the two differ.
 export const cellStyles = css`
   .cells {
@@ -460,23 +505,17 @@ export const cellStyles = css`
     grid-template-columns: repeat(24, minmax(0, 1fr));
     gap: 1px;
   }
-  .cells::before,
   .cells::after {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
+    bottom: 0;
     height: 1px;
     background: var(--border);
     opacity: 0.5;
     z-index: 2;
     pointer-events: none;
-  }
-  .cells::before {
-    top: 0;
-  }
-  .cells::after {
-    bottom: 0;
   }
   .cell {
     position: relative;

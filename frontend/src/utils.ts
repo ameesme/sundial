@@ -1,4 +1,11 @@
-import type { LightConfig, LightInfo, Schema, SunConfig } from "./types";
+import type {
+  Brush,
+  LightConfig,
+  LightInfo,
+  RgbColor,
+  Schema,
+  SunConfig,
+} from "./types";
 
 export const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
@@ -50,6 +57,24 @@ export function defaultSchema(id: string, name: string): Schema {
 export function hasColor(light: LightInfo | undefined): boolean {
   if (!light) return true;
   return light.supports_color_temp || light.supports_rgb;
+}
+
+// Where the brush controls start from when no value has been set yet.
+export const BASE_BRUSH: Brush = {
+  brightness: 50,
+  color_temp: 2700,
+  rgb_color: null,
+};
+
+// Saturated on purpose: from white, a picker's hue slider changes nothing.
+export const DEFAULT_RGB: RgbColor = [255, 90, 30];
+
+// An RGB brush only fits lights that can render RGB.
+export function canPaint(
+  light: LightInfo | undefined,
+  brush: Brush | null
+): brush is Brush {
+  return brush !== null && (!brush.rgb_color || Boolean(light?.supports_rgb));
 }
 
 // Rough Kelvin -> CSS color, used for the timeline swatches.

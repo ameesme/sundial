@@ -27,6 +27,7 @@ import {
 } from "../icons";
 import { baseStyles } from "../theme";
 import type {
+  Brush,
   ConfigPayload,
   HourCell,
   LightConfig,
@@ -34,11 +35,16 @@ import type {
   Schema,
   StatusPayload,
   SunConfig,
+  TimelineCell,
   TimelineData,
+  Tool,
 } from "../types";
 import {
+  BASE_BRUSH,
+  DEFAULT_RGB,
   KELVIN_MAX,
   KELVIN_MIN,
+  canPaint,
   currentHour,
   defaultLightConfig,
   hasColor,
@@ -48,6 +54,7 @@ import {
 } from "../utils";
 import type { CellRef } from "./timeline-grid";
 import "./timeline-grid";
+import "./edit-toolbar";
 import "./row-preview";
 import "./sun-config";
 import "./settings-tab";
@@ -76,8 +83,6 @@ export class SchemaEditor extends LitElement {
       :host {
         display: flex;
         flex-direction: column;
-        height: 100%;
-        min-height: 0;
       }
       .head {
         flex: none;
@@ -132,45 +137,6 @@ export class SchemaEditor extends LitElement {
         background: var(--surface);
         cursor: pointer;
       }
-      .icon-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 36px;
-        height: 36px;
-        flex: none;
-        padding: 0;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: var(--surface);
-        color: var(--accent-strong);
-        cursor: pointer;
-      }
-      .icon-btn svg {
-        width: 20px;
-        height: 20px;
-      }
-      .icon-btn.active {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: var(--on-accent);
-      }
-      .icon-btn.danger {
-        color: var(--danger);
-      }
-      /* Borderless: visually separate from the schema actions. */
-      .icon-btn.plain {
-        border-color: transparent;
-        background: transparent;
-      }
-      .icon-btn:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-      /* Disabled because it's already applied — state, not a dead control. */
-      .icon-btn.active:disabled {
-        opacity: 0.9;
-      }
       .layout {
         flex: 1;
         min-height: 0;
@@ -178,46 +144,26 @@ export class SchemaEditor extends LitElement {
         grid-template-columns: minmax(0, 1fr) 340px;
         grid-template-rows: minmax(0, 1fr);
         gap: 16px;
-        align-items: stretch;
       }
-      /* Let both columns shrink below their content so each scrolls
-         internally instead of growing the page. */
+      /* Let both columns shrink below their content so they scroll internally. */
       .main,
       .side {
         min-width: 0;
         min-height: 0;
       }
-      /* The side holds global settings flat by default; when something is
-         selected it becomes a temporary editing card. */
       .side {
-        position: relative;
-        align-self: stretch;
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        overflow: hidden;
       }
       .side.editing {
         background: var(--surface);
         border: 1px solid var(--accent);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
-        padding: 18px;
+        align-self: start;
+        max-height: 100%;
+        overflow: hidden;
       }
-      /* The title row stays put; only the form below it scrolls. */
-      .side-body {
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-      }
-      .side h2 {
-        margin: 0 0 4px;
-        font-size: 1.05rem;
-        font-weight: 650;
-        padding-right: 28px;
-      }
-      /* Empty-selection state, centred across the card's full height. */
       .side-placeholder {
         flex: 1;
         display: flex;
@@ -235,16 +181,18 @@ export class SchemaEditor extends LitElement {
         opacity: 0.5;
       }
       .close {
-        position: absolute;
-        top: 12px;
-        right: 12px;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         border: none;
         background: transparent;
         color: var(--text-soft);
-        font-size: 1.1rem;
+        font-size: 1.3rem;
         line-height: 1;
         cursor: pointer;
-        padding: 4px;
         border-radius: 6px;
       }
       .close:hover {
@@ -295,8 +243,8 @@ export class SchemaEditor extends LitElement {
         max-width: 100%;
         /* Size to the content; the body scrolls once this cap binds. */
         height: auto;
-        max-height: calc(100vh - 40px);
-        max-height: calc(100dvh - 40px);
+        max-height: calc(100vh - 40px - var(--safe-top));
+        max-height: calc(100dvh - 40px - var(--safe-top));
         border: none;
         border-radius: 16px 16px 0 0;
         padding: 0;
@@ -324,7 +272,8 @@ export class SchemaEditor extends LitElement {
       dialog.drawer[open].shown::backdrop {
         opacity: 1;
       }
-      .drawer-head {
+      /* --- title bar + scrolling body, shared by side panel and drawer ---- */
+      .sheet-head {
         flex: none;
         display: flex;
         align-items: center;
@@ -332,65 +281,52 @@ export class SchemaEditor extends LitElement {
         padding: 10px 10px 10px 16px;
         border-bottom: 1px solid var(--surface-alt);
       }
-      .drawer-titles {
+      .sheet-titles {
         flex: 1;
         min-width: 0;
         display: flex;
         flex-direction: column;
       }
-      .drawer-titles h2 {
+      .sheet-titles h2 {
         margin: 0;
         font-size: 1.05rem;
         font-weight: 650;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
       }
-      .drawer-titles .area {
+      .sheet-titles .area {
         font-size: 0.75rem;
         color: var(--text-soft);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .drawer-head .close {
-        position: static;
-        flex: none;
-        width: 44px;
-        height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.3rem;
-      }
-      .drawer-body {
+      .sheet-body {
         flex: 1;
         min-height: 0;
         overflow-y: auto;
         overflow-x: hidden;
         overscroll-behavior: contain;
-        padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+        padding: 18px 16px calc(18px + var(--safe-bottom));
       }
-      /* Extra breathing room between stacked fields in the drawer. */
-      .drawer-body .field,
-      .drawer-body label.field {
+      /* Extra breathing room between stacked fields. */
+      .sheet-body .field,
+      .sheet-body label.field {
         margin-bottom: 16px;
       }
 
       @media (max-width: 960px) {
-        /* Fixed-height single-row sticky bar on a soft surface. */
+        /* Fixed-height single-row bar on a soft surface. */
         .head {
-          position: sticky;
-          top: 0;
           z-index: 20;
+          position: relative;
           background: var(--surface);
           box-shadow: var(--shadow);
           flex-wrap: nowrap;
           gap: 6px;
           /* Matches the Home Assistant app header height. */
-          height: 56px;
+          height: calc(56px + var(--safe-top));
           margin: 0 0 8px;
-          padding: 0 12px;
+          padding: var(--safe-top) 12px 0;
         }
         .name {
           font-size: 1.05rem;
@@ -417,6 +353,8 @@ export class SchemaEditor extends LitElement {
   // Whether the Status section is expanded — kept on the editor so it stays
   // open while stepping between lights.
   @state() private _statusOpen = false;
+  @state() private _tool: Tool = "select";
+  @state() private _brush: Brush | null = null;
 
   private _previewTimer?: number;
   private _saveTimer?: number;
@@ -436,6 +374,7 @@ export class SchemaEditor extends LitElement {
     this._mql = window.matchMedia(MOBILE_QUERY);
     this._isMobile = this._mql.matches;
     this._mql.addEventListener("change", this._onMqChange);
+    window.addEventListener("keydown", this._onKeyDown);
   }
 
   protected override willUpdate(changed: PropertyValues): void {
@@ -474,6 +413,7 @@ export class SchemaEditor extends LitElement {
     window.clearTimeout(this._timelineTimer);
     this._stopStatusPolling();
     this._mql?.removeEventListener("change", this._onMqChange);
+    window.removeEventListener("keydown", this._onKeyDown);
     super.disconnectedCallback();
   }
 
@@ -481,7 +421,11 @@ export class SchemaEditor extends LitElement {
   // it as a modal (backdrop, Esc, focus trap for free) right after render.
   // The forced reflow between showModal and .shown makes the off-screen
   // start state stick, so the class change transitions instead of snapping.
-  protected override updated(): void {
+  protected override updated(changed: PropertyValues): void {
+    const previous = changed.get("_sel") as Selection | undefined;
+    if (previous && previous.kind !== this._sel?.kind) {
+      this.renderRoot.querySelector(".sheet-body")?.scrollTo(0, 0);
+    }
     const drawer = this.renderRoot.querySelector<HTMLDialogElement>("dialog.drawer");
     if (drawer && !drawer.open) {
       drawer.showModal();
@@ -510,6 +454,7 @@ export class SchemaEditor extends LitElement {
   private async _loadStatus(): Promise<void> {
     try {
       this._status = await this.api.status();
+      if (!this.preview) this._previewHour = currentHour();
     } catch {
       // A dropped connection shouldn't spam; the next tick tries again.
     }
@@ -530,8 +475,11 @@ export class SchemaEditor extends LitElement {
 
   // Render/preview the *draft* (unsaved) schema so edits are visible live.
   private async _loadTimeline(): Promise<void> {
+    const draft = this._draft;
     try {
-      this._timeline = await this.api.timeline(this._draft);
+      const timeline = await this.api.timeline(draft);
+      // Edited while in flight: a newer load is already scheduled.
+      if (draft === this._draft) this._timeline = timeline;
     } catch {
       this._timeline = undefined;
     }
@@ -621,10 +569,65 @@ export class SchemaEditor extends LitElement {
   }
 
   private _setCell(ref: CellRef, cell: HourCell): void {
-    const cfg = this._lightCfg(ref.entityId);
-    const hours = [...cfg.hours];
-    hours[ref.hour] = cell;
-    this._patchLight(ref.entityId, { hours });
+    this._setCells(ref.entityId, [ref.hour], cell);
+  }
+
+  private _setCells(entityId: string, at: number[], cell: HourCell): void {
+    const rgb = this._lightInfo(entityId)?.supports_rgb ? cell?.rgb_color : null;
+    const value = cell && { ...cell, rgb_color: rgb ?? null };
+    const hours = [...this._lightCfg(entityId).hours];
+    for (const hour of at) hours[hour] = value;
+    this._patchLight(entityId, { hours });
+  }
+
+  // --- timeline tools ------------------------------------------------------
+
+  private _onKeyDown = (e: KeyboardEvent): void => {
+    const inDrawer = this._isMobile && this._sel;
+    if (e.key === "Escape" && !inDrawer) this._tool = "select";
+  };
+
+  private _onBrushChange(patch: Partial<Brush>): void {
+    this._brush = { ...(this._brush ?? BASE_BRUSH), ...patch };
+  }
+
+  private _onPick({ entityId, hour }: CellRef): void {
+    const light = entityId === "sun" ? undefined : this._lightInfo(entityId);
+    const row = light ? this._timeline?.lights[entityId] : this._timeline?.sun;
+    const cell: Partial<TimelineCell> | undefined = row?.[hour];
+    if (!cell) return;
+    const { brightness = 0, color_temp = 0, rgb_color = null } = cell;
+    // A brightness-only light has no colour to pick, so keep the current one.
+    this._brush = hasColor(light)
+      ? { brightness, color_temp, rgb_color: light?.supports_rgb ? rgb_color : null }
+      : { ...(this._brush ?? BASE_BRUSH), brightness };
+    this._tool = "draw";
+  }
+
+  private _onPaint(entityId: string, hours: number[]): void {
+    const brush = this._tool === "erase" ? null : this._brush;
+    if (this._tool === "draw" && !canPaint(this._lightInfo(entityId), brush)) return;
+    const current = this._lightCfg(entityId).hours;
+    const at = brush ? hours : hours.filter((h) => current[h]);
+    if (!at.length) return;
+    this._setCells(entityId, at, brush);
+    this._paintTimeline(entityId, at, brush);
+  }
+
+  // Show the stroke right away; the debounced timeline load settles the rest.
+  private _paintTimeline(entityId: string, at: number[], brush: Brush | null): void {
+    const row = this._timeline?.lights[entityId];
+    if (!this._timeline || !row) return;
+    const next = row.map((cell, hour) => {
+      if (!at.includes(hour)) return cell;
+      return brush
+        ? { ...brush, rgb_color: brush.rgb_color ?? null, explicit: true }
+        : { ...cell, explicit: false };
+    });
+    this._timeline = {
+      ...this._timeline,
+      lights: { ...this._timeline.lights, [entityId]: next },
+    };
   }
 
   // --- render --------------------------------------------------------------
@@ -683,12 +686,28 @@ export class SchemaEditor extends LitElement {
             .previewHour=${this._previewHour}
             .previewActive=${this.preview}
             .scrollLocked=${this._isMobile && this._sel !== null}
+            .tool=${this._tool}
+            .brush=${this._brush}
             @select-cell=${(e: CustomEvent<CellRef>) => this._onSelectCell(e.detail)}
             @select-light=${(e: CustomEvent<string>) =>
               (this._sel = { kind: "light", entityId: e.detail })}
             @select-sun=${() => (this._sel = { kind: "sun" })}
             @scrub=${(e: CustomEvent<number>) => this._onScrub(e.detail)}
-          ></sundial-timeline-grid>
+            @pick-cell=${(e: CustomEvent<CellRef>) => this._onPick(e.detail)}
+            @paint-cells=${(e: CustomEvent<{ entityId: string; hours: number[] }>) =>
+              this._onPaint(e.detail.entityId, e.detail.hours)}
+          >
+            <sundial-edit-toolbar
+              slot="footer"
+              .tool=${this._tool}
+              .brush=${this._brush}
+              .color=${this.config.lights.some(hasColor)}
+              .rgb=${this.config.lights.some((l) => l.supports_rgb)}
+              @tool-change=${(e: CustomEvent<Tool>) => (this._tool = e.detail)}
+              @brush-change=${(e: CustomEvent<Partial<Brush>>) =>
+                this._onBrushChange(e.detail)}
+            ></sundial-edit-toolbar>
+          </sundial-timeline-grid>
         </div>
 
         ${this._isMobile ? nothing : this._renderSide()}
@@ -802,34 +821,32 @@ export class SchemaEditor extends LitElement {
         </div>
       </div>`;
     }
-    const subtitle = this._contextSubtitle();
     return html`<div class="side editing">
-      <button class="close" title="Close" @click=${() => (this._sel = null)}>
-        ✕
-      </button>
-      <h2>${this._contextTitle()}</h2>
-      ${subtitle ? html`<p class="subtitle">${subtitle}</p>` : nothing}
-      <div class="side-body">${this._renderContextBody()}</div>
+      ${this._renderSheet(() => (this._sel = null))}
     </div>`;
   }
 
   private _renderDrawer(): TemplateResult {
-    const subtitle = this._contextSubtitle();
     return html`<dialog
       class="drawer"
       @close=${() => (this._sel = null)}
       @cancel=${this._onDrawerCancel}
       @click=${this._onDrawerClick}
     >
-      <div class="drawer-head">
-        <div class="drawer-titles">
+      ${this._renderSheet(this._closeDrawer)}
+    </dialog>`;
+  }
+
+  private _renderSheet(onClose: () => void): TemplateResult {
+    const subtitle = this._contextSubtitle();
+    return html`<div class="sheet-head">
+        <div class="sheet-titles">
           <h2>${this._contextTitle()}</h2>
           ${subtitle ? html`<span class="area">${subtitle}</span>` : nothing}
         </div>
-        <button class="close" title="Close" @click=${this._closeDrawer}>✕</button>
+        <button class="close" title="Close" @click=${onClose}>✕</button>
       </div>
-      <div class="drawer-body">${this._renderContextBody()}</div>
-    </dialog>`;
+      <div class="sheet-body">${this._renderContextBody()}</div>`;
   }
 
   // Slide the sheet out (and fade the backdrop) before actually closing.
@@ -980,7 +997,7 @@ export class SchemaEditor extends LitElement {
             back on automatically.
           </p>`
         : nothing}
-      ${hasColor(light)
+      ${hasColor(light) && !rgb
         ? rangeField(
             "Color temp",
             colorTemp,
@@ -1000,7 +1017,7 @@ export class SchemaEditor extends LitElement {
                 @change=${(e: Event) =>
                   setCell({
                     rgb_color: (e.target as HTMLInputElement).checked
-                      ? rgb ?? [255, 255, 255]
+                      ? rgb ?? DEFAULT_RGB
                       : null,
                   })}
               />

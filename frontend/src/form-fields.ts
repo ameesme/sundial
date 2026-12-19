@@ -1,36 +1,37 @@
 import { html, nothing, type TemplateResult } from "lit";
 
-import { infoIcon } from "./icons";
+import "./components/info-tip";
 import { formatDuration } from "./utils";
 
 // Small presentational field builders shared by every editor/tab. They rely on
 // the `.field`/`.toggle`/`.section`/`.minmax` classes from baseStyles being
 // present in the host.
 
-// A small uppercase section heading. With `info`, the heading becomes a native
-// <details>: tapping it (or its ⓘ) reveals the explanatory text underneath.
+// A small uppercase section heading; `info` adds an ⓘ tooltip beside it.
 export function sectionHeading(title: string, info?: string): TemplateResult {
   if (!info) return html`<div class="section">${title}</div>`;
-  return html`<details class="section">
-    <summary>${title} ${infoIcon}</summary>
-    <p class="muted">${info}</p>
-  </details>`;
+  return html`<div class="section with-info">
+    ${title} <sundial-info-tip .text=${info}></sundial-info-tip>
+  </div>`;
 }
 
 // The panel's custom single-value slider (same styling as the min–max
 // control): a soft track with a fill up to the thumb, and the styled native
 // input on top.
-function slider(
+export function slider(
   value: number,
   min: number,
   max: number,
   step: number,
-  onChange: (value: number) => void
+  onChange: (value: number) => void,
+  gradient?: string
 ): TemplateResult {
   const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
   return html`<div class="minmax">
-    <div class="minmax-track">
-      <div class="minmax-fill" style="left:0;width:${pct}%"></div>
+    <div class="minmax-track" style=${gradient ? `background:${gradient}` : nothing}>
+      ${gradient
+        ? nothing
+        : html`<div class="minmax-fill" style="left:0;width:${pct}%"></div>`}
     </div>
     <input
       type="range"
