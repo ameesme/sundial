@@ -163,7 +163,7 @@ export const baseStyles = css`
 
   .pill {
     flex: none;
-    padding: 0 var(--space-md);
+    padding: var(--space-2xs) var(--space-md);
     border-radius: var(--radius-full);
     background: var(--accent-soft);
     color: var(--accent-strong);
@@ -561,30 +561,6 @@ export const brushStyles = css`
     height: 100%;
     opacity: 0;
     cursor: pointer;
-  }
-  .swatch.override {
-    display: grid;
-    padding: 0;
-    border: var(--line);
-    background: none;
-    color: var(--text);
-    cursor: pointer;
-  }
-  .swatch.override:hover {
-    border-color: var(--accent-strong);
-    color: var(--accent-strong);
-  }
-  .swatch.override:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--stroke);
-  }
-  .swatch.override > * {
-    grid-area: 1 / 1;
-  }
-  .swatch.override svg {
-    place-self: center;
-    width: var(--icon-md);
-    height: var(--icon-md);
   }
   .swatch-cell {
     display: flex;

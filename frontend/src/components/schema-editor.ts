@@ -161,6 +161,10 @@ export class SchemaEditor extends LitElement {
       .sheet-titles {
         flex: 1;
         min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-xs);
       }
       .sheet-titles h2 {
         margin: 0;
@@ -199,11 +203,7 @@ export class SchemaEditor extends LitElement {
         width: var(--control-lg);
         height: var(--control-lg);
       }
-      .pill + .brush {
-        margin-top: var(--space-lg);
-      }
-      .sun-driven .field,
-      .sun-driven .swatch-cell {
+      .sun-driven {
         opacity: var(--faded);
       }
       sundial-row-preview {
@@ -767,13 +767,12 @@ export class SchemaEditor extends LitElement {
   }
 
   private _renderSheet(onClose: () => void): TemplateResult {
-    const subtitle = this._contextSubtitle();
     return html`<div class="sheet-head">
         <div class="sheet-titles">
           <h2>${this._contextTitle()}</h2>
-          ${subtitle ? html`<span class="area">${subtitle}</span>` : nothing}
+          ${this._renderSubtitle()}
         </div>
-        ${this._renderRestore()}
+        ${this._renderOverrideToggle()}
         <button class="icon-btn plain" title="Close" @click=${onClose}>
           ${closeIcon}
         </button>
@@ -781,16 +780,16 @@ export class SchemaEditor extends LitElement {
       <div class="sheet-body">${this._renderContextBody()}</div>`;
   }
 
-  private _renderRestore(): TemplateResult | typeof nothing {
+  private _renderOverrideToggle(): TemplateResult | typeof nothing {
     if (this._sel?.kind !== "cell") return nothing;
     const { ref } = this._sel;
-    if (!this._lightCfg(ref.entityId).hours[ref.hour]) return nothing;
+    const explicit = this._lightCfg(ref.entityId).hours[ref.hour];
     return html`<button
       class="icon-btn plain"
-      title="Follow the sun again"
-      @click=${() => this._setCell(ref, null)}
+      title=${explicit ? "Follow the sun again" : "Override this hour"}
+      @click=${() => this._setCell(ref, explicit ? null : this._cellValue(ref))}
     >
-      ${restoreIcon}
+      ${explicit ? restoreIcon : pencilIcon}
     </button>`;
   }
 
@@ -850,17 +849,14 @@ export class SchemaEditor extends LitElement {
     return "Global settings";
   }
 
-  /** The room (area) of the selected light, for the header subtitle. */
-  private _contextSubtitle(): string | null {
+  private _renderSubtitle(): TemplateResult | typeof nothing {
     const sel = this._sel;
-    const entityId =
-      sel?.kind === "light"
-        ? sel.entityId
-        : sel?.kind === "cell"
-          ? sel.ref.entityId
-          : null;
-    if (!entityId) return null;
-    return this._lightInfo(entityId)?.area_name ?? null;
+    if (sel?.kind === "cell") {
+      const explicit = this._lightCfg(sel.ref.entityId).hours[sel.ref.hour];
+      return html`<span class="pill">${explicit ? "Overridden" : "Sun-driven"}</span>`;
+    }
+    const area = sel?.kind === "light" && this._lightInfo(sel.entityId)?.area_name;
+    return area ? html`<span class="area">${area}</span>` : nothing;
   }
 
   private _renderContextBody(): TemplateResult {
@@ -905,32 +901,26 @@ export class SchemaEditor extends LitElement {
     ></sundial-row-preview>`;
   }
 
+  private _cellValue({ entityId, hour }: CellRef): Brush {
+    const explicit = this._lightCfg(entityId).hours[hour];
+    const { brightness, color_temp, rgb_color } =
+      explicit ?? this._timeline?.lights[entityId]?.[hour] ?? BASE_BRUSH;
+    return { brightness, color_temp, rgb_color };
+  }
+
   private _renderCellEditor(ref: CellRef): TemplateResult {
     const light = this._lightInfo(ref.entityId);
     const explicit = this._lightCfg(ref.entityId).hours[ref.hour];
-    const effective = this._timeline?.lights[ref.entityId]?.[ref.hour];
-    const brightness = explicit?.brightness ?? effective?.brightness ?? 50;
-    const colorTemp = explicit?.color_temp ?? effective?.color_temp ?? 3000;
-    const rgb = explicit?.rgb_color ?? null;
-    const setCell = (patch: Partial<NonNullable<HourCell>>) =>
-      this._setCell(ref, {
-        brightness,
-        color_temp: colorTemp,
-        rgb_color: rgb,
-        ...patch,
-      });
-    const supports = { color: hasColor(light), rgb: Boolean(light?.supports_rgb) };
+    const value = this._cellValue(ref);
     return html`
-      <span class="pill">${explicit ? "Overridden" : "Sun-driven"}</span>
       <div class="brush ${explicit ? "" : "sun-driven"}">
         ${brushFields(
-          explicit ?? effective ?? null,
-          supports,
-          setCell,
-          explicit ? undefined : () => setCell({})
+          value,
+          { color: hasColor(light), rgb: Boolean(light?.supports_rgb) },
+          (patch) => this._setCell(ref, { ...value, ...patch })
         )}
       </div>
-      ${explicit && brightness <= 0
+      ${explicit && value.brightness <= 0
         ? html`<p class="warn">
             At 0% this light turns off at this hour, and Sundial won't turn it
             back on automatically.

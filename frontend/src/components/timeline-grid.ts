@@ -181,7 +181,14 @@ export class TimelineGrid extends LitElement {
         cursor: default;
       }
       .cell.selected {
+        position: relative;
+      }
+      .cell.selected::after {
+        content: "";
+        position: absolute;
+        inset: 0;
         border: var(--stroke) solid var(--accent-strong);
+        border-radius: inherit;
       }
       .tooling .cell {
         cursor: crosshair;
