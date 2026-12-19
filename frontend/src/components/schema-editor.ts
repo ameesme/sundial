@@ -185,19 +185,6 @@ export class SchemaEditor extends LitElement {
       .sheet-body > :last-child {
         margin-bottom: 0;
       }
-      .automatic {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-lg);
-      }
-      .automatic .brush {
-        align-self: stretch;
-        opacity: var(--faded);
-      }
-      .automatic .btn {
-        align-self: center;
-      }
       .brush {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -211,6 +198,13 @@ export class SchemaEditor extends LitElement {
         grid-area: 1 / 2 / span 2;
         width: var(--control-lg);
         height: var(--control-lg);
+      }
+      .pill + .brush {
+        margin-top: var(--space-lg);
+      }
+      .sun-driven .field,
+      .sun-driven .swatch-cell {
+        opacity: var(--faded);
       }
       sundial-row-preview {
         margin-bottom: var(--space-xl);
@@ -926,18 +920,17 @@ export class SchemaEditor extends LitElement {
         ...patch,
       });
     const supports = { color: hasColor(light), rgb: Boolean(light?.supports_rgb) };
-    if (!explicit) {
-      return html`<div class="automatic">
-        <span class="pill">Automatic</span>
-        <div class="brush" inert>
-          ${brushFields(effective ?? null, supports, setCell)}
-        </div>
-        <button class="btn" @click=${() => setCell({})}>Override</button>
-      </div>`;
-    }
     return html`
-      <div class="brush">${brushFields(explicit, supports, setCell)}</div>
-      ${brightness <= 0
+      <span class="pill">${explicit ? "Overridden" : "Sun-driven"}</span>
+      <div class="brush ${explicit ? "" : "sun-driven"}">
+        ${brushFields(
+          explicit ?? effective ?? null,
+          supports,
+          setCell,
+          explicit ? undefined : () => setCell({})
+        )}
+      </div>
+      ${explicit && brightness <= 0
         ? html`<p class="warn">
             At 0% this light turns off at this hour, and Sundial won't turn it
             back on automatically.

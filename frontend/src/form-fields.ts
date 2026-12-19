@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 
 import "./components/info-tip";
+import { pencilIcon } from "./icons";
 import type { Brush } from "./types";
 import {
   BASE_BRUSH,
@@ -253,11 +254,12 @@ export function selectField(
   </label>`;
 }
 
-// Brightness, colour temperature and RGB swatch for one value; null is unset.
+// Sliders and swatch for one value; null is unset. With `onOverride` the swatch is a button.
 export function brushFields(
   brush: Brush | null,
   supports: { color: boolean; rgb: boolean },
-  onPatch: (patch: Partial<Brush>) => void
+  onPatch: (patch: Partial<Brush>) => void,
+  onOverride?: () => void
 ): TemplateResult {
   const { brightness, color_temp, rgb_color } = brush ?? BASE_BRUSH;
   const hex = rgb_color ? rgbToHex(rgb_color) : null;
@@ -289,7 +291,11 @@ export function brushFields(
           )}
         </label>`
       : nothing}
-    ${supports.rgb
+    ${onOverride
+      ? html`<button class="swatch override" title="Override this hour" @click=${onOverride}>
+          ${cell}${pencilIcon}
+        </button>`
+      : supports.rgb
       ? html`<label class="swatch picker" title="Pick an RGB colour">
           ${cell}
           <input
