@@ -79,6 +79,33 @@ schema.
   (optionally per light, with `turn_on` to light up lights that are off).
 - `sundial.set_manual_control` — pause or resume Sundial for given lights.
 
+These need an admin user and return a response:
+
+- `sundial.get_config`, `sundial.get_status`, `sundial.get_timeline` — read the
+  configuration, what each light is doing, and the calculated hourly values.
+- `sundial.save_schema` — create a schema or change only the fields you pass.
+- `sundial.set_active_schema`, `sundial.delete_schema` — switch or remove one.
+- `sundial.update_settings` — change instance-wide settings.
+
+### Controlling Sundial from an agent
+
+An agent connected through an MCP server that can call Home Assistant actions
+with a response, such as [ha-mcp](https://github.com/homeassistant-ai/ha-mcp),
+can use all of these. Start with `sundial.get_config` for the schema and light
+IDs, then change something:
+
+```yaml
+action: sundial.save_schema
+data:
+  schema_id: default
+  lights:
+    light.desk:
+      max_brightness: 70
+```
+
+Home Assistant's own MCP server only offers what is exposed to Assist. For that
+one, wrap the action in a script and expose the script.
+
 ## Debug logging
 
 When a light doesn't do what you expect, Sundial can log why. It is off by
