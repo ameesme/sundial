@@ -71,6 +71,12 @@ function values(v: StatusValues | null): TemplateResult | string {
     : nothing}${parts.join(" · ")}`;
 }
 
+function sensorText(sensor: NonNullable<StatusPayload["light_sensor"]>): string {
+  const lux =
+    sensor.lux === null ? "no reading" : `${Math.round(sensor.lux).toLocaleString()} lx`;
+  return `${lux} · brightness × ${sensor.brightness_pct}%`;
+}
+
 // Live diagnostics for one fixture (or the sun) at the bottom of the context
 // sheet. Read-only apart from the "Return to automatic" escape hatch; the
 // container polls and feeds it a fresh `status`.
@@ -272,6 +278,7 @@ export class StatusSection extends LitElement {
           `${sun.is_day ? "day" : "night"} · up ${clockTime(sun.nearest_sunrise)} · down ${clockTime(sun.nearest_sunset)}`
         )}
         ${this._row("Sun now", values(sun.values))}
+        ${status.light_sensor ? this._row("Light sensor", sensorText(status.light_sensor)) : nothing}
         ${this._row(
           "Next run",
           `${relative(g.next_pass_at, now)}${g.pass_running ? " · running" : ""}`

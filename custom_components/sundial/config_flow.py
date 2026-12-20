@@ -1,8 +1,8 @@
 """Config flow for Sundial.
 
-By design this is intentionally tiny: the only thing configured here is *which*
-light/group entities to control. Everything else (schemas, curves, modes,
-timing) is edited in the web-ui panel.
+By design this is intentionally tiny: the only things configured here are *which*
+light/group entities to control and, optionally, a light sensor. Everything else
+(schemas, curves, modes, timing) is edited in the web-ui panel.
 """
 
 from __future__ import annotations
@@ -19,11 +19,27 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 import voluptuous as vol
 
-from .const import CONF_LIGHTS, DOMAIN, PANEL_TITLE
+from .const import CONF_LIGHT_SENSOR, CONF_LIGHTS, DOMAIN, PANEL_TITLE
 
 _LIGHTS_SELECTOR = selector.EntitySelector(
     selector.EntitySelectorConfig(domain="light", multiple=True)
 )
+_LIGHT_SENSOR_SELECTOR = selector.EntitySelector(
+    selector.EntitySelectorConfig(domain="sensor", device_class="illuminance")
+)
+
+
+def _entry_schema(lights: list[str], light_sensor: str | None) -> vol.Schema:
+    # A suggested value, unlike a default, can be cleared.
+    suggested = {"suggested_value": light_sensor}
+    return vol.Schema(
+        {
+            vol.Required(CONF_LIGHTS, default=lights): _LIGHTS_SELECTOR,
+            vol.Optional(
+                CONF_LIGHT_SENSOR, description=suggested
+            ): _LIGHT_SENSOR_SELECTOR,
+        }
+    )
 
 
 class SundialConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -38,15 +54,11 @@ class SundialConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="single_instance_allowed")
 
         if user_input is not None:
-            return self.async_create_entry(
-                title=PANEL_TITLE,
-                data={CONF_LIGHTS: user_input[CONF_LIGHTS]},
-            )
+            return self.async_create_entry(title=PANEL_TITLE, data=user_input)
 
-        schema = vol.Schema(
-            {vol.Required(CONF_LIGHTS, default=[]): _LIGHTS_SELECTOR}
+        return self.async_show_form(
+            step_id="user", data_schema=_entry_schema([], None)
         )
-        return self.async_show_form(step_id="user", data_schema=schema)
 
     @staticmethod
     @callback
@@ -55,7 +67,7 @@ class SundialConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class SundialOptionsFlow(OptionsFlow):
-    """Let the user change the controlled lights after setup."""
+    """Let the user change the lights and light sensor after setup."""
 
     def __init__(self, config_entry: ConfigEntry) -> None:
         self._entry = config_entry
@@ -64,14 +76,12 @@ class SundialOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(
-                title="", data={CONF_LIGHTS: user_input[CONF_LIGHTS]}
-            )
+            return self.async_create_entry(title="", data=user_input)
 
         current = self._entry.options.get(CONF_LIGHTS) or self._entry.data.get(
             CONF_LIGHTS, []
         )
-        schema = vol.Schema(
-            {vol.Required(CONF_LIGHTS, default=current): _LIGHTS_SELECTOR}
+        sensor = (self._entry.options or self._entry.data).get(CONF_LIGHT_SENSOR)
+        return self.async_show_form(
+            step_id="init", data_schema=_entry_schema(current, sensor)
         )
-        return self.async_show_form(step_id="init", data_schema=schema)

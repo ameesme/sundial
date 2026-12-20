@@ -289,3 +289,72 @@ def test_rgb_snaps_for_mixed_neighbours():
     # Just past the rgb hour -> still rgb (nearer); well after -> no rgb (temp).
     assert engine.light_target(light, sun, drives, 12.2).rgb_color == (1, 2, 3)
     assert engine.light_target(light, sun, drives, 12.8).rgb_color is None
+
+
+# --- the light sensor --------------------------------------------------------
+
+
+def test_ambient_factor_follows_light_by_strength():
+    light_range = (10, 1000)
+    assert engine.ambient_factor(None, light_range, 60) == 1.0
+    assert engine.ambient_factor(0, None, 60) == 1.0
+    assert engine.ambient_factor(-5, light_range, 60) == pytest.approx(0.4)
+    assert engine.ambient_factor(10, light_range, 60) == pytest.approx(0.4)
+    assert engine.ambient_factor(100, light_range, 60) == pytest.approx(0.7, abs=0.01)
+    assert engine.ambient_factor(90000, light_range, 60) == 1.0
+    assert engine.ambient_factor(0, light_range, 0) == 1.0
+    assert engine.ambient_factor(0, light_range, 100) == 0.0
+    assert engine.ambient_factor(0, (500, 500), 50) == pytest.approx(0.5)
+
+
+def _sensor_days(peaks, lamps=0.0):
+    hours, sunsets = [], []
+    for index, peak in enumerate(peaks):
+        midnight = dt.datetime(2026, 3, 1, tzinfo=UTC) + dt.timedelta(days=index)
+        sunsets.append(midnight + dt.timedelta(hours=18))
+        for hour in range(24):
+            lux = peak if hour == 13 else peak / 2 if 8 <= hour < 18 else 0.0
+            lux = lamps if 19 <= hour < 23 else lux
+            hours.append((midnight + dt.timedelta(hours=hour), lux))
+    return hours, sunsets
+
+
+def test_light_range_averages_days_and_moves_with_the_season():
+    assert engine.estimate_light_range(*_sensor_days([100, 200] * 5)) == (0, 150)
+    assert engine.estimate_light_range(*_sensor_days([300, 400] * 5)) == (0, 350)
+    # Lamps the sensor sees in the evening raise what counts as dark.
+    lamps = engine.estimate_light_range(*_sensor_days([100] * 10, lamps=8))
+    assert lamps == (8, 100)
+
+
+def test_light_range_needs_enough_meaningful_data():
+    assert engine.estimate_light_range([], []) is None
+    assert engine.estimate_light_range(*_sensor_days([100] * 6)) is None
+    assert engine.estimate_light_range(*_sensor_days([12] * 10, lamps=8)) is None
+    hours, _ = _sensor_days([100] * 10)
+    assert engine.estimate_light_range(hours, []) is None
+
+
+def test_ease_approaches_target_without_overshoot():
+    assert engine.ease(1.0, 0.5, 0, 300) == 1.0
+    assert engine.ease(1.0, 0.5, 300, 300) == pytest.approx(0.684, abs=0.001)
+    assert engine.ease(1.0, 0.5, 1e6, 300) == pytest.approx(0.5)
+    assert engine.ease(1.0, 0.5, 1, 0) == 0.5
+
+
+@pytest.mark.parametrize("limit_mode", ["cap", "scale"])
+def test_sun_scale_scales_what_a_light_takes_from_the_sun(limit_mode):
+    sun = SunConfig(min_brightness=40, max_brightness=100)
+    hours = [None] * 24
+    hours[15] = {"brightness": 55, "color_temp": 3000}
+    light = LightConfig(
+        min_brightness=10, max_brightness=60, limit_mode=limit_mode, hours=hours
+    )
+    for demand in (1.0, 0.8):
+        drives = [engine.DriveSignal(demand, 0.5)] * 24
+        before = engine.light_target(light, sun, drives, 12)
+        after = engine.light_target(light, sun, drives, 12, 0.5)
+        assert after.brightness_pct == before.brightness_pct / 2
+        assert after.color_temp_kelvin == before.color_temp_kelvin
+        assert engine.light_target(light, sun, drives, 15, 0.5).brightness_pct == 55
+        assert engine.light_target(light, sun, drives, 12, 0.0).brightness_pct == 10

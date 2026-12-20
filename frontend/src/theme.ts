@@ -529,6 +529,18 @@ export const cellStyles = css`
   }
 `;
 
+// Marks a value that comes from the light sensor, in the timeline and its legend.
+export const liveStyles = css`
+  .live {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--accent) 0 var(--hairline),
+      transparent var(--hairline) var(--space-xs)
+    );
+    box-shadow: inset 0 0 0 var(--hairline) var(--accent);
+  }
+`;
+
 // The value editor built by `brushFields`: sliders plus the colour swatch.
 export const brushStyles = css`
   .brush .minmax input[type="range"] {

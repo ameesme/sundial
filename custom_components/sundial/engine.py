@@ -15,13 +15,14 @@ sun's own row for the UI.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 import math
 
 from .const import (
     BRIGHTNESS_CHANGE,
     COLOR_TEMP_CHANGE,
     HOURS_PER_DAY,
+    LIGHT_RANGE_MIN_DAYS,
     RGB_REDMEAN_CHANGE,
 )
 from .models import LightConfig, SunConfig
@@ -198,6 +199,61 @@ def sun_drive(now: datetime, snap: SunSnapshot, sun: SunConfig) -> DriveSignal:
     return DriveSignal(brightness=brightness, warmth=warmth)
 
 
+# --- the light sensor --------------------------------------------------------
+
+
+LightRange = tuple[float, float]
+
+
+def estimate_light_range(
+    hours: list[tuple[datetime, float]], sunsets: list[datetime]
+) -> LightRange | None:
+    """The (darkest, brightest) lux of an average day, or None with too little data.
+
+    ``hours`` are hourly averages in local time. Dark is measured in the evening
+    rather than at night, so lamps the sensor sees don't count as daylight.
+    """
+    peaks: dict = {}
+    for moment, lux in hours:
+        peaks[moment.date()] = max(lux, peaks.get(moment.date(), 0.0))
+    evening = [
+        lux
+        for moment, lux in hours
+        if any(
+            timedelta(hours=1) <= moment - sunset < timedelta(hours=4)
+            for sunset in sunsets
+        )
+    ]
+    if len(peaks) < LIGHT_RANGE_MIN_DAYS or not evening:
+        return None
+    dark = sum(evening) / len(evening)
+    bright = sum(peaks.values()) / len(peaks)
+    # A range this narrow is noise, e.g. from a covered or stuck sensor.
+    if bright + 1 < 2 * (dark + 1):
+        return None
+    return dark, bright
+
+
+def ambient_factor(
+    lux: float | None, light_range: LightRange | None, strength: float
+) -> float:
+    """The share of the sun's brightness to keep at ``lux``; 1.0 when unknown."""
+    if lux is None or light_range is None:
+        return 1.0
+    # Logarithmic, like the eye: 10 to 100 lux is as big a step as 100 to 1000.
+    dark, bright = (math.log1p(max(0.0, value)) for value in light_range)
+    position = (math.log1p(max(0.0, lux)) - dark) / ((bright - dark) or 1.0)
+    darkness = 1.0 - clamp(position, 0.0, 1.0)
+    return 1.0 - darkness * clamp(strength / 100.0, 0.0, 1.0)
+
+
+def ease(current: float, target: float, elapsed: float, time_constant: float) -> float:
+    """Move ``current`` towards ``target`` exponentially over ``elapsed`` seconds."""
+    if time_constant <= 0:
+        return target
+    return lerp(target, current, math.exp(-max(0.0, elapsed) / time_constant))
+
+
 # --- mapping drive -> concrete values ----------------------------------------
 
 
@@ -247,6 +303,7 @@ def light_anchors(
     light: LightConfig,
     sun_vals: list[tuple[float, float]],
     drives: list[DriveSignal],
+    sun_scale: float = 1.0,
 ) -> list[Anchor]:
     """Build 24 effective (brightness, colorTemp, rgb) anchors for a light.
 
@@ -259,6 +316,9 @@ def light_anchors(
     - ``"scale"``: map the sun's normalized 0..1 signal onto the light's range,
       so the light sweeps its whole range across the day regardless of the sun's
       own min/max.
+
+    ``sun_scale`` then scales the brightness of those sun-following cells, down to
+    the light's minimum.
     """
     anchors: list[Anchor] = []
     for hour in range(HOURS_PER_DAY):
@@ -294,6 +354,8 @@ def light_anchors(
                 sun_vals[hour][1], light.min_color_temp, light.max_color_temp
             )
             rgb = None
+        if not cell:
+            bri = max(bri * sun_scale, light.min_brightness)
         anchors.append((bri, temp, rgb))
     return anchors
 
@@ -328,10 +390,14 @@ def interpolate_cyclic(
 
 
 def light_target(
-    light: LightConfig, sun: SunConfig, drives: list[DriveSignal], hour: float
+    light: LightConfig,
+    sun: SunConfig,
+    drives: list[DriveSignal],
+    hour: float,
+    sun_scale: float = 1.0,
 ) -> Target:
     """The concrete :class:`Target` for a light at fractional ``hour``."""
-    anchors = light_anchors(light, sun_values(sun, drives), drives)
+    anchors = light_anchors(light, sun_values(sun, drives), drives, sun_scale)
     bri, temp, rgb = interpolate_cyclic(anchors, hour)
     return Target(
         brightness_pct=int(round(bri)),

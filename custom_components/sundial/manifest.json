@@ -1,6 +1,7 @@
 {
   "domain": "sundial",
   "name": "Sundial",
+  "after_dependencies": ["recorder"],
   "codeowners": ["@ameesme"],
   "config_flow": true,
   "dependencies": ["http", "frontend", "websocket_api"],

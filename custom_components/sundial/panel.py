@@ -158,6 +158,7 @@ def config_payload(hass: HomeAssistant, coordinator: SundialCoordinator) -> dict
         "schemas": {sid: schema.to_dict() for sid, schema in data.schemas.items()},
         "active_schema_id": data.active_schema_id,
         "lights": _lights_payload(hass, coordinator),
+        "light_sensor": coordinator.light_sensor,
         # The home's configured coordinates — the fallback when the settings
         # leave latitude/longitude blank (shown as the fields' placeholder).
         "home_latitude": hass.config.latitude,
@@ -266,6 +267,17 @@ def _sun_status(coordinator: SundialCoordinator, now: datetime) -> dict:
     }
 
 
+def _light_sensor_status(coordinator: SundialCoordinator, now: datetime) -> dict | None:
+    if not coordinator.light_sensor:
+        return None
+    return {
+        "active": coordinator.light_sensor_active,
+        "lux": coordinator.light_sensor_lux,
+        "brightness_pct": round(coordinator.ambient_factor(now) * 100),
+        "auto_range": coordinator.auto_light_range,
+    }
+
+
 def status_payload(hass: HomeAssistant, coordinator: SundialCoordinator) -> dict:
     """A live snapshot of what the integration is doing, for the panel's
     per-item Status section. Read-only and never persisted."""
@@ -277,6 +289,7 @@ def status_payload(hass: HomeAssistant, coordinator: SundialCoordinator) -> dict
     return {
         "now": now.isoformat(),
         "sun": _sun_status(coordinator, now),
+        "light_sensor": _light_sensor_status(coordinator, now),
         "lights": lights,
         "global": {
             "enabled": coordinator.enabled,

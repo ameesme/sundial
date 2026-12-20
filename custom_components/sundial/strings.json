@@ -5,7 +5,11 @@
         "title": "Sundial",
         "description": "Select the lights or light groups to control. Everything else is configured in the Sundial panel in the sidebar.",
         "data": {
-          "lights": "Lights"
+          "lights": "Lights",
+          "light_sensor": "Light sensor"
+        },
+        "data_description": {
+          "light_sensor": "Optional. Lets measured natural light affect your lighting."
         }
       }
     },
@@ -16,10 +20,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Controlled lights",
+        "title": "Sundial",
         "description": "Choose which lights or light groups Sundial controls.",
         "data": {
-          "lights": "Lights"
+          "lights": "Lights",
+          "light_sensor": "Light sensor"
+        },
+        "data_description": {
+          "light_sensor": "Optional. Lets measured natural light affect your lighting."
         }
       }
     }

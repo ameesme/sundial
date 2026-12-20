@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from functools import partial
 import logging
+import math
 
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
@@ -53,9 +54,12 @@ import homeassistant.util.dt as dt_util
 
 from . import engine
 from .const import (
+    CONF_LIGHT_SENSOR,
     CONF_LIGHTS,
     DOMAIN,
     HOURS_PER_DAY,
+    LIGHT_RANGE_DAYS,
+    LIGHT_SENSOR_SMOOTHING,
     PANEL_TITLE,
     SIGNAL_CONFIG_UPDATED,
 )
@@ -167,6 +171,13 @@ class SundialCoordinator:
         # status section shows it).
         self._interval_anchor: datetime | None = None
 
+        # When the smoothed light sensor factor was last advanced, and its value.
+        self._ambient: tuple[datetime, float] | None = None
+
+        # The range learned from the sensor's history, and the day it was learned.
+        self.auto_light_range: engine.LightRange | None = None
+        self._auto_light_range_day: datetime | None = None
+
     # --- configuration accessors --------------------------------------------
 
     @property
@@ -187,6 +198,11 @@ class SundialCoordinator:
             self.entry.options.get(CONF_LIGHTS)
             or self.entry.data.get(CONF_LIGHTS, [])
         )
+
+    @property
+    def light_sensor(self) -> str | None:
+        """The illuminance entity linked in the config entry, if any."""
+        return (self.entry.options or self.entry.data).get(CONF_LIGHT_SENSOR)
 
     # --- lifecycle ----------------------------------------------------------
 
@@ -219,9 +235,12 @@ class SundialCoordinator:
         if unsub is not None:
             self._extra_unsubs.append(unsub)
 
-    async def async_update_lights(self) -> None:
-        """Re-read the controlled lights after the config entry changed."""
+    async def async_update_entry(self) -> None:
+        """Re-read the controlled lights and sensor after the entry changed."""
         self._lights = self._read_lights()
+        self._ambient = None
+        self.auto_light_range = None
+        self._auto_light_range_day = None
         self._sync_runtime()
         if self._unsub_state:
             self._unsub_state()
@@ -265,6 +284,7 @@ class SundialCoordinator:
     def set_active_schema(self, schema_id: str) -> None:
         if schema_id in self.data.schemas:
             self.data.active_schema_id = schema_id
+            self._ambient = None  # its sun may use another strength
 
     async def async_save(self) -> None:
         await self.store.async_save()
@@ -272,6 +292,7 @@ class SundialCoordinator:
     async def async_apply_config_change(self) -> None:
         """Persist + react to a config change made through the web-ui panel."""
         self._schedule_interval()  # interval may have changed
+        self._ambient = None  # show a changed sensor setting without smoothing
         await self.async_save()
         async_dispatcher_send(self.hass, SIGNAL_CONFIG_UPDATED)
         await self.async_adapt_all()
@@ -293,6 +314,15 @@ class SundialCoordinator:
                 self.data.active_schema_id,
                 self.enabled,
             )
+            if self.light_sensor:
+                await self._update_auto_light_range(now)
+                _LOGGER.debug(
+                    "Light sensor %s: %s lx in range %s, brightness factor %.2f",
+                    self.light_sensor,
+                    self.light_sensor_lux,
+                    self.light_range(self.data.active_schema.sun),
+                    self.ambient_factor(now),
+                )
             drives = self._sun_drives(self.data.active_schema.sun, now)
             for entity_id in self._lights:
                 await self.async_adapt_one(entity_id, now=now, drives=drives)
@@ -465,7 +495,107 @@ class SundialCoordinator:
         if drives is None:
             drives = self._sun_drives(schema.sun, now)
         light_cfg = schema.light_config(entity_id)
-        return engine.light_target(light_cfg, schema.sun, drives, local_hour(now))
+        sun_scale = self.ambient_factor(now) if light_cfg.use_light_sensor else 1.0
+        return engine.light_target(
+            light_cfg, schema.sun, drives, local_hour(now), sun_scale
+        )
+
+    @property
+    def light_sensor_lux(self) -> float | None:
+        """The linked sensor's reading, or None without a usable one."""
+        entity_id = self.light_sensor
+        state = self.hass.states.get(entity_id) if entity_id else None
+        if state is None:
+            return None
+        try:
+            lux = float(state.state)
+        except ValueError:
+            return None
+        return lux if math.isfinite(lux) else None
+
+    @property
+    def light_sensor_active(self) -> bool:
+        """Whether the sensor is affecting the active schema right now."""
+        sun = self.data.active_schema.sun
+        return (
+            sun.light_sensor_enabled
+            and sun.light_sensor_strength > 0
+            and self.light_sensor_lux is not None
+            and self.light_range(sun) is not None
+        )
+
+    def light_range(self, sun: SunConfig) -> engine.LightRange | None:
+        """The lux that count as dark and bright, or None while still unknown."""
+        auto = self.auto_light_range or (None, None)
+        lo, hi = sun.light_sensor_min, sun.light_sensor_max
+        lo = auto[0] if lo is None else lo
+        hi = auto[1] if hi is None else hi
+        if lo is None or hi is None:
+            return None
+        return min(lo, hi), max(lo, hi)
+
+    async def _update_auto_light_range(self, now: datetime) -> None:
+        """Learn the sensor's range from its recent history, once a day."""
+        today = dt_util.start_of_local_day(now)
+        if today == self._auto_light_range_day:
+            return
+        self._auto_light_range_day = today
+        if "recorder" not in self.hass.config.components:
+            return
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
+
+        start = today - timedelta(days=LIGHT_RANGE_DAYS)
+        try:
+            rows = await get_instance(self.hass).async_add_executor_job(
+                statistics_during_period,
+                self.hass,
+                start,
+                today,
+                {self.light_sensor},
+                "hour",
+                None,
+                {"mean"},
+            )
+        except Exception:
+            _LOGGER.exception("Could not read the light sensor's history")
+            return
+        hours = [
+            (dt_util.as_local(dt_util.utc_from_timestamp(row["start"])), row["mean"])
+            for row in rows.get(self.light_sensor, [])
+            if row.get("mean") is not None
+        ]
+        dates = [
+            (start + timedelta(days=day)).date() for day in range(LIGHT_RANGE_DAYS)
+        ]
+        sunsets = [self._astral_event(date, is_sunrise=False) for date in dates]
+        self.auto_light_range = engine.estimate_light_range(
+            hours, [sunset for sunset in sunsets if sunset]
+        )
+
+    def ambient_factor(self, now: datetime) -> float:
+        """The smoothed share of the sun's brightness the light sensor leaves."""
+        lux = self.light_sensor_lux
+        sun = self.data.active_schema.sun
+        light_range = self.light_range(sun)
+        strength = sun.light_sensor_strength if sun.light_sensor_enabled else 0
+        target = engine.ambient_factor(lux, light_range, strength)
+        if self._ambient is None:
+            # Until there is a real reading, stay unset so it isn't eased in.
+            if lux is not None and light_range is not None:
+                self._ambient = (now, target)
+            return target
+        since, current = self._ambient
+        factor = engine.ease(
+            current,
+            target,
+            (now - since).total_seconds(),
+            LIGHT_SENSOR_SMOOTHING,
+        )
+        self._ambient = (max(now, since), factor)
+        return factor
 
     def _already_at_target(self, state, target: Target) -> bool:
         """Whether re-sending ``target`` would be a no-op.

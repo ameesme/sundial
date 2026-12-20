@@ -19,7 +19,11 @@ import type {
   Schema,
   StatusPayload,
 } from "../src/types";
-import { currentHour, defaultLightConfig, defaultSunConfig } from "../src/utils";
+import {
+  currentHour,
+  defaultLightConfig,
+  defaultSunConfig,
+} from "../src/utils";
 
 // --- fake devices ------------------------------------------------------------
 
@@ -186,6 +190,10 @@ function eveningSchema(): Schema {
   };
 }
 
+// ?light_sensor links a fake sensor, ?light_sensor=new one without enough history.
+const FAKE_SENSOR = new URLSearchParams(location.search).get("light_sensor");
+const LIGHT_SENSOR = FAKE_SENSOR === null ? null : "sensor.studio_illuminance";
+
 const defaultSettings = (): GlobalSettings => ({
   interval: 90,
   transition: 1,
@@ -259,6 +267,7 @@ function configPayload(store: Store): ConfigPayload {
       min_color_temp_kelvin: l.ct_range?.[0] ?? null,
       max_color_temp_kelvin: l.ct_range?.[1] ?? null,
     })),
+    light_sensor: LIGHT_SENSOR,
     home_latitude: 52.3731,
     home_longitude: 4.8922,
     version: "0.0.0-dev",
@@ -337,6 +346,15 @@ function statusPayload(store: Store): StatusPayload {
         rgb_color: null,
       },
     },
+    // A fixed reading: the sensor math lives in engine.py only.
+    light_sensor: LIGHT_SENSOR
+      ? {
+          active: FAKE_SENSOR !== "new" && schema.sun.light_sensor_enabled,
+          lux: 3,
+          brightness_pct: FAKE_SENSOR === "new" ? 100 : 68,
+          auto_range: FAKE_SENSOR === "new" ? null : [0, 43],
+        }
+      : null,
     lights,
     global: {
       enabled: true,

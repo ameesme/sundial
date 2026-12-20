@@ -16,6 +16,7 @@ STORAGE_VERSION: Final = 1
 # the lights/groups to control. Everything else lives in the web-ui panel and
 # is persisted via the Store (see store.py).
 CONF_LIGHTS: Final = "lights"
+CONF_LIGHT_SENSOR: Final = "light_sensor"
 
 # --- Timeline --------------------------------------------------------------
 # Each light row on a schema's 24-hour timeline has one cell per hour.
@@ -35,6 +36,10 @@ DEFAULT_TRANSITION: Final = 45  # seconds
 DEFAULT_INITIAL_TRANSITION: Final = 1  # seconds
 DEFAULT_SEND_SPLIT_DELAY: Final = 350  # milliseconds between split commands
 DEFAULT_AUTORESET_CONTROL: Final = 0  # seconds, 0 disables auto-reset
+DEFAULT_LIGHT_SENSOR_STRENGTH: Final = 50  # percent, 0 disables the light sensor
+LIGHT_SENSOR_SMOOTHING: Final = 60  # seconds, time constant
+LIGHT_RANGE_DAYS: Final = 30  # rolling window the automatic range averages over
+LIGHT_RANGE_MIN_DAYS: Final = 7
 
 # --- Defaults (per schema) ---------------------------------------------------
 DEFAULT_MIN_BRIGHTNESS: Final = 1  # percent

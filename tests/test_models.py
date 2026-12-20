@@ -176,3 +176,9 @@ def test_from_dict_tolerates_non_dict_sub_objects():
 def test_from_dict_accepts_none_and_empty():
     assert StoreData.from_dict(None).active_schema_id == DEFAULT_SCHEMA_ID
     assert StoreData.from_dict({}).active_schema_id == DEFAULT_SCHEMA_ID
+
+
+def test_light_sensor_range_defaults_to_automatic():
+    sun = SunConfig.from_dict({"light_sensor_max": "abc"})
+    assert (sun.light_sensor_min, sun.light_sensor_max) == (None, None)
+    assert SunConfig.from_dict({"light_sensor_max": "80"}).light_sensor_max == 80

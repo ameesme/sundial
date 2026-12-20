@@ -26,6 +26,7 @@ from .const import (
     DEFAULT_AUTORESET_CONTROL,
     DEFAULT_INITIAL_TRANSITION,
     DEFAULT_INTERVAL,
+    DEFAULT_LIGHT_SENSOR_STRENGTH,
     DEFAULT_LIMIT_MODE,
     DEFAULT_MAX_BRIGHTNESS,
     DEFAULT_MAX_COLOR_TEMP,
@@ -94,6 +95,17 @@ def _coerce_numbers(cls: type, data: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+def _optional_floats(data: dict[str, Any], *keys: str) -> dict[str, Any]:
+    """Coerce the given optional fields to float, or None when unusable."""
+    for key in keys:
+        if data.get(key) is not None:
+            try:
+                data[key] = float(data[key])
+            except (TypeError, ValueError):
+                data[key] = None
+    return data
+
+
 def _order_range(lo: Any, hi: Any) -> tuple[Any, Any]:
     """Return (lo, hi) sorted, so a saved min > max can't invert a clamp."""
     return (hi, lo) if lo > hi else (lo, hi)
@@ -149,6 +161,11 @@ class SunConfig:
     max_sunrise_time: str | None = None
     min_sunset_time: str | None = None
     max_sunset_time: str | None = None
+    # Only used when a light sensor is linked in the config entry.
+    light_sensor_enabled: bool = True
+    light_sensor_strength: int = DEFAULT_LIGHT_SENSOR_STRENGTH
+    light_sensor_min: float | None = None  # lux, None = automatic
+    light_sensor_max: float | None = None
 
     def __post_init__(self) -> None:
         self.min_brightness, self.max_brightness = _order_range(
@@ -165,7 +182,8 @@ class SunConfig:
     def from_dict(cls, data: dict[str, Any] | None) -> SunConfig:
         if not isinstance(data, dict):
             data = {}
-        return cls(**_coerce_numbers(cls, _coerce(cls, data)))
+        merged = _coerce_numbers(cls, _coerce(cls, data))
+        return cls(**_optional_floats(merged, "light_sensor_min", "light_sensor_max"))
 
 
 @dataclass
@@ -184,6 +202,8 @@ class LightConfig:
     # How colour is sent when the light supports both temperature and RGB:
     # "auto" (native colour temperature) or "rgb" (render as RGB).
     render_mode: str = DEFAULT_RENDER_MODE
+    # Off for rooms the sensor says nothing about, e.g. without windows.
+    use_light_sensor: bool = True
     # 24 cells; None = follow the sun for that hour.
     hours: list[HourCell] = field(
         default_factory=lambda: [None] * HOURS_PER_DAY
@@ -275,13 +295,7 @@ class GlobalSettings:
         if not isinstance(data, dict):
             data = {}
         merged = _coerce_numbers(cls, _coerce(cls, data))
-        for key in ("sun_latitude", "sun_longitude"):
-            if key in merged and merged[key] is not None:
-                try:
-                    merged[key] = float(merged[key])
-                except (TypeError, ValueError):
-                    merged[key] = None
-        return cls(**merged)
+        return cls(**_optional_floats(merged, "sun_latitude", "sun_longitude"))
 
 
 @dataclass

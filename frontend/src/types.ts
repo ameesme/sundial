@@ -16,6 +16,11 @@ export interface SunConfig {
   max_sunrise_time: string | null;
   min_sunset_time: string | null;
   max_sunset_time: string | null;
+  light_sensor_enabled: boolean;
+  light_sensor_strength: number;
+  // Lux; null = learned from the sensor's history.
+  light_sensor_min: number | null;
+  light_sensor_max: number | null;
 }
 
 // An hour cell is either an explicit override or null (follow the sun).
@@ -43,6 +48,7 @@ export interface LightConfig {
   // "auto" sends native colour temperature when supported; "rgb" renders the
   // temperature as an RGB colour (for lights that support both).
   render_mode: "auto" | "rgb";
+  use_light_sensor: boolean;
   hours: HourCell[]; // length 24
 }
 
@@ -82,6 +88,8 @@ export interface ConfigPayload {
   schemas: Record<string, Schema>;
   active_schema_id: string;
   lights: LightInfo[];
+  // The illuminance entity linked in the config entry, if any.
+  light_sensor: string | null;
   // The home's configured coordinates (the blank-field fallback).
   home_latitude: number;
   home_longitude: number;
@@ -169,9 +177,18 @@ export interface GlobalStatus {
   unavailable_count: number;
 }
 
+export interface LightSensorStatus {
+  // Whether it affects the active schema right now.
+  active: boolean;
+  lux: number | null;
+  brightness_pct: number;
+  auto_range: [number, number] | null;
+}
+
 export interface StatusPayload {
   now: string;
   sun: SunStatus;
+  light_sensor: LightSensorStatus | null;
   lights: Record<string, LightStatus>;
   global: GlobalStatus;
 }

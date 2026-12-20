@@ -33,6 +33,10 @@ export function defaultSunConfig(): SunConfig {
     max_sunrise_time: null,
     min_sunset_time: null,
     max_sunset_time: null,
+    light_sensor_enabled: true,
+    light_sensor_strength: 50,
+    light_sensor_min: null,
+    light_sensor_max: null,
   };
 }
 
@@ -45,6 +49,7 @@ export function defaultLightConfig(): LightConfig {
     separate_turn_on_commands: false,
     limit_mode: "cap",
     render_mode: "auto",
+    use_light_sensor: true,
     hours: Array.from({ length: 24 }, () => null),
   };
 }

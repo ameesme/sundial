@@ -35,6 +35,7 @@ import type {
   LightConfig,
   LightInfo,
   Schema,
+  LightSensorStatus,
   StatusPayload,
   SunConfig,
   TimelineCell,
@@ -391,6 +392,13 @@ export class SchemaEditor extends LitElement {
     }
   }
 
+  // Preview and other schemas show the plan, which the sensor doesn't touch.
+  private get _liveSensor(): LightSensorStatus | null {
+    const sensor = this._status?.light_sensor;
+    const shown = !this.preview && this._draft.id === this.config.active_schema_id;
+    return shown && sensor?.active ? sensor : null;
+  }
+
   private _renderStatus(entityId: string | null): TemplateResult {
     return html`<sundial-status-section
       .status=${this._status}
@@ -614,6 +622,7 @@ export class SchemaEditor extends LitElement {
             .lights=${this.config.lights}
             .timeline=${this._timeline}
             .status=${this._status}
+            .sensor=${this._liveSensor}
             .selected=${this._sel?.kind === "cell" ? this._sel.ref : null}
             .selectedRow=${this._selectedRow}
             .previewHour=${this._previewHour}
@@ -632,6 +641,7 @@ export class SchemaEditor extends LitElement {
           >
             <sundial-edit-toolbar
               slot="footer"
+              .live=${this._liveSensor !== null}
               .tool=${this._tool}
               .brush=${this._brush}
               .color=${this.config.lights.some(hasColor)}
@@ -873,6 +883,7 @@ export class SchemaEditor extends LitElement {
         ${this._renderRowPreview(this._timeline?.sun)}
         <sundial-sun-config
           .sun=${this._draft.sun}
+          .sensor=${this._status?.light_sensor ?? null}
           @sun-changed=${(e: CustomEvent<SunConfig>) =>
             this._patchSchema({ sun: e.detail })}
         ></sundial-sun-config>
@@ -1060,6 +1071,14 @@ export class SchemaEditor extends LitElement {
           "Some lights, like the ones from IKEA, miss something when brightness " +
             "and colour arrive together. Turn this on if yours does that."
         )}
+        ${this.config.light_sensor
+          ? checkboxField(
+              "Follow the light sensor",
+              cfg.use_light_sensor,
+              (v) => this._patchLight(entityId, { use_light_sensor: v }),
+              "Turn this off for lights in other rooms."
+            )
+          : nothing}
       </div>
     `;
   }

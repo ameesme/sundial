@@ -3,10 +3,11 @@ import { customElement, property } from "lit/decorators.js";
 
 import { cogFilledIcon } from "../icons";
 import { slider } from "../form-fields";
-import { baseStyles, cellStyles, mobile } from "../theme";
+import { baseStyles, cellStyles, liveStyles, mobile } from "../theme";
 import type {
   Brush,
   LightInfo,
+  LightSensorStatus,
   StatusPayload,
   TimelineCell,
   TimelineData,
@@ -55,6 +56,7 @@ export class TimelineGrid extends LitElement {
   static override styles = [
     baseStyles,
     cellStyles,
+    liveStyles,
     css`
       :host {
         display: block;
@@ -204,6 +206,9 @@ export class TimelineGrid extends LitElement {
       .cell.readonly {
         cursor: default;
       }
+      .cell.live .fill {
+        border-top: var(--stroke) solid var(--accent-strong);
+      }
       .cell.selected {
         position: relative;
       }
@@ -282,6 +287,8 @@ export class TimelineGrid extends LitElement {
   @property({ attribute: false }) lights: LightInfo[] = [];
   @property({ attribute: false }) timeline?: TimelineData;
   @property({ attribute: false }) status: StatusPayload | null = null;
+  // Set only while the light sensor affects the schema shown.
+  @property({ attribute: false }) sensor: LightSensorStatus | null = null;
   @property({ attribute: false }) selected: CellRef | null = null;
   // "sun" or an entity_id — the row to highlight as selected.
   @property({ attribute: false }) selectedRow: string | null = null;
@@ -461,6 +468,7 @@ export class TimelineGrid extends LitElement {
 
   private _sunRow(): TemplateResult {
     const row = this.timeline!.sun;
+    const liveHour = this.sensor ? Math.floor(currentHour()) : null;
     const selected = this._rowClass("sun");
     return html`<div class="gridrow sunrow ${selected}">
       <div
@@ -469,16 +477,34 @@ export class TimelineGrid extends LitElement {
         @click=${() => this._emit("select-sun", null)}
       >
         <span class="lname">☀️ Sun</span>
+        ${this.sensor ? html`<span class="pill">Sensor</span>` : nothing}
         ${cogFilledIcon}
       </div>
       <div class="cells">
         ${HOURS.map((h) =>
-          this._cell(row[h], "readonly", false, false, () =>
-            this._onCellClick({ entityId: "sun", hour: h })
-          )
+          h === liveHour
+            ? this._liveCell(row[h], this.sensor!)
+            : this._cell(row[h], "readonly", false, false, () =>
+                this._onCellClick({ entityId: "sun", hour: h })
+              )
         )}
         ${this._playhead()}
       </div>
+    </div>`;
+  }
+
+  private _liveCell(cell: GridCell, sensor: LightSensorStatus): TemplateResult {
+    const brightness = Math.round((cell.brightness * sensor.brightness_pct) / 100);
+    const hour = Math.floor(currentHour());
+    return html`<div
+      class="cell readonly live"
+      @click=${() => this._onCellClick({ entityId: "sun", hour })}
+      title="${brightness}% now, from ${cell.brightness}% by the light sensor"
+    >
+      <div
+        class="fill"
+        style="height:${brightness}%;background:${cellColor(cell, false)}"
+      ></div>
     </div>`;
   }
 

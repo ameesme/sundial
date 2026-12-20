@@ -50,9 +50,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """React to the controlled-lights list changing via the options flow."""
+    """React to the lights or light sensor changing via the options flow."""
     coordinator: SundialCoordinator = hass.data[DOMAIN]
-    await coordinator.async_update_lights()
+    await coordinator.async_update_entry()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

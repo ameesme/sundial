@@ -33,6 +33,7 @@ def _time_string(value: Any) -> str:
 _PERCENT = _int(0, 100)
 _KELVIN = _int(1000, 10000)
 _SECONDS = _int(0, 86400)
+_LUX = _int(0, 200000)
 _OFFSET = _int(-86400, 86400)
 _OPTIONAL_TIME = vol.Any(None, _time_string)
 
@@ -56,6 +57,10 @@ _HOUR_CELL = vol.Schema(
 SUN_SCHEMA = vol.Schema(
     {
         **_RANGE,
+        vol.Optional("light_sensor_enabled"): cv.boolean,
+        vol.Optional("light_sensor_strength"): _PERCENT,
+        vol.Optional("light_sensor_min"): vol.Any(None, _LUX),
+        vol.Optional("light_sensor_max"): vol.Any(None, _LUX),
         vol.Optional("ramp_dark"): _int(1, 86400),
         vol.Optional("ramp_light"): _int(1, 86400),
         vol.Optional("sunrise_time"): _OPTIONAL_TIME,
@@ -75,6 +80,7 @@ LIGHT_SCHEMA = vol.Schema(
         vol.Optional("separate_turn_on_commands"): cv.boolean,
         vol.Optional("limit_mode"): vol.In(LIMIT_MODES),
         vol.Optional("render_mode"): vol.In(RENDER_MODES),
+        vol.Optional("use_light_sensor"): cv.boolean,
         vol.Optional("hours"): vol.All(
             [vol.Any(None, _HOUR_CELL)],
             vol.Length(min=HOURS_PER_DAY, max=HOURS_PER_DAY),

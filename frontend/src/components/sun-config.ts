@@ -1,15 +1,18 @@
-import { LitElement, html, nothing, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import {
+  checkboxField,
   durationField,
   minMaxField,
+  numberField,
+  rangeField,
   sectionHeading,
   timeField,
 } from "../form-fields";
 import { KELVIN_MAX, KELVIN_MIN, kelvinGradientCss } from "../utils";
 import { baseStyles } from "../theme";
-import type { SunConfig } from "../types";
+import type { LightSensorStatus, SunConfig } from "../types";
 
 // Slider bounds for offsets (± both ways) and ramp widths, in seconds. Soft
 // caps: a stored value beyond them stretches the slider instead of being
@@ -21,9 +24,18 @@ const RAMP_MAX = 4 * 3600;
 // The title header is rendered by the container (side panel / drawer).
 @customElement("sundial-sun-config")
 export class SunConfigEditor extends LitElement {
-  static override styles = baseStyles;
+  static override styles = [
+    baseStyles,
+    css`
+      .intro {
+        margin: 0 0 var(--space-lg);
+      }
+    `,
+  ];
 
   @property({ attribute: false }) sun!: SunConfig;
+  // null without a linked light sensor.
+  @property({ attribute: false }) sensor: LightSensorStatus | null = null;
 
   override render(): TemplateResult {
     const s = this.sun;
@@ -104,6 +116,63 @@ export class SunConfigEditor extends LitElement {
           (v) => this._patch({ ramp_light: v })
         )}
       </div>
+      ${this.sensor ? this._renderSensor(this.sensor) : nothing}
+    `;
+  }
+
+  private _renderSensor(sensor: LightSensorStatus): TemplateResult {
+    const enabled = this.sun.light_sensor_enabled;
+    return html`
+      ${sectionHeading("Light sensor")}
+      <p class="muted intro">
+        Let measured natural light affect your lighting using a light sensor.
+      </p>
+      <div class="actions">
+        ${checkboxField("Use light sensor", enabled, (v) =>
+          this._patch({ light_sensor_enabled: v })
+        )}
+      </div>
+      ${enabled ? this._renderSensorFields(sensor) : nothing}
+    `;
+  }
+
+  private _renderSensorFields(sensor: LightSensorStatus): TemplateResult {
+    const s = this.sun;
+    const [min, max] = (sensor.auto_range ?? [0, 100]).map(Math.round);
+    const automatic = s.light_sensor_min === null && s.light_sensor_max === null;
+    return html`
+      ${rangeField("Strength", s.light_sensor_strength, 0, 100, 5, "%", (v) =>
+        this._patch({ light_sensor_strength: v })
+      )}
+      <div class="actions">
+        ${checkboxField(
+          automatic && sensor.auto_range
+            ? `Automatic range (${min}–${max} lx)`
+            : "Automatic range",
+          automatic,
+          (v) =>
+            this._patch({
+              light_sensor_min: v ? null : min,
+              light_sensor_max: v ? null : max,
+            }),
+          "The darkest and brightest of an average day, over the past 30 days."
+        )}
+      </div>
+      ${automatic
+        ? sensor.auto_range
+          ? nothing
+          : html`<p class="warn">
+              Not enough sensor data yet, so it has no effect for now. You can also
+              set the range yourself.
+            </p>`
+        : html`<div class="pair">
+            ${numberField("Darkest (lx)", s.light_sensor_min ?? min, (v) =>
+              this._patch({ light_sensor_min: v })
+            )}
+            ${numberField("Brightest (lx)", s.light_sensor_max ?? max, (v) =>
+              this._patch({ light_sensor_max: v })
+            )}
+          </div>`}
     `;
   }
 

@@ -30,6 +30,22 @@ warmer towards the night. Sunrise and sunset come from your home's location auto
 using Home Assistant's configured location. You can tune the ranges, times, and 
 how gradual the transitions are, or override the used location altogether.
 
+#### Light sensor (optional)
+Let measured natural light affect your lighting using a light sensor. When less light
+comes in, because the curtains are closed or the sun is down, your lights dim along.
+Choose the sensor where you choose your lights, under **Settings → Devices & Services
+→ Sundial → Configure**. Without one, nothing about it shows up in the panel.
+
+You then find it with the sun's settings in each schema, where you can turn it on or
+off. **Strength** sets how much it matters. What counts as dark and bright is worked
+out from an average day over the past 30 days, so it moves along with the seasons. That
+needs at least a week of data; until then, or if you'd rather, set the range yourself.
+
+It never changes colour temperature or hours you set yourself, and you can leave out
+single lights. While it's active, the sun's row in the timeline shows a badge and the
+live level for the current hour. The rest of the timeline and the preview show the
+schedule without the sensor.
+
 ### Lights
 Each light is a row on the timeline. It follows the sun within its own
 brightness and temperature range, which defaults to what the bulb supports.

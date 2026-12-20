@@ -1,9 +1,9 @@
-import { LitElement, css, html, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import { brushFields } from "../form-fields";
 import { cursorIcon, eraserIcon, eyedropperIcon, pencilIcon } from "../icons";
-import { baseStyles, brushStyles, mobile } from "../theme";
+import { baseStyles, brushStyles, liveStyles, mobile } from "../theme";
 import type { Brush, Tool } from "../types";
 
 const TOOLS: { id: Tool; label: string; title: string; icon: TemplateResult }[] = [
@@ -22,6 +22,7 @@ export class EditToolbar extends LitElement {
   static override styles = [
     baseStyles,
     brushStyles,
+    liveStyles,
     css`
       :host {
         display: flex;
@@ -95,6 +96,8 @@ export class EditToolbar extends LitElement {
   /** Whether any controlled light takes a colour temperature / RGB colour. */
   @property({ type: Boolean }) color = true;
   @property({ type: Boolean }) rgb = true;
+  /** Whether the timeline shows a live light sensor value. */
+  @property({ type: Boolean }) live = false;
 
   override render(): TemplateResult {
     return html`
@@ -105,6 +108,9 @@ export class EditToolbar extends LitElement {
 
   private _renderLegend(): TemplateResult {
     return html`<div class="legend">
+      ${this.live
+        ? html`<span><i class="live"></i>Light sensor, now</span>`
+        : nothing}
       <span><i class="overridden"></i>Overridden</span>
       <span><i class="selected"></i>Selected</span>
     </div>`;
