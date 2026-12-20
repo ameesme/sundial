@@ -42,9 +42,9 @@ out from an average day over the past 30 days, so it moves along with the season
 needs at least a week of data; until then, or if you'd rather, set the range yourself.
 
 It never changes colour temperature or hours you set yourself, and you can leave out
-single lights. While it's active, the sun's row in the timeline shows a badge and the
-live level for the current hour. The rest of the timeline and the preview show the
-schedule without the sensor.
+single lights. While it's active, the sun's row in the timeline shows its reading, and
+the sun and every light it dims show their live level for the current hour. The rest of
+the timeline and the preview show the schedule without the sensor.
 
 ### Lights
 Each light is a row on the timeline. It follows the sun within its own

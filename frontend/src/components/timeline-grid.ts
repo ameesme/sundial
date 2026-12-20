@@ -20,6 +20,7 @@ import {
   canPaint,
   cellColor,
   currentHour,
+  formatLux,
   hasColor,
   hourLabel,
   rgbToHex,
@@ -165,6 +166,10 @@ export class TimelineGrid extends LitElement {
       .label.clickable:hover svg {
         opacity: 1;
       }
+      .pill.lux {
+        text-transform: none;
+        font-variant-numeric: tabular-nums;
+      }
       .sunrow .label,
       .rowselected .label {
         color: var(--accent-strong);
@@ -289,6 +294,8 @@ export class TimelineGrid extends LitElement {
   @property({ attribute: false }) status: StatusPayload | null = null;
   // Set only while the light sensor affects the schema shown.
   @property({ attribute: false }) sensor: LightSensorStatus | null = null;
+  // This hour's real brightness for "sun" and each light the sensor affects.
+  @property({ attribute: false }) liveLevels: Record<string, number> = {};
   @property({ attribute: false }) selected: CellRef | null = null;
   // "sun" or an entity_id — the row to highlight as selected.
   @property({ attribute: false }) selectedRow: string | null = null;
@@ -468,7 +475,6 @@ export class TimelineGrid extends LitElement {
 
   private _sunRow(): TemplateResult {
     const row = this.timeline!.sun;
-    const liveHour = this.sensor ? Math.floor(currentHour()) : null;
     const selected = this._rowClass("sun");
     return html`<div class="gridrow sunrow ${selected}">
       <div
@@ -477,34 +483,29 @@ export class TimelineGrid extends LitElement {
         @click=${() => this._emit("select-sun", null)}
       >
         <span class="lname">☀️ Sun</span>
-        ${this.sensor ? html`<span class="pill">Sensor</span>` : nothing}
+        ${this.sensor
+          ? html`<span class="pill lux" title="Light sensor"
+              >${formatLux(this.sensor.lux)}</span
+            >`
+          : nothing}
         ${cogFilledIcon}
       </div>
       <div class="cells">
         ${HOURS.map((h) =>
-          h === liveHour
-            ? this._liveCell(row[h], this.sensor!)
-            : this._cell(row[h], "readonly", false, false, () =>
-                this._onCellClick({ entityId: "sun", hour: h })
-              )
+          this._cell(
+            row[h],
+            "readonly",
+            false,
+            false,
+            () => this._onCellClick({ entityId: "sun", hour: h }),
+            undefined,
+            undefined,
+            false,
+            this._liveLevel("sun", h)
+          )
         )}
         ${this._playhead()}
       </div>
-    </div>`;
-  }
-
-  private _liveCell(cell: GridCell, sensor: LightSensorStatus): TemplateResult {
-    const brightness = Math.round((cell.brightness * sensor.brightness_pct) / 100);
-    const hour = Math.floor(currentHour());
-    return html`<div
-      class="cell readonly live"
-      @click=${() => this._onCellClick({ entityId: "sun", hour })}
-      title="${brightness}% now, from ${cell.brightness}% by the light sensor"
-    >
-      <div
-        class="fill"
-        style="height:${brightness}%;background:${cellColor(cell, false)}"
-      ></div>
     </div>`;
   }
 
@@ -561,7 +562,8 @@ export class TimelineGrid extends LitElement {
             () => this._onCellClick({ entityId: light.entity_id, hour: h }),
             light,
             h,
-            blocked
+            blocked,
+            cell?.explicit ? undefined : this._liveLevel(light.entity_id, h)
           );
         })}
         ${this._playhead()}
@@ -585,6 +587,10 @@ export class TimelineGrid extends LitElement {
       : html`<span class="pill">Auto</span>`;
   }
 
+  private _liveLevel(id: string, hour: number): number | undefined {
+    return hour === Math.floor(currentHour()) ? this.liveLevels[id] : undefined;
+  }
+
   private _cell(
     cell: GridCell | undefined,
     extra: string,
@@ -593,9 +599,10 @@ export class TimelineGrid extends LitElement {
     onClick: () => void,
     light?: LightInfo,
     hour?: number,
-    blocked = false
+    blocked = false,
+    live?: number
   ): TemplateResult {
-    const brightness = cell ? cell.brightness : 0;
+    const brightness = live ?? cell?.brightness ?? 0;
     const rgb =
       light?.supports_rgb && cell && "rgb_color" in cell ? cell.rgb_color : null;
     const color = cell
@@ -607,13 +614,16 @@ export class TimelineGrid extends LitElement {
       extra,
       explicit ? "explicit" : "",
       selected ? "selected" : "",
+      live !== undefined ? "live" : "",
     ].join(" ");
+    const level =
+      live !== undefined ? `${live}% now, dimmed by the light sensor` : `${brightness}%`;
     return html`<div
       class=${classes}
       data-entity=${light?.entity_id ?? nothing}
       data-hour=${hour ?? nothing}
       @click=${onClick}
-      title=${cell && !blocked ? `${cell.brightness}% · ${colorLabel}` : nothing}
+      title=${cell && !blocked ? `${level} · ${colorLabel}` : nothing}
     >
       <div class="fill" style="height:${brightness}%;background:${color}"></div>
     </div>`;

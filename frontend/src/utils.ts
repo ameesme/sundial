@@ -173,3 +173,8 @@ export function currentHour(): number {
   const snapped = Math.round(minutes / SCRUB_STEP) * SCRUB_STEP;
   return Math.min(SCRUB_MAX, snapped) / 60;
 }
+
+export function formatLux(lux: number | null): string {
+  if (lux === null) return "no reading";
+  return `${lux < 10 ? lux.toFixed(1) : Math.round(lux).toLocaleString()} lx`;
+}

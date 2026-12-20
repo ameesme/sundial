@@ -399,6 +399,23 @@ export class SchemaEditor extends LitElement {
     return shown && sensor?.active ? sensor : null;
   }
 
+  private get _liveLevels(): Record<string, number> {
+    const status = this._status;
+    const scale = this._liveSensor?.brightness_pct;
+    if (!status || scale === undefined) return {};
+    const sun = status.sun.values.brightness_pct ?? 0;
+    const levels: Record<string, number> = { sun: Math.round((sun * scale) / 100) };
+    if (scale >= 100) return levels;
+    for (const [entityId, light] of Object.entries(status.lights)) {
+      const driven = light.state === "on" && !light.manual_control;
+      const level = light.target?.brightness_pct ?? null;
+      if (driven && level !== null && this._lightCfg(entityId).use_light_sensor) {
+        levels[entityId] = level;
+      }
+    }
+    return levels;
+  }
+
   private _renderStatus(entityId: string | null): TemplateResult {
     return html`<sundial-status-section
       .status=${this._status}
@@ -623,6 +640,7 @@ export class SchemaEditor extends LitElement {
             .timeline=${this._timeline}
             .status=${this._status}
             .sensor=${this._liveSensor}
+            .liveLevels=${this._liveLevels}
             .selected=${this._sel?.kind === "cell" ? this._sel.ref : null}
             .selectedRow=${this._selectedRow}
             .previewHour=${this._previewHour}

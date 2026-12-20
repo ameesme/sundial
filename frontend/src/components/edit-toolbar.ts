@@ -109,7 +109,7 @@ export class EditToolbar extends LitElement {
   private _renderLegend(): TemplateResult {
     return html`<div class="legend">
       ${this.live
-        ? html`<span><i class="live"></i>Light sensor, now</span>`
+        ? html`<span><i class="live"></i>Light sensor bias</span>`
         : nothing}
       <span><i class="overridden"></i>Overridden</span>
       <span><i class="selected"></i>Selected</span>

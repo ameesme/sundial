@@ -11,7 +11,7 @@ import type {
   StatusPayload,
   StatusValues,
 } from "../types";
-import { formatDuration, kelvinToCss, rgbToHex } from "../utils";
+import { formatDuration, formatLux, kelvinToCss, rgbToHex } from "../utils";
 
 // Plain-language causes. The distinction between the first two is only *how*
 // Sundial noticed — both mean someone changed the light — so they read the
@@ -72,9 +72,7 @@ function values(v: StatusValues | null): TemplateResult | string {
 }
 
 function sensorText(sensor: NonNullable<StatusPayload["light_sensor"]>): string {
-  const lux =
-    sensor.lux === null ? "no reading" : `${Math.round(sensor.lux).toLocaleString()} lx`;
-  return `${lux} · brightness × ${sensor.brightness_pct}%`;
+  return `${formatLux(sensor.lux)} · brightness × ${sensor.brightness_pct}%`;
 }
 
 // Live diagnostics for one fixture (or the sun) at the bottom of the context

@@ -81,7 +81,7 @@ follow the sun's warmth curve.
 An optional light sensor, linked in the config entry next to the lights, scales
 sun-following cells down as its lux drops (`SunConfig.light_sensor_*`). This
 happens in `coordinator.compute_target` only, so explicit cells, the timeline and
-the preview ignore it; only the sun row's current hour shows it, from the status poll. Dark and bright come from `engine.estimate_light_range`, which
+the preview ignore it; only the current hour in the panel's timeline shows it, from the status poll. Dark and bright come from `engine.estimate_light_range`, which
 the coordinator feeds 30 days of the recorder's hourly statistics once a day, unless
 the sun's config overrides them. The *factor* is smoothed rather than the lux, so a
 dropped-out sensor eases back to 1.0. Lights opt out with

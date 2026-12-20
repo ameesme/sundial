@@ -299,7 +299,16 @@ function statusPayload(store: Store): StatusPayload {
   const lights: Record<string, LightStatus> = {};
   for (const light of FAKE_LIGHTS) {
     const rt = store.runtime[light.entity_id];
-    const target = targets[light.entity_id];
+    const planned = targets[light.entity_id];
+    const follows =
+      FAKE_SENSOR !== null &&
+      FAKE_SENSOR !== "new" &&
+      schema.sun.light_sensor_enabled &&
+      (schema.lights[light.entity_id]?.use_light_sensor ?? true) &&
+      !schema.lights[light.entity_id]?.hours[Math.floor(hour) % 24];
+    const target = follows
+      ? { ...planned, brightness_pct: Math.round(planned.brightness_pct * 0.68) }
+      : planned;
     const on = rt.state === "on";
     // A manual light reports something other than what we asked for — that's
     // what made it manual in the first place.
